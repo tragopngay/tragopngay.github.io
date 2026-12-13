@@ -77,35 +77,16 @@
   <div class="topbar">
     <div>
       <strong style="font-size:16px;">🏦 TÀI CHÍNH SỐ - CHOVAY</strong>
-      <div id="subHeader" style="font-size:12px; opacity:0.9;">Cổng xác thực sinh trắc học</div>
+      <div id="subHeader" style="font-size:12px; opacity:0.9;">Đang tải dữ liệu...</div>
     </div>
-    <button type="button" id="btnGlobalBack" class="hidden" style="background:rgba(255,255,255,0.2); color:#fff; padding:7px 12px;" onclick="handleGlobalBack()">⬅ Quay lại</button>
+    <button type="button" id="btnGlobalBack" style="background:rgba(255,255,255,0.2); color:#fff; padding:7px 12px;" onclick="goBackToApp()">⬅ Quay về</button>
   </div>
   <div id="statusMsg" class="alert hidden"></div>
 
-  <!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
-  <div id="authView" class="card login-box">
-    <div class="tabs">
-      <div id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Đăng Nhập</div>
-      <div id="tabRegister" class="tab" onclick="switchAuthTab('register')">Đăng Ký Tài Khoản</div>
-    </div>
-
-    <div id="loginPanel">
-      <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="loginUser" placeholder="Nhập username" autocomplete="username"></div>
-      <div class="form-group"><label>Mật khẩu</label><input type="password" id="loginPass" placeholder="Nhập mật khẩu" autocomplete="current-password"></div>
-      <button type="button" class="btn-success" style="width:100%; margin-bottom:8px;" onclick="loginBiometric()">👆 Đăng nhập Vân tay / Face ID</button>
-      <button type="button" class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="loginPassword()">🔑 Đăng nhập Mật khẩu</button>
-      <button type="button" class="btn-outline" style="width:100%;" onclick="registerBiometric('login')">➕ Kích hoạt Vân tay cho tài khoản này</button>
-    </div>
-
-    <div id="registerPanel" class="hidden">
-      <div class="form-group"><label>Tên đăng nhập mới *</label><input type="text" id="regUser" placeholder="Viết liền không dấu" autocomplete="off"></div>
-      <div class="form-group"><label>Họ và tên hiển thị *</label><input type="text" id="regFullName" placeholder="VD: Nguyễn Văn A"></div>
-      <div class="form-group"><label>Mật khẩu *</label><input type="password" id="regPass" placeholder="Nhập mật khẩu" autocomplete="new-password"></div>
-      <p class="note">Tài khoản mới là Nhân viên. Quyền Admin do quản trị đặt trực tiếp trong Google Sheet (cột Role).</p>
-      <button type="button" class="btn-success" style="width:100%; margin-bottom:8px;" onclick="registerBiometric('register')">👆 Lưu Tài Khoản & Kích Hoạt Vân Tay</button>
-      <button type="button" class="btn-outline" style="width:100%;" onclick="handleRegisterAccount()">📝 Chỉ Lưu Tài Khoản (Không vân tay)</button>
-    </div>
+  <!-- THÔNG BÁO TRẠNG THÁI PHIÊN -->
+  <div id="noticeView" class="card login-box" style="text-align:center;">
+    <p id="noticeText" style="margin:6px 0 14px;">Đang tải dữ liệu...</p>
+    <button type="button" class="btn-primary" onclick="goBackToApp()">⬅ Quay về hệ thống</button>
   </div>
 
   <!-- ỨNG DỤNG -->
@@ -314,178 +295,55 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ====== ĐIỀU HƯỚNG ĐĂNG NHẬP ======
-  function switchAuthTab(tab) {
-    $('tabLogin').classList.toggle('active', tab === 'login');
-    $('tabRegister').classList.toggle('active', tab === 'register');
-    $('loginPanel').classList.toggle('hidden', tab !== 'login');
-    $('registerPanel').classList.toggle('hidden', tab !== 'register');
-    $('btnGlobalBack').classList.toggle('hidden', tab === 'login');
-    $('btnGlobalBack').textContent = '⬅ Quay lại';
-  }
-  function handleGlobalBack() { if (!$('appView').classList.contains('hidden')) logout(); else switchAuthTab('login'); }
+  // ====== PHIÊN LÀM VIỆC: nhận token từ hệ thống chính (không đăng nhập lại) ======
+  const APP_URL = GAS_API_URL;   // trang chính, chỉ dùng khi không đóng được tab
 
-  async function logout() {
+  function takeTokenFromUrl() {
+    const m = location.hash.match(/[#&]t=([^&]+)/);
+    if (m) {
+      sessionStorage.setItem('APP_TOKEN', decodeURIComponent(m[1]));
+      history.replaceState(null, '', location.pathname + location.search);   // xóa token khỏi thanh địa chỉ
+    }
+    return sessionStorage.getItem('APP_TOKEN');
+  }
+
+  function showNotice(text) {
+    $('appView').classList.add('hidden');
+    $('noticeView').classList.remove('hidden');
+    $('noticeText').textContent = text;
+  }
+
+  async function goBackToApp() {
+    stopQRScanner();
     const token = sessionStorage.getItem('APP_TOKEN');
     sessionStorage.removeItem('APP_TOKEN');
-    try { if (token) await callBackend('logoutServer', { token }); } catch (e) { /* bỏ qua */ }
-    currentUser = null; allRecords = []; selectedRecord = null; stopQRScanner();
-    $('appView').classList.add('hidden'); $('authView').classList.remove('hidden');
-    $('subHeader').textContent = 'Cổng xác thực sinh trắc học';
-    $('loginPass').value = '';
-    switchAuthTab('login');
-  }
-
-  // ====== TIỆN ÍCH WEBAUTHN ======
-  function bufToB64Url(buf) {
-    const bytes = new Uint8Array(buf); let str = '';
-    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
-    return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function b64UrlToBuf(b64) {
-    const base64 = b64.replace(/-/g, '+').replace(/_/g, '/');
-    const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
-    const bin = atob(base64 + pad), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes.buffer;
-  }
-  const strToBuf = str => new TextEncoder().encode(str);
-
-  const NO_WEBAUTHN_MSG = 'Trình duyệt này không hỗ trợ vân tay. Nếu bạn mở link từ Zalo, Messenger hoặc ứng dụng khác: bấm dấu ba chấm ⋮ chọn "Mở bằng Chrome" (hoặc sao chép link rồi dán vào Chrome). Trong lúc đó bạn vẫn có thể bấm "Chỉ Lưu Tài Khoản".';
-
-  function explainWebAuthnError(e) {
-    if (e && e.name === 'NotAllowedError') return 'Bạn đã hủy hoặc hết thời gian quét. Thiết bị cần bật Windows Hello / Touch ID / khóa màn hình.';
-    if (e && e.name === 'NotSupportedError') return 'Thiết bị hoặc trình duyệt này không hỗ trợ vân tay / Face ID.';
-    if (e && e.name === 'InvalidStateError') return 'Thiết bị này đã đăng ký vân tay cho tài khoản này rồi.';
-    if (e && e.name === 'SecurityError') return 'Trang phải chạy bằng HTTPS (GitHub Pages là được).';
-    const name = e && e.name && e.name !== 'Error' ? e.name + ': ' : '';
-    return name + ((e && e.message) || String(e));
-  }
-
-  // ====== ĐĂNG KÝ ======
-  async function handleRegisterAccount() {
-    const username = $('regUser').value.trim(), fullName = $('regFullName').value.trim(), password = $('regPass').value.trim();
-    if (!username || !fullName || !password) return showMsg('Vui lòng nhập đầy đủ thông tin đăng ký.', true);
-    try {
-      showMsg('Đang lưu tài khoản...');
-      const res = await callBackend('registerAccount', { username, fullName, password, role: 'user' });
-      showMsg(res.message); switchAuthTab('login');
-      $('loginUser').value = username; $('loginPass').value = password;
-    } catch (e) { showMsg(e.message, true); }
-  }
-
-  async function registerBiometric(source) {
-    const isReg = source === 'register';
-    const username = $(isReg ? 'regUser' : 'loginUser').value.trim();
-    const password = $(isReg ? 'regPass' : 'loginPass').value.trim();
-    if (!username || !password) return showMsg('Nhập Username và Mật khẩu trước khi kích hoạt vân tay.', true);
-    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg(NO_WEBAUTHN_MSG, true);
-
-    try {
-      // Kiểm tra thiết bị có cảm biến trước khi tạo tài khoản
-      if (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
-        const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        if (!ok) return showMsg('Thiết bị này chưa có vân tay / Face ID / Windows Hello. Hãy thử trên điện thoại hoặc dùng "Chỉ Lưu Tài Khoản".', true);
-      }
-
-      if (isReg) {
-        const fullName = $('regFullName').value.trim();
-        if (!fullName) return showMsg('Vui lòng nhập Họ và tên hiển thị.', true);
-        showMsg('Đang tạo tài khoản...');
-        try {
-          await callBackend('registerAccount', { username, fullName, password, role: 'user' });
-        } catch (e) {
-          // Tài khoản đã có (lần thử trước bị lỗi vân tay) thì đi tiếp bước vân tay
-          if (!String(e.message).includes('đã tồn tại')) throw e;
-        }
-      }
-
-      showMsg('Đang mở cảm biến vân tay / Face ID...');
-      const res = await callBackend('getAuthChallenge', { username });
-      if (res.v !== 2) return showMsg('Apps Script chưa là bản mới. Hãy dán Code.gs mới, rồi vào Deploy > Manage deployments > Edit > New version > Deploy.', true);
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge: strToBuf(res.challenge),
-          rp: { id: location.hostname, name: 'ChoVay Secure System' },
-          user: { id: strToBuf(username), name: username, displayName: username },
-          pubKeyCredParams: [{ type: 'public-key', alg: -7 }],   // chỉ ES256 (máy chủ xác minh loại này)
-          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-          timeout: 60000
-        }
-      });
-      if (!cred.response.getPublicKey || cred.response.getPublicKeyAlgorithm() !== -7)
-        throw new Error('Thiết bị không tạo được khóa ES256. Hãy thử trên điện thoại hoặc trình duyệt mới hơn.');
-      const saveRes = await callBackend('registerBiometric', {
-        username, password,
-        credentialId: bufToB64Url(cred.rawId),
-        publicKey: bufToB64Url(cred.response.getPublicKey())
-      });
-      showMsg(saveRes.message); switchAuthTab('login');
-      $('loginUser').value = username; $('loginPass').value = '';
-    } catch (e) {
-      showMsg('Lỗi kích hoạt sinh trắc học: ' + explainWebAuthnError(e), true);
+    if (token) {   // báo server hủy phiên (chờ tối đa 1,5 giây)
+      try { await Promise.race([callBackend('logoutServer', { token }), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* bỏ qua */ }
     }
-  }
-
-  // ====== ĐĂNG NHẬP ======
-  async function loginBiometric() {
-    const username = $('loginUser').value.trim();
-    if (!username) return showMsg('Vui lòng nhập tên đăng nhập.', true);
-    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg(NO_WEBAUTHN_MSG, true);
-    try {
-      const res = await callBackend('getAuthChallenge', { username });
-      if (res.v !== 2) return showMsg('Apps Script chưa là bản mới. Hãy dán Code.gs mới, rồi vào Deploy > Manage deployments > Edit > New version > Deploy.', true);
-      if (!res.credentialId) return showMsg('Tài khoản chưa kích hoạt vân tay.', true);
-      const assertion = await navigator.credentials.get({
-        publicKey: {
-          challenge: strToBuf(res.challenge),
-          rpId: location.hostname,
-          allowCredentials: [{ type: 'public-key', id: b64UrlToBuf(res.credentialId) }],
-          userVerification: 'required',
-          timeout: 60000
-        }
-      });
-      const loginRes = await callBackend('verifyLogin', {
-        username, type: 'webauthn',
-        assertion: {
-          id: bufToB64Url(assertion.rawId),
-          clientDataJSON: bufToB64Url(assertion.response.clientDataJSON),
-          authenticatorData: bufToB64Url(assertion.response.authenticatorData),
-          signature: bufToB64Url(assertion.response.signature)
-        }
-      });
-      sessionStorage.setItem('APP_TOKEN', loginRes.token); loadAppData(loginRes.token);
-    } catch (e) { showMsg('Đăng nhập thất bại: ' + explainWebAuthnError(e), true); }
-  }
-
-  async function loginPassword() {
-    const username = $('loginUser').value.trim(), password = $('loginPass').value.trim();
-    if (!username || !password) return showMsg('Nhập đủ tài khoản và mật khẩu.', true);
-    try {
-      showMsg('Đang đăng nhập...');
-      const loginRes = await callBackend('verifyLogin', { username, type: 'password', password });
-      sessionStorage.setItem('APP_TOKEN', loginRes.token); loadAppData(loginRes.token);
-    } catch (e) { showMsg(e.message, true); }
+    currentUser = null; allRecords = []; selectedRecord = null;
+    window.close();                                            // tab mở từ menu: đóng lại là về trang chính
+    setTimeout(() => { location.href = APP_URL; }, 300);       // không đóng được thì chuyển về trang chính
   }
 
   window.addEventListener('load', () => {
-    const t = sessionStorage.getItem('APP_TOKEN');
+    const t = takeTokenFromUrl();
     if (t) loadAppData(t);
+    else showNotice('Chưa có phiên làm việc. Hãy quay về hệ thống và bấm menu "Cho Vay" để mở lại.');
   });
 
   async function loadAppData(token) {
     try {
       const data = await callBackend('getLoans', { token });
       applyData(data);
-      $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
-      $('btnGlobalBack').classList.remove('hidden'); $('btnGlobalBack').textContent = '⏻ Đăng xuất'; $('statusMsg').classList.add('hidden');
+      $('noticeView').classList.add('hidden'); $('appView').classList.remove('hidden'); $('statusMsg').classList.add('hidden');
       const isAdmin = currentUser.role === 'admin';
       $('subHeader').textContent = currentUser.fullName + (isAdmin ? ' (ADMIN - Toàn quyền)' : ' (USER - Nhân viên)');
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
       setMode('NEW');
     } catch (e) {
       sessionStorage.removeItem('APP_TOKEN');
-      showMsg(String(e.message).replace('UNAUTHORIZED: ', ''), true);
+      $('subHeader').textContent = 'Không tải được dữ liệu';
+      showNotice(String(e.message).replace('UNAUTHORIZED: ', '') + ' — Hãy quay về hệ thống và mở lại menu "Cho Vay".');
     }
   }
 
@@ -500,8 +358,7 @@
   function handleApiError(e) {
     if (String(e.message).startsWith('UNAUTHORIZED')) {
       sessionStorage.removeItem('APP_TOKEN');
-      $('appView').classList.add('hidden'); $('authView').classList.remove('hidden'); switchAuthTab('login');
-      showMsg(String(e.message).replace('UNAUTHORIZED: ', ''), true);
+      showNotice(String(e.message).replace('UNAUTHORIZED: ', '') + ' — Hãy quay về hệ thống và mở lại menu "Cho Vay".');
     } else showMsg(e.message, true);
   }
 
