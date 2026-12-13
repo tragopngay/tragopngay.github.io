@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tài Chính Số - Quản Lý Hồ Sơ ChoVay</title>
-  <script src="https://unpkg.com" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root { --primary: #0b57d0; --success: #0f9d58; --danger: #d93025; --warning: #e37400; --gray: #5f6368; --bg: #f0f4f9; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -54,10 +54,18 @@
     .st-wait { background: #fef7e0; color: #b06000; }
     .st-ok { background: #e6f4ea; color: #137333; }
     .st-no { background: #fce8e6; color: #c5221f; }
+    .st-done { background: #e8eaed; color: #3c4043; }
     .admin-box { background: #f8f9fa; border: 1px dashed var(--primary); padding: 10px 14px; border-radius: 8px; margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 15px; z-index: 999; }
     .modal-content { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
     #qrReaderBox { max-width: 320px; margin: 10px auto; border: 2px dashed var(--primary); border-radius: 8px; overflow: hidden; }
+    .note { font-size: 12px; color: var(--gray); margin: 0 0 10px; }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal { position: absolute; inset: 0; background: #fff; padding: 0; }
+      #receiptModal button { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -71,33 +79,32 @@
   </div>
   <div id="statusMsg" class="alert hidden"></div>
 
+  <!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
   <div id="authView" class="card login-box">
     <div class="tabs">
       <div id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Đăng Nhập</div>
       <div id="tabRegister" class="tab" onclick="switchAuthTab('register')">Đăng Ký Tài Khoản</div>
     </div>
+
     <div id="loginPanel">
-      <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="loginUser" placeholder="Nhập username"></div>
-      <div class="form-group"><label>Mật khẩu</label><input type="password" id="loginPass" placeholder="Nhập mật khẩu"></div>
+      <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="loginUser" placeholder="Nhập username" autocomplete="username"></div>
+      <div class="form-group"><label>Mật khẩu</label><input type="password" id="loginPass" placeholder="Nhập mật khẩu" autocomplete="current-password"></div>
       <button type="button" class="btn-success" style="width:100%; margin-bottom:8px;" onclick="loginBiometric()">👆 Đăng nhập Vân tay / Face ID</button>
       <button type="button" class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="loginPassword()">🔑 Đăng nhập Mật khẩu</button>
       <button type="button" class="btn-outline" style="width:100%;" onclick="registerBiometric('login')">➕ Kích hoạt Vân tay cho tài khoản này</button>
     </div>
+
     <div id="registerPanel" class="hidden">
-      <div class="form-group"><label>Tên đăng nhập mới *</label><input type="text" id="regUser" placeholder="Viết liền không dấu"></div>
+      <div class="form-group"><label>Tên đăng nhập mới *</label><input type="text" id="regUser" placeholder="Viết liền không dấu" autocomplete="off"></div>
       <div class="form-group"><label>Họ và tên hiển thị *</label><input type="text" id="regFullName" placeholder="VD: Nguyễn Văn A"></div>
-      <div class="form-group"><label>Mật khẩu *</label><input type="password" id="regPass" placeholder="Nhập mật khẩu"></div>
-      <div class="form-group"><label>Vai trò tài khoản</label>
-        <select id="regRole">
-          <option value="user">Nhân viên (User - Quản lý hồ sơ cá nhân)</option>
-          <option value="admin">Quản trị viên (Admin - Toàn quyền & Duyệt)</option>
-        </select>
-      </div>
+      <div class="form-group"><label>Mật khẩu *</label><input type="password" id="regPass" placeholder="Nhập mật khẩu" autocomplete="new-password"></div>
+      <p class="note">Tài khoản mới là Nhân viên. Quyền Admin do quản trị đặt trực tiếp trong Google Sheet (cột Role).</p>
       <button type="button" class="btn-success" style="width:100%; margin-bottom:8px;" onclick="registerBiometric('register')">👆 Lưu Tài Khoản & Kích Hoạt Vân Tay</button>
       <button type="button" class="btn-outline" style="width:100%;" onclick="handleRegisterAccount()">📝 Chỉ Lưu Tài Khoản (Không vân tay)</button>
     </div>
   </div>
 
+  <!-- ỨNG DỤNG -->
   <div id="appView" class="hidden">
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Tổng hồ sơ</div><div class="stat-val" id="statCount">0</div></div>
@@ -118,14 +125,14 @@
       <input type="hidden" id="fIsReloan" value="false">
 
       <div class="grid">
-        <div class="form-group"><label>Số CCCD *</label><input type="text" id="fCCCD" placeholder="12 số CCCD"></div>
+        <div class="form-group"><label>Số CCCD *</label><input type="text" id="fCCCD" placeholder="12 số CCCD" inputmode="numeric"></div>
         <div class="form-group"><label>Họ và tên khách hàng *</label><input type="text" id="fHoTen" placeholder="Nhập họ tên có dấu"></div>
         <div class="form-group"><label>Ngày sinh</label><input type="text" id="fNgaySinh" placeholder="dd/mm/yyyy"></div>
         <div class="form-group"><label>Số điện thoại</label><input type="tel" id="fSDT" placeholder="09xxxxxxxx"></div>
         <div class="form-group"><label>Địa chỉ thường trú</label><input type="text" id="fDiaChi" placeholder="Địa chỉ trên CCCD"></div>
         <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="number" id="fSoTien" placeholder="VD: 30000000" oninput="calcInstallment()"></div>
         <div class="form-group"><label>Kỳ hạn vay (Tháng)</label>
-                  <select id="fKyHan" onchange="calcInstallment()">
+          <select id="fKyHan" onchange="calcInstallment()">
             <option value="6">6 tháng</option>
             <option value="12" selected>12 tháng</option>
             <option value="18">18 tháng</option>
@@ -201,34 +208,67 @@
     <div id="receiptBody" style="font-size:13px; line-height:1.7;"></div>
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button type="button" class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ In / Lưu PDF</button>
-      <button type="button" class="btn-gray" style="flex:1;" onclick="document.getElementById('receiptModal').classList.add('hidden')">Đóng</button>
+      <button type="button" class="btn-gray" style="flex:1;" onclick="closeReceiptModal()">Đóng</button>
     </div>
   </div>
 </div>
+
 <script>
+  // ====== CẤU HÌNH ======
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycby5En0s8YfvSCL-VC5cOakL52D_zMdC-EWBqbQo6R_QeBAA7I3ooLFF1LZQYcmtyc0zEA/exec";
 
-  let currentUser = null, allRecords = new Array(), selectedRecord = null, formMode = 'NEW', html5QrCode = null, isSigDirty = false;
-  const canvas = document.getElementById('sigCanvas'), ctx = canvas.getContext('2d');
+  // ====== TRẠNG THÁI ======
+  let currentUser = null, allRecords = [], selectedRecord = null;
+  let formMode = 'NEW'; // NEW | VIEW | EDIT
+  let html5QrCode = null, isSigDirty = false;
+
+  const $ = id => document.getElementById(id);
+  const money = n => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Ngày từ Sheet có thể là chuỗi ISO (khi Sheets tự đổi sang kiểu ngày) -> đổi về dd/mm/yyyy
+  function fmtDate(v) {
+    if (!v) return '';
+    const s = String(v);
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+    if (m) {
+      const d = new Date(s);
+      const dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0');
+      return dd + '/' + mm + '/' + d.getFullYear();
+    }
+    return s;
+  }
+
+  // ====== CHỮ KÝ ======
+  const canvas = $('sigCanvas'), ctx = canvas.getContext('2d');
   let drawing = false;
   ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0b57d0';
 
   function getPos(e) {
     const r = canvas.getBoundingClientRect();
-    const cx = e.touches ? e.touches.item(0).clientX : e.clientX;
-    const cy = e.touches ? e.touches.item(0).clientY : e.clientY;
-    return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+    const pt = e.touches && e.touches.length ? e.touches[0] : e;
+    return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
   }
-  canvas.addEventListener('mousedown', e => { if (formMode === 'VIEW') return; drawing = true; isSigDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-  window.addEventListener('mouseup', () => drawing = false);
-  canvas.addEventListener('touchstart', e => { if (formMode === 'VIEW') return; e.preventDefault(); drawing = true; isSigDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-  canvas.addEventListener('touchmove', e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
-  canvas.addEventListener('touchend', () => drawing = false);
+  function startDraw(e) { if (formMode === 'VIEW') return; e.preventDefault(); drawing = true; isSigDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+  function moveDraw(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  function endDraw() { drawing = false; }
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
 
-  function clearSignature() { ctx.clearRect(0, 0, canvas.width, canvas.height); isSigDirty = false; }
-  function loadSignatureImage(url) { clearSignature(); if (!url) return; const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = url; }
+  function clearSignature() { if (formMode === 'VIEW') return; ctx.clearRect(0, 0, canvas.width, canvas.height); isSigDirty = false; }
+  function loadSignatureImage(url) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height); isSigDirty = false;
+    if (!url) return;
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    img.src = url;
+  }
 
+  // ====== GỌI BACKEND ======
   function callBackend(action, payload = {}) {
     return new Promise((resolve, reject) => {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -242,94 +282,157 @@
         else if (action === 'approveLoan') runner.approveLoan(payload.token, payload.maHS, payload.newStatus);
         else if (action === 'deleteLoan') runner.deleteLoan(payload.token, payload.maHS);
         else if (action === 'logoutServer') runner.logoutServer(payload.token);
+        else reject(new Error('Hành động không hợp lệ.'));
       } else {
-        if (!GAS_API_URL) return reject(new Error('Chưa dán link Web App (/exec) vào GAS_API_URL trong index.html!'));
+        if (!GAS_API_URL) return reject(new Error('Chưa dán link Web App (/exec) vào GAS_API_URL!'));
         fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
-          .then(r => r.json()).then(res => res.status === 'success' ? resolve(res.data) : reject(new Error(res.message)))
+          .then(r => r.json())
+          .then(res => res.status === 'success' ? resolve(res.data) : reject(new Error(res.message)))
           .catch(err => reject(new Error('Lỗi kết nối Apps Script: ' + err.message)));
       }
     });
   }
 
   function showMsg(msg, isError = false) {
-    const el = document.getElementById('statusMsg');
-    el.textContent = msg; el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success'); el.classList.remove('hidden');
-    if (!isError) setTimeout(() => el.classList.add('hidden'), 4500);
+    const el = $('statusMsg');
+    el.textContent = msg; el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
+    clearTimeout(showMsg._t);
+    if (!isError) showMsg._t = setTimeout(() => el.classList.add('hidden'), 4500);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ====== ĐIỀU HƯỚNG ĐĂNG NHẬP ======
   function switchAuthTab(tab) {
-    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-    document.getElementById('loginPanel').classList.toggle('hidden', tab !== 'login');
-    document.getElementById('registerPanel').classList.toggle('hidden', tab !== 'register');
-    document.getElementById('btnGlobalBack').classList.toggle('hidden', tab === 'login');
+    $('tabLogin').classList.toggle('active', tab === 'login');
+    $('tabRegister').classList.toggle('active', tab === 'register');
+    $('loginPanel').classList.toggle('hidden', tab !== 'login');
+    $('registerPanel').classList.toggle('hidden', tab !== 'register');
+    $('btnGlobalBack').classList.toggle('hidden', tab === 'login');
+  }
+  function handleGlobalBack() { if (!$('appView').classList.contains('hidden')) logout(); else switchAuthTab('login'); }
+
+  async function logout() {
+    const token = sessionStorage.getItem('APP_TOKEN');
+    sessionStorage.removeItem('APP_TOKEN');
+    try { if (token) await callBackend('logoutServer', { token }); } catch (e) { /* bỏ qua */ }
+    currentUser = null; allRecords = []; selectedRecord = null; stopQRScanner();
+    $('appView').classList.add('hidden'); $('authView').classList.remove('hidden');
+    $('subHeader').textContent = 'Cổng xác thực sinh trắc học';
+    $('loginPass').value = '';
+    switchAuthTab('login');
   }
 
-  function handleGlobalBack() { if (!document.getElementById('appView').classList.contains('hidden')) logout(); else switchAuthTab('login'); }
-
+  // ====== TIỆN ÍCH WEBAUTHN ======
   function bufToB64Url(buf) {
     const bytes = new Uint8Array(buf); let str = '';
-    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes.at(i));
+    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
     return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
-
   function b64UrlToBuf(b64) {
     const base64 = b64.replace(/-/g, '+').replace(/_/g, '/');
     const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
     const bin = atob(base64 + pad), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes.set(new Array(bin.charCodeAt(i)), i);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return bytes.buffer;
   }
-
   const strToBuf = str => new TextEncoder().encode(str);
-  window.onload = () => { const t = sessionStorage.getItem('APP_TOKEN'); if (t) loadAppData(t); };
 
+  function explainWebAuthnError(e) {
+    if (e && e.name === 'NotAllowedError') return 'Bạn đã hủy hoặc hết thời gian quét. Thiết bị cần bật Windows Hello / Touch ID / khóa màn hình.';
+    if (e && e.name === 'NotSupportedError') return 'Thiết bị hoặc trình duyệt này không hỗ trợ vân tay / Face ID.';
+    if (e && e.name === 'InvalidStateError') return 'Thiết bị này đã đăng ký vân tay cho tài khoản này rồi.';
+    if (e && e.name === 'SecurityError') return 'Trang phải chạy bằng HTTPS (GitHub Pages là được).';
+    return (e && e.message) || String(e);
+  }
+
+  // ====== ĐĂNG KÝ ======
   async function handleRegisterAccount() {
-    const username = document.getElementById('regUser').value.trim(), fullName = document.getElementById('regFullName').value.trim(), password = document.getElementById('regPass').value.trim(), role = document.getElementById('regRole').value;
+    const username = $('regUser').value.trim(), fullName = $('regFullName').value.trim(), password = $('regPass').value.trim();
     if (!username || !fullName || !password) return showMsg('Vui lòng nhập đầy đủ thông tin đăng ký.', true);
     try {
       showMsg('Đang lưu tài khoản...');
-      const res = await callBackend('registerAccount', { username, fullName, password, role });
+      const res = await callBackend('registerAccount', { username, fullName, password, role: 'user' });
       showMsg(res.message); switchAuthTab('login');
-      document.getElementById('loginUser').value = username; document.getElementById('loginPass').value = password;
+      $('loginUser').value = username; $('loginPass').value = password;
     } catch (e) { showMsg(e.message, true); }
   }
 
   async function registerBiometric(source) {
     const isReg = source === 'register';
-    const username = document.getElementById(isReg ? 'regUser' : 'loginUser').value.trim(), password = document.getElementById(isReg ? 'regPass' : 'loginPass').value.trim();
+    const username = $(isReg ? 'regUser' : 'loginUser').value.trim();
+    const password = $(isReg ? 'regPass' : 'loginPass').value.trim();
     if (!username || !password) return showMsg('Nhập Username và Mật khẩu trước khi kích hoạt vân tay.', true);
-    if (!window.PublicKeyCredential) return showMsg('Trình duyệt không hỗ trợ WebAuthn.', true);
+    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg('Trình duyệt không hỗ trợ WebAuthn (vân tay / Face ID).', true);
+
     try {
-      if (isReg) {
-        const fullName = document.getElementById('regFullName').value.trim(), role = document.getElementById('regRole').value;
-        if (!fullName) return showMsg('Vui lòng nhập Họ và tên hiển thị.', true);
-        showMsg('Đang tạo tài khoản...'); await callBackend('registerAccount', { username, fullName, password, role });
+      // Kiểm tra thiết bị có cảm biến trước khi tạo tài khoản
+      if (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+        const ok = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        if (!ok) return showMsg('Thiết bị này chưa có vân tay / Face ID / Windows Hello. Hãy thử trên điện thoại hoặc dùng "Chỉ Lưu Tài Khoản".', true);
       }
+
+      if (isReg) {
+        const fullName = $('regFullName').value.trim();
+        if (!fullName) return showMsg('Vui lòng nhập Họ và tên hiển thị.', true);
+        showMsg('Đang tạo tài khoản...');
+        try {
+          await callBackend('registerAccount', { username, fullName, password, role: 'user' });
+        } catch (e) {
+          // Tài khoản đã có (lần thử trước bị lỗi vân tay) thì đi tiếp bước vân tay
+          if (!String(e.message).includes('đã tồn tại')) throw e;
+        }
+      }
+
       showMsg('Đang mở cảm biến vân tay / Face ID...');
       const res = await callBackend('getAuthChallenge', { username });
       const cred = await navigator.credentials.create({
-        publicKey: { challenge: strToBuf(res.challenge), rp: { name: "ChoVay Secure System" }, user: { id: strToBuf(username), name: username, displayName: username }, pubKeyCredParams: new Array({ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }), authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 }
+        publicKey: {
+          challenge: strToBuf(res.challenge),
+          rp: { name: 'ChoVay Secure System' },
+          user: { id: strToBuf(username), name: username, displayName: username },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+          timeout: 60000
+        }
       });
-      const saveRes = await callBackend('registerBiometric', { username, password, credentialId: bufToB64Url(cred.rawId), publicKey: bufToB64Url(cred.response.attestationObject) });
-      showMsg(saveRes.message); switchAuthTab('login'); document.getElementById('loginUser').value = username;
-    } catch (e) { showMsg('Lỗi kích hoạt sinh trắc học: ' + e.message, true); }
+      const saveRes = await callBackend('registerBiometric', {
+        username, password,
+        credentialId: bufToB64Url(cred.rawId),
+        publicKey: bufToB64Url(cred.response.attestationObject)
+      });
+      showMsg(saveRes.message); switchAuthTab('login');
+      $('loginUser').value = username; $('loginPass').value = '';
+    } catch (e) {
+      showMsg('Lỗi kích hoạt sinh trắc học: ' + explainWebAuthnError(e), true);
+    }
   }
 
+  // ====== ĐĂNG NHẬP ======
   async function loginBiometric() {
-    const username = document.getElementById('loginUser').value.trim();
+    const username = $('loginUser').value.trim();
     if (!username) return showMsg('Vui lòng nhập tên đăng nhập.', true);
+    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg('Trình duyệt không hỗ trợ WebAuthn.', true);
     try {
       const res = await callBackend('getAuthChallenge', { username });
       if (!res.credentialId) return showMsg('Tài khoản chưa kích hoạt vân tay.', true);
-      const assertion = await navigator.credentials.get({ publicKey: { challenge: strToBuf(res.challenge), allowCredentials: new Array({ type: "public-key", id: b64UrlToBuf(res.credentialId) }), userVerification: "required", timeout: 60000 } });
-      const loginRes = await callBackend('verifyLogin', { username, type: 'webauthn', assertion: { id: bufToB64Url(assertion.rawId), clientDataJSON: bufToB64Url(assertion.response.clientDataJSON) } });
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: strToBuf(res.challenge),
+          allowCredentials: [{ type: 'public-key', id: b64UrlToBuf(res.credentialId) }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      const loginRes = await callBackend('verifyLogin', {
+        username, type: 'webauthn',
+        assertion: { id: bufToB64Url(assertion.rawId), clientDataJSON: bufToB64Url(assertion.response.clientDataJSON) }
+      });
       sessionStorage.setItem('APP_TOKEN', loginRes.token); loadAppData(loginRes.token);
-    } catch (e) { showMsg('Đăng nhập thất bại: ' + e.message, true); }
+    } catch (e) { showMsg('Đăng nhập thất bại: ' + explainWebAuthnError(e), true); }
   }
 
   async function loginPassword() {
-    const username = document.getElementById('loginUser').value.trim(), password = document.getElementById('loginPass').value.trim();
+    const username = $('loginUser').value.trim(), password = $('loginPass').value.trim();
     if (!username || !password) return showMsg('Nhập đủ tài khoản và mật khẩu.', true);
     try {
       showMsg('Đang đăng nhập...');
@@ -338,16 +441,265 @@
     } catch (e) { showMsg(e.message, true); }
   }
 
+  window.addEventListener('load', () => {
+    const t = sessionStorage.getItem('APP_TOKEN');
+    if (t) loadAppData(t);
+  });
+
   async function loadAppData(token) {
     try {
       const data = await callBackend('getLoans', { token });
-      currentUser = data.user;
-      document.getElementById('authView').classList.add('hidden'); document.getElementById('appView').classList.remove('hidden'); document.getElementById('btnGlobalBack').classList.remove('hidden'); document.getElementById('statusMsg').classList.add('hidden');
+      applyData(data);
+      $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
+      $('btnGlobalBack').classList.remove('hidden'); $('statusMsg').classList.add('hidden');
       const isAdmin = currentUser.role === 'admin';
-      document.getElementById('subHeader').textContent = currentUser.fullName + (isAdmin ? ' (ADMIN - Toàn quyền)' : ' (USER - Nhân viên)');
-      document.getElementById('adminApproveBox').classList.toggle('hidden', !isAdmin);
-      allRecords = data.records; updateStats(); setMode('NEW'); renderTable();
-    } catch (e) { sessionStorage.removeItem('APP_TOKEN'); showMsg(e.message, true); }
+      $('subHeader').textContent = currentUser.fullName + (isAdmin ? ' (ADMIN - Toàn quyền)' : ' (USER - Nhân viên)');
+      $('adminApproveBox').classList.toggle('hidden', !isAdmin);
+      setMode('NEW');
+    } catch (e) {
+      sessionStorage.removeItem('APP_TOKEN');
+      showMsg(String(e.message).replace('UNAUTHORIZED: ', ''), true);
+    }
   }
 
+  function applyData(data) {
+    currentUser = data.user; allRecords = data.records || [];
+    updateStats(); renderTable();
+  }
 
+  function getToken() { return sessionStorage.getItem('APP_TOKEN'); }
+
+  // Xử lý lỗi hết phiên
+  function handleApiError(e) {
+    if (String(e.message).startsWith('UNAUTHORIZED')) {
+      sessionStorage.removeItem('APP_TOKEN');
+      $('appView').classList.add('hidden'); $('authView').classList.remove('hidden'); switchAuthTab('login');
+      showMsg(String(e.message).replace('UNAUTHORIZED: ', ''), true);
+    } else showMsg(e.message, true);
+  }
+
+  // ====== THỐNG KÊ & BẢNG ======
+  function updateStats() {
+    $('statCount').textContent = allRecords.length;
+    const disbursed = allRecords.filter(r => r.trangThai === 'Đã giải ngân').reduce((s, r) => s + r.soTien, 0);
+    $('statDisbursed').textContent = money(disbursed);
+    $('statPending').textContent = allRecords.filter(r => r.trangThai === 'Chờ duyệt').length;
+  }
+
+  function badgeClass(st) {
+    return st === 'Chờ duyệt' ? 'st-wait' : st === 'Đã giải ngân' ? 'st-ok' : st === 'Từ chối' ? 'st-no' : 'st-done';
+  }
+
+  function renderTable() {
+    const kw = $('searchInput').value.trim().toLowerCase(), st = $('filterStatus').value;
+    const rows = allRecords.filter(r => {
+      if (st && r.trangThai !== st) return false;
+      if (!kw) return true;
+      return [r.maHS, r.soCCCD, r.hoTen, r.soDienThoai].some(v => String(v || '').toLowerCase().includes(kw));
+    }).slice().reverse();
+
+    const body = $('tableBody');
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#888;">Chưa có hồ sơ nào</td></tr>'; return; }
+    body.innerHTML = rows.map(r => `
+      <tr data-ma="${esc(r.maHS)}" class="${selectedRecord && selectedRecord.maHS === r.maHS ? 'selected' : ''}">
+        <td>${esc(r.maHS)}</td><td>${esc(r.soCCCD)}</td><td>${esc(r.hoTen)}</td>
+        <td>${money(r.soTien)}</td><td>${esc(r.kyHan)} tháng</td><td>${money(r.gopHangThang)}</td>
+        <td><span class="badge ${badgeClass(r.trangThai)}">${esc(r.trangThai)}</span></td>
+        <td>${esc(fmtDate(r.ngayDaoHan))}</td>
+      </tr>`).join('');
+    body.querySelectorAll('tr[data-ma]').forEach(tr => tr.addEventListener('click', () => selectRecord(tr.dataset.ma)));
+  }
+
+  function selectRecord(maHS) {
+    const rec = allRecords.find(r => r.maHS === maHS);
+    if (!rec) return;
+    selectedRecord = rec; fillForm(rec); setMode('VIEW'); renderTable();
+  }
+
+  // ====== FORM ======
+  const FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
+
+  function fillForm(r) {
+    $('fMaHS').value = r.maHS || ''; $('fIsReloan').value = 'false';
+    $('fCCCD').value = r.soCCCD || ''; $('fHoTen').value = r.hoTen || '';
+    $('fNgaySinh').value = fmtDate(r.ngaySinh); $('fSDT').value = r.soDienThoai || '';
+    $('fDiaChi').value = r.diaChi || ''; $('fSoTien').value = r.soTien || '';
+    $('fKyHan').value = String(r.kyHan || 12); $('fLaiSuat').value = r.laiSuat || 1.5;
+    $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
+    calcInstallment(); loadSignatureImage(r.chuKy);
+  }
+
+  function resetForm() {
+    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(id => $(id).value = '');
+    $('fIsReloan').value = 'false'; $('fKyHan').value = '12'; $('fLaiSuat').value = '1.5'; $('fTrangThai').value = 'Chờ duyệt';
+    calcInstallment(); loadSignatureImage('');
+  }
+
+  function calcInstallment() {
+    const soTien = Number($('fSoTien').value) || 0, kyHan = Number($('fKyHan').value) || 12, lai = Number($('fLaiSuat').value) || 0;
+    const gop = soTien > 0 ? Math.round(soTien / kyHan + soTien * (lai / 100)) : 0;
+    $('lblGopThang').textContent = money(gop);
+    $('lblTongTra').textContent = money(gop * kyHan);
+  }
+
+  function setMode(mode) {
+    formMode = mode;
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const editable = mode !== 'VIEW';
+    FIELDS.forEach(id => $(id).disabled = !editable);
+    $('fTrangThai').disabled = !editable || !isAdmin;           // chỉ Admin được đổi trạng thái
+    $('btnClearSig').disabled = !editable;
+    $('btnScanQR').disabled = !editable;
+
+    $('btnSua').disabled = mode !== 'VIEW';
+    $('btnXoa').disabled = mode !== 'VIEW';
+    $('btnLuu').disabled = mode === 'VIEW';
+    $('btnKhong').disabled = mode === 'VIEW' ? true : false;
+    $('btnThoat').disabled = mode === 'NEW' && !selectedRecord ? true : false;
+    $('btnVayLai').classList.toggle('hidden', mode !== 'VIEW');
+    $('btnInPhieu').classList.toggle('hidden', mode !== 'VIEW');
+
+    const canApprove = isAdmin && mode === 'VIEW' && selectedRecord && selectedRecord.trangThai === 'Chờ duyệt';
+    $('btnApprove').disabled = !canApprove; $('btnReject').disabled = !canApprove;
+
+    $('formTitle').textContent = mode === 'NEW' ? ($('fIsReloan').value === 'true' ? 'Vay Lại - Khoản Mới' : 'Hồ Sơ Vay Mới')
+      : mode === 'EDIT' ? 'Sửa Hồ Sơ ' + (selectedRecord ? selectedRecord.maHS : '')
+      : 'Hồ Sơ ' + (selectedRecord ? selectedRecord.maHS : '');
+    if (mode === 'NEW') $('btnThoat').disabled = false;
+  }
+
+  // ====== NÚT THAO TÁC ======
+  function onBtnSua() { if (selectedRecord) setMode('EDIT'); }
+
+  function onBtnKhong() {
+    if (formMode === 'EDIT' && selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); }
+    else { selectedRecord = null; resetForm(); setMode('NEW'); renderTable(); }
+  }
+
+  function onBtnThoat() {
+    stopQRScanner(); selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+  }
+
+  async function onBtnLuu() {
+    const soCCCD = $('fCCCD').value.trim(), hoTen = $('fHoTen').value.trim(), soTien = Number($('fSoTien').value);
+    if (!/^\d{9,12}$/.test(soCCCD)) return showMsg('Số CCCD phải gồm 9 đến 12 chữ số.', true);
+    if (!hoTen) return showMsg('Vui lòng nhập họ tên khách hàng.', true);
+    if (!soTien || soTien <= 0) return showMsg('Số tiền vay không hợp lệ.', true);
+
+    const record = {
+      maHS: $('fMaHS').value || '',
+      isReloan: $('fIsReloan').value === 'true',
+      soCCCD, hoTen,
+      ngaySinh: $('fNgaySinh').value.trim(),
+      soDienThoai: $('fSDT').value.trim(),
+      diaChi: $('fDiaChi').value.trim(),
+      soTien,
+      kyHan: Number($('fKyHan').value),
+      laiSuat: Number($('fLaiSuat').value),
+      trangThai: $('fTrangThai').value,
+      chuKy: isSigDirty ? canvas.toDataURL('image/png') : ''   // rỗng = giữ chữ ký cũ
+    };
+    try {
+      showMsg('Đang lưu hồ sơ...');
+      const data = await callBackend('saveLoan', { token: getToken(), record });
+      applyData(data);
+      selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+      showMsg('Đã lưu hồ sơ thành công!');
+    } catch (e) { handleApiError(e); }
+  }
+
+  async function onBtnXoa() {
+    if (!selectedRecord) return;
+    if (!confirm('Xóa hồ sơ ' + selectedRecord.maHS + ' của ' + selectedRecord.hoTen + '?')) return;
+    try {
+      const data = await callBackend('deleteLoan', { token: getToken(), maHS: selectedRecord.maHS });
+      applyData(data); selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+      showMsg('Đã xóa hồ sơ.');
+    } catch (e) { handleApiError(e); }
+  }
+
+  function onBtnVayLai() {
+    if (!selectedRecord) return;
+    const r = selectedRecord;
+    selectedRecord = null; resetForm();
+    $('fCCCD').value = r.soCCCD; $('fHoTen').value = r.hoTen; $('fNgaySinh').value = fmtDate(r.ngaySinh);
+    $('fSDT').value = r.soDienThoai; $('fDiaChi').value = r.diaChi;
+    $('fIsReloan').value = 'true';
+    setMode('NEW'); renderTable();
+    showMsg('Đã chép thông tin khách. Nhập số tiền, kỳ hạn và ký tên cho khoản vay mới.');
+  }
+
+  async function onApproveAction(newStatus) {
+    if (!selectedRecord) return;
+    if (!confirm((newStatus === 'Từ chối' ? 'Từ chối' : 'Duyệt giải ngân') + ' hồ sơ ' + selectedRecord.maHS + '?')) return;
+    try {
+      const data = await callBackend('approveLoan', { token: getToken(), maHS: selectedRecord.maHS, newStatus });
+      applyData(data);
+      selectedRecord = allRecords.find(r => r.maHS === selectedRecord.maHS) || null;
+      if (selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); } else { resetForm(); setMode('NEW'); }
+      renderTable(); showMsg('Đã cập nhật trạng thái: ' + newStatus);
+    } catch (e) { handleApiError(e); }
+  }
+
+  // ====== PHIẾU VAY ======
+  function openReceiptModal() {
+    const r = selectedRecord; if (!r) return;
+    const tong = r.gopHangThang * r.kyHan;
+    $('receiptBody').innerHTML = `
+      <p><b>Mã hồ sơ:</b> ${esc(r.maHS)} &nbsp;|&nbsp; <b>Ngày lập:</b> ${esc(r.ngayTao)}</p>
+      <p><b>Khách hàng:</b> ${esc(r.hoTen)}<br><b>CCCD:</b> ${esc(r.soCCCD)}<br>
+      <b>Ngày sinh:</b> ${esc(fmtDate(r.ngaySinh))}<br><b>SĐT:</b> ${esc(r.soDienThoai)}<br>
+      <b>Địa chỉ:</b> ${esc(r.diaChi)}</p>
+      <p><b>Số tiền vay:</b> ${money(r.soTien)}<br><b>Kỳ hạn:</b> ${esc(r.kyHan)} tháng &nbsp;|&nbsp; <b>Lãi suất:</b> ${esc(r.laiSuat)}%/tháng<br>
+      <b>Góp hàng tháng:</b> ${money(r.gopHangThang)}<br><b>Tổng gốc + lãi:</b> ${money(tong)}<br>
+      <b>Đáo hạn:</b> ${esc(fmtDate(r.ngayDaoHan))}<br><b>Trạng thái:</b> ${esc(r.trangThai)}</p>
+      <div style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">
+        <div style="flex:1;"><b>Bên cho vay</b><br><i>(Ký, ghi rõ họ tên)</i></div>
+        <div style="flex:1;"><b>Khách hàng</b><br><i>(Ký, ghi rõ họ tên)</i><br>
+          ${r.chuKy ? `<img src="${esc(r.chuKy)}" alt="Chữ ký" style="max-width:180px; margin-top:6px;">` : ''}
+        </div>
+      </div>`;
+    $('receiptModal').classList.remove('hidden');
+  }
+  function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
+
+  // ====== QUÉT QR CCCD ======
+  async function toggleQRScanner() {
+    if ($('qrContainer').classList.contains('hidden')) startQRScanner(); else stopQRScanner();
+  }
+
+  async function startQRScanner() {
+    if (typeof Html5Qrcode === 'undefined') return showMsg('Chưa tải được thư viện quét QR. Kiểm tra mạng rồi tải lại trang.', true);
+    $('qrContainer').classList.remove('hidden');
+    try {
+      html5QrCode = new Html5Qrcode('qrReaderBox');
+      await html5QrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } },
+        text => { applyCCCDData(text); stopQRScanner(); }, () => {});
+    } catch (e) {
+      $('qrContainer').classList.add('hidden');
+      showMsg('Không mở được camera: ' + (e.message || e), true);
+    }
+  }
+
+  async function stopQRScanner() {
+    $('qrContainer').classList.add('hidden');
+    if (html5QrCode) {
+      try { await html5QrCode.stop(); html5QrCode.clear(); } catch (e) { /* đã dừng */ }
+      html5QrCode = null;
+    }
+  }
+
+  // Định dạng QR CCCD: số CCCD|số CMND cũ|Họ tên|ddmmyyyy|Giới tính|Địa chỉ|ddmmyyyy cấp
+  function applyCCCDData(text) {
+    const p = String(text).split('|');
+    if (p.length < 6) return showMsg('Mã QR không phải định dạng CCCD.', true);
+    $('fCCCD').value = (p[0] || '').trim();
+    $('fHoTen').value = (p[2] || '').trim();
+    const d = (p[3] || '').trim();
+    $('fNgaySinh').value = /^\d{8}$/.test(d) ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d;
+    $('fDiaChi').value = (p[5] || '').trim();
+    showMsg('Đã đọc thông tin từ QR CCCD.');
+  }
+</script>
+</body>
+</html>
