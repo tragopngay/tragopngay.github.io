@@ -209,7 +209,7 @@
 
 <script>
   // ====== CẤU HÌNH ======
-  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby5En0s8YfvSCL-VC5cOakL52D_zMdC-EWBqbQo6R_QeBAA7I3ooLFF1LZQYcmtyc0zEA/exec";
+  let GAS_API_URL = sessionStorage.getItem('APP_API') || '';   // địa chỉ web app, nhận từ hệ thống chính
 
   // ====== TRẠNG THÁI ======
   let currentUser = null, allRecords = [], selectedRecord = null;
@@ -296,14 +296,18 @@
   }
 
   // ====== PHIÊN LÀM VIỆC: nhận token từ hệ thống chính (không đăng nhập lại) ======
-  const APP_URL = GAS_API_URL;   // trang chính, chỉ dùng khi không đóng được tab
+  const API_PREFIX = 'https://script.google.com/macros/s/';   // chỉ chấp nhận địa chỉ Apps Script
 
   function takeTokenFromUrl() {
-    const m = location.hash.match(/[#&]t=([^&]+)/);
-    if (m) {
-      sessionStorage.setItem('APP_TOKEN', decodeURIComponent(m[1]));
-      history.replaceState(null, '', location.pathname + location.search);   // xóa token khỏi thanh địa chỉ
+    const mt = location.hash.match(/[#&]t=([^&]+)/);
+    const mu = location.hash.match(/[#&]u=([^&]+)/);
+    if (mt) sessionStorage.setItem('APP_TOKEN', decodeURIComponent(mt[1]));
+    if (mu) {
+      const u = decodeURIComponent(mu[1]);
+      if (u.indexOf(API_PREFIX) === 0) sessionStorage.setItem('APP_API', u);
     }
+    if (mt || mu) history.replaceState(null, '', location.pathname + location.search);   // xóa token khỏi thanh địa chỉ
+    GAS_API_URL = sessionStorage.getItem('APP_API') || '';
     return sessionStorage.getItem('APP_TOKEN');
   }
 
@@ -322,7 +326,7 @@
     }
     currentUser = null; allRecords = []; selectedRecord = null;
     window.close();                                            // tab mở từ menu: đóng lại là về trang chính
-    setTimeout(() => { location.href = APP_URL; }, 300);       // không đóng được thì chuyển về trang chính
+    if (GAS_API_URL) setTimeout(() => { location.href = GAS_API_URL; }, 300);   // không đóng được thì chuyển về trang chính
   }
 
   window.addEventListener('load', () => {
