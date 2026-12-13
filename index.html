@@ -308,6 +308,7 @@
     $('loginPanel').classList.toggle('hidden', tab !== 'login');
     $('registerPanel').classList.toggle('hidden', tab !== 'register');
     $('btnGlobalBack').classList.toggle('hidden', tab === 'login');
+    $('btnGlobalBack').textContent = '⬅ Quay lại';
   }
   function handleGlobalBack() { if (!$('appView').classList.contains('hidden')) logout(); else switchAuthTab('login'); }
 
@@ -388,17 +389,19 @@
       const cred = await navigator.credentials.create({
         publicKey: {
           challenge: strToBuf(res.challenge),
-          rp: { name: 'ChoVay Secure System' },
+          rp: { id: location.hostname, name: 'ChoVay Secure System' },
           user: { id: strToBuf(username), name: username, displayName: username },
-          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }],   // chỉ ES256 (máy chủ xác minh loại này)
           authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
           timeout: 60000
         }
       });
+      if (!cred.response.getPublicKey || cred.response.getPublicKeyAlgorithm() !== -7)
+        throw new Error('Thiết bị không tạo được khóa ES256. Hãy thử trên điện thoại hoặc trình duyệt mới hơn.');
       const saveRes = await callBackend('registerBiometric', {
         username, password,
         credentialId: bufToB64Url(cred.rawId),
-        publicKey: bufToB64Url(cred.response.attestationObject)
+        publicKey: bufToB64Url(cred.response.getPublicKey())
       });
       showMsg(saveRes.message); switchAuthTab('login');
       $('loginUser').value = username; $('loginPass').value = '';
@@ -418,6 +421,7 @@
       const assertion = await navigator.credentials.get({
         publicKey: {
           challenge: strToBuf(res.challenge),
+          rpId: location.hostname,
           allowCredentials: [{ type: 'public-key', id: b64UrlToBuf(res.credentialId) }],
           userVerification: 'required',
           timeout: 60000
@@ -425,7 +429,12 @@
       });
       const loginRes = await callBackend('verifyLogin', {
         username, type: 'webauthn',
-        assertion: { id: bufToB64Url(assertion.rawId), clientDataJSON: bufToB64Url(assertion.response.clientDataJSON) }
+        assertion: {
+          id: bufToB64Url(assertion.rawId),
+          clientDataJSON: bufToB64Url(assertion.response.clientDataJSON),
+          authenticatorData: bufToB64Url(assertion.response.authenticatorData),
+          signature: bufToB64Url(assertion.response.signature)
+        }
       });
       sessionStorage.setItem('APP_TOKEN', loginRes.token); loadAppData(loginRes.token);
     } catch (e) { showMsg('Đăng nhập thất bại: ' + explainWebAuthnError(e), true); }
@@ -451,7 +460,7 @@
       const data = await callBackend('getLoans', { token });
       applyData(data);
       $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
-      $('btnGlobalBack').classList.remove('hidden'); $('statusMsg').classList.add('hidden');
+      $('btnGlobalBack').classList.remove('hidden'); $('btnGlobalBack').textContent = '⏻ Đăng xuất'; $('statusMsg').classList.add('hidden');
       const isAdmin = currentUser.role === 'admin';
       $('subHeader').textContent = currentUser.fullName + (isAdmin ? ' (ADMIN - Toàn quyền)' : ' (USER - Nhân viên)');
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
