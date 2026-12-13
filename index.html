@@ -1,5 +1,3 @@
-Dưới đây là trọn vẹn duy nhất 1 file index.html đầy đủ từ <!DOCTYPE html> đến </html>, đã được làm gọn CSS/HTML để đảm bảo không bị cắt ngang và sửa toàn bộ lỗi cú pháp (đủ ngoặc vuông [], đủ thẻ <script>):
-html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -128,3 +126,145 @@ html
         <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="number" id="fSoTien" placeholder="VD: 30000000" oninput="calcInstallment()"></div>
         <div class="form-group"><label>Kỳ hạn vay (Tháng)</label>
           <select id="fKyHan" onchange="calcInstallment()">
+<script>
+  // DÁN LINK WEB APP APPS SCRIPT (/exec) CỦA BẠN VÀO DÒNG DƯỚI:
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby5En0s8YfvSCL-VC5cOakL52D_zMdC-EWBqbQo6R_QeBAA7I3ooLFF1LZQYcmtyc0zEA/exec";
+
+  let currentUser = null, allRecords = [], selectedRecord = null, formMode = 'NEW', html5QrCode = null, isSigDirty = false;
+  const canvas = document.getElementById('sigCanvas'), ctx = canvas.getContext('2d');
+  let drawing = false;
+  ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0b57d0';
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+  }
+  canvas.addEventListener('mousedown', e => { if (formMode === 'VIEW') return; drawing = true; isSigDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+  window.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { if (formMode === 'VIEW') return; e.preventDefault(); drawing = true; isSigDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+
+  function clearSignature() { ctx.clearRect(0, 0, canvas.width, canvas.height); isSigDirty = false; }
+  function loadSignatureImage(url) { clearSignature(); if (!url) return; const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0); img.src = url; }
+
+  function callBackend(action, payload = {}) {
+    return new Promise((resolve, reject) => {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(err => reject(new Error(err.message)));
+        if (action === 'registerAccount') runner.registerAccount(payload);
+        else if (action === 'getAuthChallenge') runner.getAuthChallenge(payload.username);
+        else if (action === 'registerBiometric') runner.registerBiometric(payload.username, payload.password, payload.credentialId, payload.publicKey);
+        else if (action === 'verifyLogin') runner.verifyLogin(payload);
+        else if (action === 'getLoans') runner.getLoans(payload.token);
+        else if (action === 'saveLoan') runner.saveLoan(payload.token, payload.record);
+        else if (action === 'approveLoan') runner.approveLoan(payload.token, payload.maHS, payload.newStatus);
+        else if (action === 'deleteLoan') runner.deleteLoan(payload.token, payload.maHS);
+        else if (action === 'logoutServer') runner.logoutServer(payload.token);
+      } else {
+        if (!GAS_API_URL) return reject(new Error('Chưa dán link Web App (/exec) vào GAS_API_URL trong index.html!'));
+        fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
+          .then(r => r.json()).then(res => res.status === 'success' ? resolve(res.data) : reject(new Error(res.message)))
+          .catch(err => reject(new Error('Lỗi kết nối Apps Script: ' + err.message)));
+      }
+    });
+  }
+
+  function showMsg(msg, isError = false) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = msg; el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success'); el.classList.remove('hidden');
+    if (!isError) setTimeout(() => el.classList.add('hidden'), 4500);
+  }
+
+  function switchAuthTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginPanel').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('registerPanel').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('btnGlobalBack').classList.toggle('hidden', tab === 'login');
+  }
+
+  function handleGlobalBack() { if (!document.getElementById('appView').classList.contains('hidden')) logout(); else switchAuthTab('login'); }
+
+  function bufToB64Url(buf) {
+    const bytes = new Uint8Array(buf); let str = '';
+    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64UrlToBuf(b64) {
+    const base64 = b64.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+    const bin = atob(base64 + pad), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  const strToBuf = str => new TextEncoder().encode(str);
+  window.onload = () => { const t = sessionStorage.getItem('APP_TOKEN'); if (t) loadAppData(t); };
+
+  async function handleRegisterAccount() {
+    const username = document.getElementById('regUser').value.trim(), fullName = document.getElementById('regFullName').value.trim(), password = document.getElementById('regPass').value.trim(), role = document.getElementById('regRole').value;
+    if (!username || !fullName || !password) return showMsg('Vui lòng nhập đầy đủ thông tin đăng ký.', true);
+    try {
+      showMsg('Đang lưu tài khoản...');
+      const res = await callBackend('registerAccount', { username, fullName, password, role });
+      showMsg(res.message); switchAuthTab('login');
+      document.getElementById('loginUser').value = username; document.getElementById('loginPass').value = password;
+    } catch (e) { showMsg(e.message, true); }
+  }
+
+  async function registerBiometric(source) {
+    const isReg = source === 'register';
+    const username = document.getElementById(isReg ? 'regUser' : 'loginUser').value.trim(), password = document.getElementById(isReg ? 'regPass' : 'loginPass').value.trim();
+    if (!username || !password) return showMsg('Nhập Username và Mật khẩu trước khi kích hoạt vân tay.', true);
+    if (!window.PublicKeyCredential) return showMsg('Trình duyệt không hỗ trợ WebAuthn.', true);
+    try {
+      if (isReg) {
+        const fullName = document.getElementById('regFullName').value.trim(), role = document.getElementById('regRole').value;
+        if (!fullName) return showMsg('Vui lòng nhập Họ và tên hiển thị.', true);
+        showMsg('Đang tạo tài khoản...'); await callBackend('registerAccount', { username, fullName, password, role });
+      }
+      showMsg('Đang mở cảm biến vân tay / Face ID...');
+      const res = await callBackend('getAuthChallenge', { username });
+      const cred = await navigator.credentials.create({
+        publicKey: { challenge: strToBuf(res.challenge), rp: { name: "ChoVay Secure System" }, user: { id: strToBuf(username), name: username, displayName: username }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 }
+      });
+      const saveRes = await callBackend('registerBiometric', { username, password, credentialId: bufToB64Url(cred.rawId), publicKey: bufToB64Url(cred.response.attestationObject) });
+      showMsg(saveRes.message); switchAuthTab('login'); document.getElementById('loginUser').value = username;
+    } catch (e) { showMsg('Lỗi kích hoạt sinh trắc học: ' + e.message, true); }
+  }
+
+  async function loginBiometric() {
+    const username = document.getElementById('loginUser').value.trim();
+    if (!username) return showMsg('Vui lòng nhập tên đăng nhập.', true);
+    try {
+      const res = await callBackend('getAuthChallenge', { username });
+      if (!res.credentialId) return showMsg('Tài khoản chưa kích hoạt vân tay.', true);
+      const assertion = await navigator.credentials.get({ publicKey: { challenge: strToBuf(res.challenge), allowCredentials: [{ type: "public-key", id: b64UrlToBuf(res.credentialId) }], userVerification: "required", timeout: 60000 } });
+      const loginRes = await callBackend('verifyLogin', { username, type: 'webauthn', assertion: { id: bufToB64Url(assertion.rawId), clientDataJSON: bufToB64Url(assertion.response.clientDataJSON) } });
+      sessionStorage.setItem('APP_TOKEN', loginRes.token); loadAppData(loginRes.token);
+    } catch (e) { showMsg('Đăng nhập thất bại: ' + e.message, true); }
+  }
+
+  async function loginPassword() {
+    const username = document.getElementById('loginUser').value.trim(), password = document.getElementById('loginPass').value.trim();
+    if (!username || !password) return showMsg('Nhập đủ tài khoản và mật khẩu.', true);
+    try {
+      showMsg('Đang đăng nhập...');
+      const loginRes = await callBackend('verifyLogin', { username, type: 'password', password });
+      sessionStorage.setItem('APP_TOKEN', loginRes.token); loadAppData(loginRes.token);
+    } catch (e) { showMsg(e.message, true); }
+  }
+
+  async function loadAppData(token) {
+    try {
+      const data = await callBackend('getLoans', { token });
+      currentUser = data.user;
+      document.getElementById('authView').classList.add('hidden'); document.getElementById('appView').classList.remove('hidden'); document.getElementById('btnGlobalBack').classList.remove('hidden'); document.getElementById('statusMsg').classList.add('hidden');
+      const isAdmin = currentUser.role === 'admin';
+      document.getElementById('subHeader').textContent = `${currentUser.fullName} (${isAdmin ? 'ADMIN - Toàn quyền' : 'USER - Nhân viên'})`;
+      document.getElementById('adminApproveBox').classList.toggle('hidden', !isAdmin);
+      allRecords = data.records; updateStats(); setMode('NEW'); renderTable();
