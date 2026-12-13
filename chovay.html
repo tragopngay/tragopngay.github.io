@@ -26,6 +26,10 @@
     .calc-box { background: #eef4ff; border: 1px solid #c2d7ff; border-radius: 8px; padding: 10px 14px; margin: 10px 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
     .sig-wrap { border: 1.5px dashed #9aa0a6; border-radius: 8px; background: #fafafa; text-align: center; padding: 6px; }
     canvas { width: 100%; max-width: 420px; height: 120px; background: #fff; border-radius: 6px; touch-action: none; cursor: crosshair; border: 1px solid #e0e0e0; }
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: #00838f; color: #fff; }
     button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -192,15 +196,15 @@
         <div class="sig-wrap"><canvas id="sigCanvas" width="420" height="120"></canvas></div>
       </div>
 
-      <!-- PHẦN 1: THANH NÚT -->
-      <div class="step-bar">
-        <button type="button" id="btnSua" class="chev" onclick="onBtnSua()" disabled><span class="ico">✏️</span><span>Sửa</span></button>
-        <button type="button" id="btnXoa" class="chev" onclick="onBtnXoa()" disabled><span class="ico">🗑️</span><span>Xóa</span></button>
-        <button type="button" id="btnLuu" class="chev chev-navy" onclick="onBtnLuu()"><span class="ico">💾</span><span>Lưu</span></button>
-        <button type="button" id="btnKhong" class="chev" onclick="onBtnKhong()" disabled><span class="ico">↩️</span><span>Không</span></button>
-        <button type="button" id="btnThoat" class="chev" onclick="onBtnThoat()" disabled><span class="ico">✖️</span><span>Thoát</span></button>
-        <button type="button" id="btnVayLai" class="chev hidden" onclick="onBtnVayLai()"><span class="ico">🔄</span><span>Vay lại</span></button>
-        <button type="button" id="btnInPhieu" class="chev hidden" onclick="openReceiptModal()"><span class="ico">📄</span><span>Xuất phiếu</span></button>
+      <!-- THANH NÚT -->
+      <div class="btn-bar">
+        <button type="button" id="btnSua" class="btn-warning" onclick="onBtnSua()" disabled>✏️ Sửa</button>
+        <button type="button" id="btnXoa" class="btn-danger" onclick="onBtnXoa()" disabled>🗑️ Xóa</button>
+        <button type="button" id="btnLuu" class="btn-primary" onclick="onBtnLuu()">💾 Lưu</button>
+        <button type="button" id="btnKhong" class="btn-gray" onclick="onBtnKhong()" disabled>↩️ Không</button>
+        <button type="button" id="btnThoat" class="btn-outline" onclick="onBtnThoat()" disabled>✖️ Thoát</button>
+        <button type="button" id="btnVayLai" class="btn-info hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
+        <button type="button" id="btnInPhieu" class="btn-outline hidden" onclick="openReceiptModal()">📄 Xuất Phiếu Vay</button>
       </div>
 
       <div id="adminApproveBox" class="admin-box hidden">
