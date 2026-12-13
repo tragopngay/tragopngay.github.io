@@ -344,6 +344,8 @@
   }
   const strToBuf = str => new TextEncoder().encode(str);
 
+  const NO_WEBAUTHN_MSG = 'Trình duyệt này không hỗ trợ vân tay. Nếu bạn mở link từ Zalo, Messenger hoặc ứng dụng khác: bấm dấu ba chấm ⋮ chọn "Mở bằng Chrome" (hoặc sao chép link rồi dán vào Chrome). Trong lúc đó bạn vẫn có thể bấm "Chỉ Lưu Tài Khoản".';
+
   function explainWebAuthnError(e) {
     if (e && e.name === 'NotAllowedError') return 'Bạn đã hủy hoặc hết thời gian quét. Thiết bị cần bật Windows Hello / Touch ID / khóa màn hình.';
     if (e && e.name === 'NotSupportedError') return 'Thiết bị hoặc trình duyệt này không hỗ trợ vân tay / Face ID.';
@@ -370,7 +372,7 @@
     const username = $(isReg ? 'regUser' : 'loginUser').value.trim();
     const password = $(isReg ? 'regPass' : 'loginPass').value.trim();
     if (!username || !password) return showMsg('Nhập Username và Mật khẩu trước khi kích hoạt vân tay.', true);
-    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg('Trình duyệt không hỗ trợ WebAuthn (vân tay / Face ID).', true);
+    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg(NO_WEBAUTHN_MSG, true);
 
     try {
       // Kiểm tra thiết bị có cảm biến trước khi tạo tài khoản
@@ -421,7 +423,7 @@
   async function loginBiometric() {
     const username = $('loginUser').value.trim();
     if (!username) return showMsg('Vui lòng nhập tên đăng nhập.', true);
-    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg('Trình duyệt không hỗ trợ WebAuthn.', true);
+    if (!window.PublicKeyCredential || !navigator.credentials) return showMsg(NO_WEBAUTHN_MSG, true);
     try {
       const res = await callBackend('getAuthChallenge', { username });
       if (!res.credentialId) return showMsg('Tài khoản chưa kích hoạt vân tay.', true);
