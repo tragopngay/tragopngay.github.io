@@ -628,7 +628,17 @@
     };
     try {
       showMsg('Đang lưu hồ sơ...');
-      const data = await callBackend('saveLoan', { token: getToken(), record });
+      let data = await callBackend('saveLoan', { token: getToken(), record });
+      if (data && data.needConfirm) {
+        // CCCD đã tồn tại và do chính bạn tạo -> hỏi có tạo khoản vay mới không
+        if (!confirm(data.message + '\n\nBạn có muốn tạo khoản vay mới cho khách hàng này không?')) {
+          selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+          return showMsg('Đã hủy, không tạo khoản vay mới.');
+        }
+        record.confirmNew = true;
+        showMsg('Đang tạo khoản vay mới...');
+        data = await callBackend('saveLoan', { token: getToken(), record });
+      }
       applyData(data);
       selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
       showMsg('Đã lưu hồ sơ thành công!');
