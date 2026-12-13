@@ -209,7 +209,9 @@
 
 <script>
   // ====== CẤU HÌNH ======
-  let GAS_API_URL = sessionStorage.getItem('APP_API') || '';   // địa chỉ web app, nhận từ hệ thống chính
+  // Địa chỉ web app Apps Script. Ưu tiên địa chỉ do hệ thống chính gửi sang, không có thì dùng địa chỉ mặc định này.
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';
+  let GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
 
   // ====== TRẠNG THÁI ======
   let currentUser = null, allRecords = [], selectedRecord = null;
@@ -296,7 +298,7 @@
   }
 
   // ====== PHIÊN LÀM VIỆC: nhận token từ hệ thống chính (không đăng nhập lại) ======
-  const API_PREFIX = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';   // chỉ chấp nhận địa chỉ Apps Script
+  const API_PREFIX = 'https://script.google.com/macros/s/';   // chỉ chấp nhận địa chỉ Apps Script
 
   function takeTokenFromUrl() {
     const mt = location.hash.match(/[#&]t=([^&]+)/);
@@ -307,7 +309,7 @@
       if (u.indexOf(API_PREFIX) === 0) sessionStorage.setItem('APP_API', u);
     }
     if (mt || mu) history.replaceState(null, '', location.pathname + location.search);   // xóa token khỏi thanh địa chỉ
-    GAS_API_URL = sessionStorage.getItem('APP_API') || '';
+    GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
     return sessionStorage.getItem('APP_TOKEN');
   }
 
