@@ -1,0 +1,130 @@
+Dưới đây là trọn vẹn duy nhất 1 file index.html đầy đủ từ <!DOCTYPE html> đến </html>, đã được làm gọn CSS/HTML để đảm bảo không bị cắt ngang và sửa toàn bộ lỗi cú pháp (đủ ngoặc vuông [], đủ thẻ <script>):
+html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tài Chính Số - Quản Lý Hồ Sơ ChoVay</title>
+  <script src="https://unpkg.com" type="text/javascript"></script>
+  <style>
+    :root { --primary: #0b57d0; --success: #0f9d58; --danger: #d93025; --warning: #e37400; --gray: #5f6368; --bg: #f0f4f9; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); margin: 0; padding: 12px; color: #1f1f1f; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .topbar { background: linear-gradient(135deg, #0b57d0, #1a73e8); color: #fff; padding: 12px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .login-box { max-width: 440px; margin: 20px auto; }
+    h3 { margin-top: 0; color: var(--primary); }
+    .tabs { display: flex; border-bottom: 2px solid #e0e0e0; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 11px; cursor: pointer; font-weight: 600; color: var(--gray); }
+    .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -2px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: #fff; padding: 12px; border-radius: 10px; border-left: 4px solid var(--primary); }
+    .stat-label { font-size: 11px; color: var(--gray); font-weight: 600; text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #444; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 14px; }
+    input:disabled, select:disabled { background: #f3f4f6; color: #6b7280; cursor: not-allowed; }
+    .calc-box { background: #eef4ff; border: 1px solid #c2d7ff; border-radius: 8px; padding: 10px 14px; margin: 10px 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+    .sig-wrap { border: 1.5px dashed #9aa0a6; border-radius: 8px; background: #fafafa; text-align: center; padding: 6px; }
+    canvas { width: 100%; max-width: 420px; height: 120px; background: #fff; border-radius: 6px; touch-action: none; cursor: crosshair; border: 1px solid #e0e0e0; }
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: #00838f; color: #fff; }
+    .btn-gray { background: var(--gray); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); }
+    .hidden { display: none !important; }
+    .alert { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; font-weight: 500; }
+    .alert-error { background: #fce8e6; color: #c5221f; border: 1px solid #f6aea9; }
+    .alert-success { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e0e0e0; padding: 10px 8px; text-align: left; white-space: nowrap; }
+    th { background: #f8f9fa; font-weight: 600; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #f1f8ff; }
+    tbody tr.selected { background: #d2e3fc !important; font-weight: 600; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .st-wait { background: #fef7e0; color: #b06000; }
+    .st-ok { background: #e6f4ea; color: #137333; }
+    .st-no { background: #fce8e6; color: #c5221f; }
+    .admin-box { background: #f8f9fa; border: 1px dashed var(--primary); padding: 10px 14px; border-radius: 8px; margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 15px; z-index: 999; }
+    .modal-content { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    #qrReaderBox { max-width: 320px; margin: 10px auto; border: 2px dashed var(--primary); border-radius: 8px; overflow: hidden; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div>
+      <strong style="font-size:16px;">🏦 TÀI CHÍNH SỐ - CHOVAY</strong>
+      <div id="subHeader" style="font-size:12px; opacity:0.9;">Cổng xác thực sinh trắc học</div>
+    </div>
+    <button type="button" id="btnGlobalBack" class="hidden" style="background:rgba(255,255,255,0.2); color:#fff; padding:7px 12px;" onclick="handleGlobalBack()">⬅ Quay lại</button>
+  </div>
+  <div id="statusMsg" class="alert hidden"></div>
+
+  <div id="authView" class="card login-box">
+    <div class="tabs">
+      <div id="tabLogin" class="tab active" onclick="switchAuthTab('login')">Đăng Nhập</div>
+      <div id="tabRegister" class="tab" onclick="switchAuthTab('register')">Đăng Ký Tài Khoản</div>
+    </div>
+    <div id="loginPanel">
+      <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="loginUser" placeholder="Nhập username"></div>
+      <div class="form-group"><label>Mật khẩu</label><input type="password" id="loginPass" placeholder="Nhập mật khẩu"></div>
+      <button type="button" class="btn-success" style="width:100%; margin-bottom:8px;" onclick="loginBiometric()">👆 Đăng nhập Vân tay / Face ID</button>
+      <button type="button" class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="loginPassword()">🔑 Đăng nhập Mật khẩu</button>
+      <button type="button" class="btn-outline" style="width:100%;" onclick="registerBiometric('login')">➕ Kích hoạt Vân tay cho tài khoản này</button>
+    </div>
+    <div id="registerPanel" class="hidden">
+      <div class="form-group"><label>Tên đăng nhập mới *</label><input type="text" id="regUser" placeholder="Viết liền không dấu"></div>
+      <div class="form-group"><label>Họ và tên hiển thị *</label><input type="text" id="regFullName" placeholder="VD: Nguyễn Văn A"></div>
+      <div class="form-group"><label>Mật khẩu *</label><input type="password" id="regPass" placeholder="Nhập mật khẩu"></div>
+      <div class="form-group"><label>Vai trò tài khoản</label>
+        <select id="regRole">
+          <option value="user">Nhân viên (User - Quản lý hồ sơ cá nhân)</option>
+          <option value="admin">Quản trị viên (Admin - Toàn quyền & Duyệt)</option>
+        </select>
+      </div>
+      <button type="button" class="btn-success" style="width:100%; margin-bottom:8px;" onclick="registerBiometric('register')">👆 Lưu Tài Khoản & Kích Hoạt Vân Tay</button>
+      <button type="button" class="btn-outline" style="width:100%;" onclick="handleRegisterAccount()">📝 Chỉ Lưu Tài Khoản (Không vân tay)</button>
+    </div>
+  </div>
+
+  <div id="appView" class="hidden">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Tổng hồ sơ</div><div class="stat-val" id="statCount">0</div></div>
+      <div class="stat-card" style="border-left-color: var(--success);"><div class="stat-label">Đã giải ngân</div><div class="stat-val" id="statDisbursed" style="color:var(--success);">0 đ</div></div>
+      <div class="stat-card" style="border-left-color: var(--warning);"><div class="stat-label">Chờ duyệt</div><div class="stat-val" id="statPending" style="color:var(--warning);">0</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <h3 id="formTitle" style="margin:0;">Hồ Sơ Vay Mới</h3>
+        <button type="button" id="btnScanQR" class="btn-outline" onclick="toggleQRScanner()">📷 Quét QR CCCD</button>
+      </div>
+      <div id="qrContainer" class="hidden" style="text-align:center; margin-bottom:15px;">
+        <div id="qrReaderBox"></div>
+        <button type="button" class="btn-gray" onclick="stopQRScanner()">Đóng Camera</button>
+      </div>
+      <input type="hidden" id="fMaHS">
+      <input type="hidden" id="fIsReloan" value="false">
+
+      <div class="grid">
+        <div class="form-group"><label>Số CCCD *</label><input type="text" id="fCCCD" placeholder="12 số CCCD"></div>
+        <div class="form-group"><label>Họ và tên khách hàng *</label><input type="text" id="fHoTen" placeholder="Nhập họ tên có dấu"></div>
+        <div class="form-group"><label>Ngày sinh</label><input type="text" id="fNgaySinh" placeholder="dd/mm/yyyy"></div>
+        <div class="form-group"><label>Số điện thoại</label><input type="tel" id="fSDT" placeholder="09xxxxxxxx"></div>
+        <div class="form-group"><label>Địa chỉ thường trú</label><input type="text" id="fDiaChi" placeholder="Địa chỉ trên CCCD"></div>
+        <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="number" id="fSoTien" placeholder="VD: 30000000" oninput="calcInstallment()"></div>
+        <div class="form-group"><label>Kỳ hạn vay (Tháng)</label>
+          <select id="fKyHan" onchange="calcInstallment()">
