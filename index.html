@@ -125,89 +125,11 @@
         <div class="form-group"><label>Địa chỉ thường trú</label><input type="text" id="fDiaChi" placeholder="Địa chỉ trên CCCD"></div>
         <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="number" id="fSoTien" placeholder="VD: 30000000" oninput="calcInstallment()"></div>
         <div class="form-group"><label>Kỳ hạn vay (Tháng)</label>
+          <select id="fKyHan" onchange="calcInstallment()">
             <option value="6">6 tháng</option>
-            <option value="12" selected>12 tháng</option>
-            <option value="18">18 tháng</option>
-            <option value="24">24 tháng</option>
-            <option value="36">36 tháng</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Lãi suất (%/tháng)</label><input type="number" step="0.1" id="fLaiSuat" value="1.5" oninput="calcInstallment()"></div>
-        <div class="form-group"><label>Trạng thái hồ sơ</label>
-          <select id="fTrangThai">
-            <option value="Chờ duyệt">Chờ duyệt</option>
-            <option value="Đã giải ngân">Đã giải ngân</option>
-            <option value="Từ chối">Từ chối</option>
-            <option value="Đã tất toán">Đã tất toán</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="calc-box">
-        <div>💳 Góp hàng tháng dự kiến: <strong id="lblGopThang" style="color:var(--primary); font-size:15px;">0 đ</strong></div>
-        <div>💰 Tổng gốc + lãi: <strong id="lblTongTra">0 đ</strong></div>
-      </div>
-
-      <div class="form-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <label style="margin:0;">✍️ Chữ ký điện tử khách hàng</label>
-          <button type="button" id="btnClearSig" style="padding:3px 8px; font-size:11px; background:#e0e0e0;" onclick="clearSignature()">Xóa ký lại</button>
-        </div>
-        <div class="sig-wrap"><canvas id="sigCanvas" width="420" height="120"></canvas></div>
-      </div>
-
-      <div class="btn-bar">
-        <button type="button" id="btnSua" class="btn-warning" onclick="onBtnSua()" disabled>✏️ Sửa</button>
-        <button type="button" id="btnXoa" class="btn-danger" onclick="onBtnXoa()" disabled>🗑️ Xóa</button>
-        <button type="button" id="btnLuu" class="btn-primary" onclick="onBtnLuu()">💾 Lưu</button>
-        <button type="button" id="btnKhong" class="btn-gray" onclick="onBtnKhong()" disabled>↩️ Không</button>
-        <button type="button" id="btnThoat" class="btn-outline" onclick="onBtnThoat()" disabled>✖️ Thoát</button>
-        <button type="button" id="btnVayLai" class="btn-info hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
-        <button type="button" id="btnInPhieu" class="btn-outline hidden" onclick="openReceiptModal()">📄 Xuất Phiếu Vay</button>
-      </div>
-
-      <div id="adminApproveBox" class="admin-box hidden">
-        <strong style="font-size:13px; color:var(--primary);">🛡️ Phê duyệt Admin:</strong>
-        <button type="button" id="btnApprove" class="btn-success" onclick="onApproveAction('Đã giải ngân')" disabled>✅ Duyệt giải ngân</button>
-        <button type="button" id="btnReject" class="btn-danger" onclick="onApproveAction('Từ chối')" disabled>⛔ Từ chối</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="grid" style="margin-bottom:10px;">
-        <input type="text" id="searchInput" placeholder="🔍 Tìm CCCD, Họ tên, SĐT hoặc Mã HS..." oninput="renderTable()">
-        <select id="filterStatus" onchange="renderTable()">
-          <option value="">-- Tất cả trạng thái --</option>
-          <option value="Chờ duyệt">Chờ duyệt</option>
-          <option value="Đã giải ngân">Đã giải ngân</option>
-          <option value="Từ chối">Từ chối</option>
-          <option value="Đã tất toán">Đã tất toán</option>
-        </select>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Mã HS</th><th>Số CCCD</th><th>Họ Tên</th><th>Số Tiền</th><th>Kỳ Hạn</th><th>Góp/Tháng</th><th>Trạng Thái</th><th>Đáo Hạn</th></tr></thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="receiptModal" class="modal hidden">
-  <div class="modal-content">
-    <h3 style="text-align:center; border-bottom:1px solid #eee; padding-bottom:10px;">PHIẾU ĐỀ NGHỊ VAY KIÊM HỢP ĐỒNG</h3>
-    <div id="receiptBody" style="font-size:13px; line-height:1.7;"></div>
-    <div style="display:flex; gap:8px; margin-top:16px;">
-      <button type="button" class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ In / Lưu PDF</button>
-      <button type="button" class="btn-gray" style="flex:1;" onclick="document.getElementById('receiptModal').classList.add('hidden')">Đóng</button>
-    </div>
-  </div>
-</div>
-
 <script>
-  // DÁN LINK WEB APP APPS SCRIPT (/exec) CỦA BẠN VÀO GIỮA HAI DẤU NGOẶC KÉP:
-  const GAS_API_URL = "";
+  // DÁN LINK WEB APP APPS SCRIPT (/exec) CỦA BẠN VÀO DÒNG DƯỚI:
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby5En0s8YfvSCL-VC5cOakL52D_zMdC-EWBqbQo6R_QeBAA7I3ooLFF1LZQYcmtyc0zEA/exec";
 
   let currentUser = null;
   let allRecords = new Array();
@@ -311,3 +233,90 @@
     const fullName = document.getElementById('regFullName').value.trim();
     const password = document.getElementById('regPass').value.trim();
     const role = document.getElementById('regRole').value;
+    if (!username || !fullName || !password) return showMsg('Vui lòng nhập đầy đủ thông tin đăng ký.', true);
+    try {
+      showMsg('Đang lưu tài khoản...');
+      const res = await callBackend('registerAccount', { username, fullName, password, role });
+      showMsg(res.message);
+      switchAuthTab('login');
+      document.getElementById('loginUser').value = username;
+      document.getElementById('loginPass').value = password;
+    } catch (e) { showMsg(e.message, true); }
+  }
+
+  async function registerBiometric(source) {
+    const isReg = source === 'register';
+    const username = document.getElementById(isReg ? 'regUser' : 'loginUser').value.trim();
+    const password = document.getElementById(isReg ? 'regPass' : 'loginPass').value.trim();
+    if (!username || !password) return showMsg('Nhập Username và Mật khẩu trước khi kích hoạt vân tay.', true);
+    if (!window.PublicKeyCredential) return showMsg('Trình duyệt không hỗ trợ WebAuthn.', true);
+    try {
+      if (isReg) {
+        const fullName = document.getElementById('regFullName').value.trim();
+        const role = document.getElementById('regRole').value;
+        if (!fullName) return showMsg('Vui lòng nhập Họ và tên hiển thị.', true);
+        showMsg('Đang tạo tài khoản...');
+        await callBackend('registerAccount', { username, fullName, password, role });
+      }
+      showMsg('Đang mở cảm biến vân tay / Face ID...');
+      const res = await callBackend('getAuthChallenge', { username });
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: strToBuf(res.challenge),
+          rp: { name: "ChoVay Secure System" },
+          user: { id: strToBuf(username), name: username, displayName: username },
+          pubKeyCredParams: new Array({ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }),
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          timeout: 60000
+        }
+      });
+      const saveRes = await callBackend('registerBiometric', {
+        username, password,
+        credentialId: bufToB64Url(cred.rawId),
+        publicKey: bufToB64Url(cred.response.attestationObject)
+      });
+      showMsg(saveRes.message);
+      switchAuthTab('login');
+      document.getElementById('loginUser').value = username;
+    } catch (e) { showMsg('Lỗi kích hoạt sinh trắc học: ' + e.message, true); }
+  }
+
+  async function loginBiometric() {
+    const username = document.getElementById('loginUser').value.trim();
+    if (!username) return showMsg('Vui lòng nhập tên đăng nhập.', true);
+    try {
+      const res = await callBackend('getAuthChallenge', { username });
+      if (!res.credentialId) return showMsg('Tài khoản chưa kích hoạt vân tay.', true);
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: strToBuf(res.challenge),
+          allowCredentials: new Array({ type: "public-key", id: b64UrlToBuf(res.credentialId) }),
+          userVerification: "required",
+          timeout: 60000
+        }
+      });
+      const loginRes = await callBackend('verifyLogin', {
+        username, type: 'webauthn',
+        assertion: { id: bufToB64Url(assertion.rawId), clientDataJSON: bufToB64Url(assertion.response.clientDataJSON) }
+      });
+      sessionStorage.setItem('APP_TOKEN', loginRes.token);
+      loadAppData(loginRes.token);
+    } catch (e) { showMsg('Đăng nhập thất bại: ' + e.message, true); }
+  }
+
+  async function loginPassword() {
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value.trim();
+    if (!username || !password) return showMsg('Nhập đủ tài khoản và mật khẩu.', true);
+    try {
+      showMsg('Đang đăng nhập...');
+      const loginRes = await callBackend('verifyLogin', { username, type: 'password', password });
+      sessionStorage.setItem('APP_TOKEN', loginRes.token);
+      loadAppData(loginRes.token);
+    } catch (e) { showMsg(e.message, true); }
+  }
+
+  async function loadAppData(token) {
+    try {
+      const data = await callBackend('getLoans', { token });
+      currentUser = data.user;
