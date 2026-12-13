@@ -115,10 +115,16 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <h3 id="formTitle" style="margin:0;">Hồ Sơ Vay Mới</h3>
-        <button type="button" id="btnScanQR" class="btn-outline" onclick="toggleQRScanner()">📷 Quét QR CCCD</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnScanQR" class="btn-outline" onclick="toggleQRScanner()">📷 Quét QR CCCD</button>
+          <button type="button" id="btnPhotoQR" class="btn-outline" onclick="document.getElementById('qrFileInput').click()">🖼️ Chụp / chọn ảnh QR</button>
+        </div>
+        <input type="file" id="qrFileInput" accept="image/*" capture="environment" class="hidden" onchange="onQrFileChosen(this)">
+        <div id="qrFileHelper" class="hidden"></div>
       </div>
       <div id="qrContainer" class="hidden" style="text-align:center; margin-bottom:15px;">
         <div id="qrReaderBox"></div>
+        <p class="note">Đưa <b>mã QR (góc trên bên phải thẻ)</b> lại gần để nó chiếm hơn nửa khung, giữ yên tay. Tránh chói đèn trên lớp nhựa bọc thẻ. Nếu vẫn không quét được, bấm "Chụp / chọn ảnh QR".</p>
         <button type="button" class="btn-gray" onclick="stopQRScanner()">Đóng Camera</button>
       </div>
       <input type="hidden" id="fMaHS">
@@ -343,7 +349,8 @@
     if (e && e.name === 'NotSupportedError') return 'Thiết bị hoặc trình duyệt này không hỗ trợ vân tay / Face ID.';
     if (e && e.name === 'InvalidStateError') return 'Thiết bị này đã đăng ký vân tay cho tài khoản này rồi.';
     if (e && e.name === 'SecurityError') return 'Trang phải chạy bằng HTTPS (GitHub Pages là được).';
-    return (e && e.message) || String(e);
+    const name = e && e.name && e.name !== 'Error' ? e.name + ': ' : '';
+    return name + ((e && e.message) || String(e));
   }
 
   // ====== ĐĂNG KÝ ======
@@ -558,7 +565,7 @@
     FIELDS.forEach(id => $(id).disabled = !editable);
     $('fTrangThai').disabled = !editable || !isAdmin;           // chỉ Admin được đổi trạng thái
     $('btnClearSig').disabled = !editable;
-    $('btnScanQR').disabled = !editable;
+    $('btnScanQR').disabled = !editable; $('btnPhotoQR').disabled = !editable;
 
     $('btnSua').disabled = mode !== 'VIEW';
     $('btnXoa').disabled = mode !== 'VIEW';
@@ -681,12 +688,51 @@
     if (typeof Html5Qrcode === 'undefined') return showMsg('Chưa tải được thư viện quét QR. Kiểm tra mạng rồi tải lại trang.', true);
     $('qrContainer').classList.remove('hidden');
     try {
-      html5QrCode = new Html5Qrcode('qrReaderBox');
-      await html5QrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 } },
-        text => { applyCCCDData(text); stopQRScanner(); }, () => {});
+      html5QrCode = new Html5Qrcode('qrReaderBox', {
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },   // dùng bộ quét của Chrome nếu có (đọc QR dày tốt hơn)
+        verbose: false
+      });
+      await html5QrCode.start(
+        { facingMode: 'environment' },
+        {
+          fps: 15,
+          qrbox: (w, h) => { const side = Math.floor(Math.min(w, h) * 0.92); return { width: side, height: side }; },
+          videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }
+        },
+        text => { applyCCCDData(text); stopQRScanner(); },
+        () => {}
+      );
     } catch (e) {
       $('qrContainer').classList.add('hidden');
-      showMsg('Không mở được camera: ' + (e.message || e), true);
+      showMsg('Không mở được camera: ' + (e.message || e) + '. Hãy cho phép camera cho trang này, hoặc dùng nút "Chụp / chọn ảnh QR".', true);
+    }
+  }
+
+  // Giải mã QR từ ảnh chụp (độ phân giải đầy đủ nên đọc được QR dày của CCCD)
+  async function decodeQrFromFile(file) {
+    if ('BarcodeDetector' in window) {
+      try {
+        const bmp = await createImageBitmap(file);
+        const res = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp);
+        if (res.length) return res[0].rawValue;
+      } catch (e) { /* thử cách khác */ }
+    }
+    if (typeof Html5Qrcode === 'undefined') throw new Error('Chưa tải được thư viện quét QR.');
+    const scanner = new Html5Qrcode('qrFileHelper', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], verbose: false });
+    try { return await scanner.scanFile(file, false); }
+    finally { try { scanner.clear(); } catch (e) { /* bỏ qua */ } }
+  }
+
+  async function onQrFileChosen(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      showMsg('Đang đọc mã QR từ ảnh...');
+      applyCCCDData(await decodeQrFromFile(file));
+    } catch (e) {
+      showMsg('Không đọc được QR trong ảnh. Hãy chụp lại gần hơn, đủ sáng, không bị chói và mã QR nằm trọn trong ảnh.', true);
     }
   }
 
@@ -700,8 +746,8 @@
 
   // Định dạng QR CCCD: số CCCD|số CMND cũ|Họ tên|ddmmyyyy|Giới tính|Địa chỉ|ddmmyyyy cấp
   function applyCCCDData(text) {
-    const p = String(text).split('|');
-    if (p.length < 6) return showMsg('Mã QR không phải định dạng CCCD.', true);
+    const p = String(text).replace(/^\uFEFF/, '').trim().split('|');
+    if (p.length < 6) return showMsg('Mã QR này không phải mã trên căn cước công dân.', true);
     $('fCCCD').value = (p[0] || '').trim();
     $('fHoTen').value = (p[2] || '').trim();
     const d = (p[3] || '').trim();
