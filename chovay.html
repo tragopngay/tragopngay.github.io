@@ -282,7 +282,7 @@
         fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
           .then(r => r.json())
           .then(res => res.status === 'success' ? resolve(res.data) : reject(new Error(res.message)))
-          .catch(err => reject(new Error('Lỗi kết nối Apps Script: ' + err.message)));
+          .catch(err => reject(new Error('Lỗi kết nối Apps Script (địa chỉ kết thúc bằng "' + String(GAS_API_URL).split('/').pop() + '"): ' + err.message)));
       }
     });
   }
