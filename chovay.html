@@ -6,7 +6,7 @@
   <title>Tài Chính Số - Quản Lý Hồ Sơ ChoVay</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <style>
-    :root { --primary: #0b57d0; --success: #0f9d58; --danger: #d93025; --warning: #e37400; --gray: #5f6368; --bg: #f0f4f9; }
+    :root { --primary: #0b57d0; --success: #0f9d58; --danger: #d93025; --warning: #e37400; --gray: #5f6368; --bg: #f0f4f9; --navy: #0a2f7a; --navy2: #123f96; --orange: #e8751a; --peach: #fde7d4; --cream: #fff7ee; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); margin: 0; padding: 12px; color: #1f1f1f; }
     .container { max-width: 1100px; margin: 0 auto; }
@@ -14,9 +14,6 @@
     .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; }
     .login-box { max-width: 440px; margin: 20px auto; }
     h3 { margin-top: 0; color: var(--primary); }
-    .tabs { display: flex; border-bottom: 2px solid #e0e0e0; margin-bottom: 16px; }
-    .tab { flex: 1; text-align: center; padding: 11px; cursor: pointer; font-weight: 600; color: var(--gray); }
-    .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -2px; }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-card { background: #fff; padding: 12px; border-radius: 10px; border-left: 4px solid var(--primary); }
     .stat-label { font-size: 11px; color: var(--gray); font-weight: 600; text-transform: uppercase; }
@@ -29,33 +26,70 @@
     .calc-box { background: #eef4ff; border: 1px solid #c2d7ff; border-radius: 8px; padding: 10px 14px; margin: 10px 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
     .sig-wrap { border: 1.5px dashed #9aa0a6; border-radius: 8px; background: #fafafa; text-align: center; padding: 6px; }
     canvas { width: 100%; max-width: 420px; height: 120px; background: #fff; border-radius: 6px; touch-action: none; cursor: crosshair; border: 1px solid #e0e0e0; }
-    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     button { padding: 10px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-info { background: #00838f; color: #fff; }
     .btn-gray { background: var(--gray); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); }
     .hidden { display: none !important; }
     .alert { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; font-weight: 500; }
     .alert-error { background: #fce8e6; color: #c5221f; border: 1px solid #f6aea9; }
     .alert-success { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+
+    /* ===== PHẦN 1: THANH NÚT DẠNG MŨI TÊN ===== */
+    .step-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 8px; background: #fff; border-radius: 18px; border: 1px solid #e6e9ef; box-shadow: 0 4px 14px rgba(10,47,122,0.08); }
+    .chev { flex: 1 1 30%; min-width: 92px; min-height: 74px; padding: 8px 18px 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: none; border-radius: 0; font-size: 14px; font-weight: 700; color: var(--orange); background: var(--peach); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); transition: filter .15s; }
+    .chev:first-child { border-radius: 10px 0 0 10px; }
+    .chev:active:not(:disabled) { filter: brightness(0.93); }
+    .chev .ico { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }
+    .chev-navy { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; }
+    .chev-navy .ico { border-color: #fff; background: rgba(255,255,255,.14); }
+    .chev-green { background: #dff3e6; color: #0f7a43; }
+    .chev-red { background: #fde3e0; color: #c5221f; }
+    .admin-box { margin-top: 12px; padding: 10px; background: var(--cream); border: 1.5px dashed #f0b27a; border-radius: 16px; }
+    .admin-title { font-size: 14px; font-weight: 700; color: var(--navy); margin: 0 0 8px 4px; }
+    .admin-box .step-bar { margin-top: 0; box-shadow: none; border-color: #f3dcc4; }
+
+    /* ===== PHẦN 2: DANH SÁCH HỒ SƠ ===== */
+    .list-card { padding: 16px; border-radius: 20px; }
+    .search-input { padding: 14px 16px; border: 1.5px solid #e1e4ea; border-radius: 14px; font-size: 15px; background: #fff; }
+    .filter-select { padding: 13px 14px; border: 1.5px solid #e1e4ea; border-radius: 14px; font-size: 15px; background: #fff; }
+    .list-tools { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; font-size: 15px; color: #333; flex-wrap: wrap; }
+    .list-tools select { width: auto; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #d6dae2; font-size: 15px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { border-bottom: 1px solid #e0e0e0; padding: 10px 8px; text-align: left; white-space: nowrap; }
-    th { background: #f8f9fa; font-weight: 600; }
-    tbody tr { cursor: pointer; }
-    tbody tr:hover { background: #f1f8ff; }
-    tbody tr.selected { background: #d2e3fc !important; font-weight: 600; }
-    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    table.loan { width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid #dfe3ea; }
+    table.loan th { background: #07306f; color: #fff; font-weight: 700; padding: 12px 10px; text-align: left; border-right: 1px solid rgba(255,255,255,.25); }
+    table.loan td { padding: 10px; border-right: 1px solid #e3e6ec; border-bottom: 1px solid #e3e6ec; vertical-align: middle; }
+    table.loan tbody tr.row { cursor: pointer; }
+    table.loan tbody tr.row:nth-child(odd) td, table.loan tbody tr.row.alt td { background: #f0f0f2; }
+    table.loan tbody tr.row.even td { background: #fff; }
+    table.loan tbody tr.row:hover td { background: #eaf2ff; }
+    table.loan tbody tr.row.selected td { background: #d2e3fc !important; }
+    .c-ma { color: #1b2a8f; font-weight: 700; }
+    .c-name { color: #e8751a; font-weight: 700; }
+    .c-num { white-space: nowrap; width: 1%; }
+    .num-wrap { display: flex; align-items: center; gap: 8px; }
+    .plus { width: 36px; height: 36px; padding: 0; border-radius: 50%; background: #2f6df0; color: #fff; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(47,109,240,.4); flex: none; }
+    .plus.open { background: #e8751a; box-shadow: 0 2px 6px rgba(232,117,26,.4); }
+    tr.detail-row td { background: #f7f9fc !important; padding: 10px 12px; }
+    .detail-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+    .detail-grid dt { color: var(--gray); font-weight: 600; }
+    .detail-grid dd { margin: 0; font-weight: 600; word-break: break-word; }
+    .col-more { display: none; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
     .st-wait { background: #fef7e0; color: #b06000; }
     .st-ok { background: #e6f4ea; color: #137333; }
     .st-no { background: #fce8e6; color: #c5221f; }
     .st-done { background: #e8eaed; color: #3c4043; }
-    .admin-box { background: #f8f9fa; border: 1px dashed var(--primary); padding: 10px 14px; border-radius: 8px; margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--gray); }
+    .pager button { background: #fff; border: 1.5px solid #d6dae2; color: var(--navy); border-radius: 10px; padding: 9px 14px; }
+    @media (min-width: 760px) {
+      .col-more { display: table-cell; white-space: nowrap; }
+      .plus { display: none; }
+      tr.detail-row { display: none; }
+      .chev { flex: 0 1 auto; min-width: 130px; }
+    }
+
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 15px; z-index: 999; }
     .modal-content { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
     #qrReaderBox { position: relative; max-width: 420px; margin: 10px auto; border: 2px solid var(--primary); border-radius: 12px; overflow: hidden; background: #000; }
@@ -158,27 +192,31 @@
         <div class="sig-wrap"><canvas id="sigCanvas" width="420" height="120"></canvas></div>
       </div>
 
-      <div class="btn-bar">
-        <button type="button" id="btnSua" class="btn-warning" onclick="onBtnSua()" disabled>✏️ Sửa</button>
-        <button type="button" id="btnXoa" class="btn-danger" onclick="onBtnXoa()" disabled>🗑️ Xóa</button>
-        <button type="button" id="btnLuu" class="btn-primary" onclick="onBtnLuu()">💾 Lưu</button>
-        <button type="button" id="btnKhong" class="btn-gray" onclick="onBtnKhong()" disabled>↩️ Không</button>
-        <button type="button" id="btnThoat" class="btn-outline" onclick="onBtnThoat()" disabled>✖️ Thoát</button>
-        <button type="button" id="btnVayLai" class="btn-info hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
-        <button type="button" id="btnInPhieu" class="btn-outline hidden" onclick="openReceiptModal()">📄 Xuất Phiếu Vay</button>
+      <!-- PHẦN 1: THANH NÚT -->
+      <div class="step-bar">
+        <button type="button" id="btnSua" class="chev" onclick="onBtnSua()" disabled><span class="ico">✏️</span><span>Sửa</span></button>
+        <button type="button" id="btnXoa" class="chev" onclick="onBtnXoa()" disabled><span class="ico">🗑️</span><span>Xóa</span></button>
+        <button type="button" id="btnLuu" class="chev chev-navy" onclick="onBtnLuu()"><span class="ico">💾</span><span>Lưu</span></button>
+        <button type="button" id="btnKhong" class="chev" onclick="onBtnKhong()" disabled><span class="ico">↩️</span><span>Không</span></button>
+        <button type="button" id="btnThoat" class="chev" onclick="onBtnThoat()" disabled><span class="ico">✖️</span><span>Thoát</span></button>
+        <button type="button" id="btnVayLai" class="chev hidden" onclick="onBtnVayLai()"><span class="ico">🔄</span><span>Vay lại</span></button>
+        <button type="button" id="btnInPhieu" class="chev hidden" onclick="openReceiptModal()"><span class="ico">📄</span><span>Xuất phiếu</span></button>
       </div>
 
       <div id="adminApproveBox" class="admin-box hidden">
-        <strong style="font-size:13px; color:var(--primary);">🛡️ Phê duyệt Admin:</strong>
-        <button type="button" id="btnApprove" class="btn-success" onclick="onApproveAction('Đã giải ngân')" disabled>✅ Duyệt giải ngân</button>
-        <button type="button" id="btnReject" class="btn-danger" onclick="onApproveAction('Từ chối')" disabled>⛔ Từ chối</button>
+        <p class="admin-title">🛡️ Phê duyệt Admin</p>
+        <div class="step-bar">
+          <button type="button" id="btnApprove" class="chev chev-green" onclick="onApproveAction('Đã giải ngân')" disabled><span class="ico">✅</span><span>Duyệt giải ngân</span></button>
+          <button type="button" id="btnReject" class="chev chev-red" onclick="onApproveAction('Từ chối')" disabled><span class="ico">⛔</span><span>Từ chối</span></button>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="grid" style="margin-bottom:10px;">
-        <input type="text" id="searchInput" placeholder="🔍 Tìm CCCD, Họ tên, SĐT hoặc Mã HS..." oninput="renderTable()">
-        <select id="filterStatus" onchange="renderTable()">
+    <!-- PHẦN 2: DANH SÁCH -->
+    <div class="card list-card">
+      <div class="grid" style="margin-bottom:4px; grid-template-columns: 1fr;">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Tìm CCCD, Họ tên, SĐT hoặc Mã HS..." oninput="page=1;renderTable()">
+        <select id="filterStatus" class="filter-select" onchange="page=1;renderTable()">
           <option value="">-- Tất cả trạng thái --</option>
           <option value="Chờ duyệt">Chờ duyệt</option>
           <option value="Đã giải ngân">Đã giải ngân</option>
@@ -186,11 +224,28 @@
           <option value="Đã tất toán">Đã tất toán</option>
         </select>
       </div>
+      <div class="list-tools">
+        <span>Hiển thị</span>
+        <select id="pageSize" onchange="page=1;renderTable()">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+        <span>dòng</span>
+      </div>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Mã HS</th><th>Số CCCD</th><th>Họ Tên</th><th>Số Tiền</th><th>Kỳ Hạn</th><th>Góp/Tháng</th><th>Trạng Thái</th><th>Đáo Hạn</th></tr></thead>
+        <table class="loan">
+          <thead><tr>
+            <th>#</th><th>Mã HS</th><th>Họ tên</th>
+            <th class="col-more">CCCD</th><th class="col-more">SĐT</th><th class="col-more">Số tiền</th><th class="col-more">Kỳ hạn</th><th class="col-more">Góp/tháng</th><th class="col-more">Trạng thái</th><th class="col-more">Đáo hạn</th>
+          </tr></thead>
           <tbody id="tableBody"></tbody>
         </table>
+      </div>
+      <div class="pager">
+        <button type="button" id="btnPrev" onclick="gotoPage(page-1)">‹ Trước</button>
+        <span id="pageInfo"></span>
+        <button type="button" id="btnNext" onclick="gotoPage(page+1)">Sau ›</button>
       </div>
     </div>
   </div>
@@ -209,7 +264,6 @@
 
 <script>
   // ====== CẤU HÌNH ======
-  // Địa chỉ web app Apps Script. Ưu tiên địa chỉ do hệ thống chính gửi sang, không có thì dùng địa chỉ mặc định này.
   const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';
   let GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
 
@@ -217,12 +271,13 @@
   let currentUser = null, allRecords = [], selectedRecord = null;
   let formMode = 'NEW'; // NEW | VIEW | EDIT
   let isSigDirty = false;
+  let page = 1;
+  const expanded = new Set();
 
   const $ = id => document.getElementById(id);
   const money = n => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // Ngày từ Sheet có thể là chuỗi ISO (khi Sheets tự đổi sang kiểu ngày) -> đổi về dd/mm/yyyy
   function fmtDate(v) {
     if (!v) return '';
     const s = String(v);
@@ -297,8 +352,8 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ====== PHIÊN LÀM VIỆC: nhận token từ hệ thống chính (không đăng nhập lại) ======
-  const API_PREFIX = 'https://script.google.com/macros/s/';   // chỉ chấp nhận địa chỉ Apps Script
+  // ====== PHIÊN LÀM VIỆC ======
+  const API_PREFIX = 'https://script.google.com/macros/s/';
 
   function takeTokenFromUrl() {
     const mt = location.hash.match(/[#&]t=([^&]+)/);
@@ -308,7 +363,7 @@
       const u = decodeURIComponent(mu[1]);
       if (u.indexOf(API_PREFIX) === 0) sessionStorage.setItem('APP_API', u);
     }
-    if (mt || mu) history.replaceState(null, '', location.pathname + location.search);   // xóa token khỏi thanh địa chỉ
+    if (mt || mu) history.replaceState(null, '', location.pathname + location.search);
     GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
     return sessionStorage.getItem('APP_TOKEN');
   }
@@ -323,12 +378,12 @@
     stopQRScanner();
     const token = sessionStorage.getItem('APP_TOKEN');
     sessionStorage.removeItem('APP_TOKEN');
-    if (token) {   // báo server hủy phiên (chờ tối đa 1,5 giây)
+    if (token) {
       try { await Promise.race([callBackend('logoutServer', { token }), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* bỏ qua */ }
     }
     currentUser = null; allRecords = []; selectedRecord = null;
-    window.close();                                            // tab mở từ menu: đóng lại là về trang chính
-    if (GAS_API_URL) setTimeout(() => { location.href = GAS_API_URL; }, 300);   // không đóng được thì chuyển về trang chính
+    window.close();
+    if (GAS_API_URL) setTimeout(() => { location.href = GAS_API_URL; }, 300);
   }
 
   window.addEventListener('load', () => {
@@ -360,7 +415,6 @@
 
   function getToken() { return sessionStorage.getItem('APP_TOKEN'); }
 
-  // Xử lý lỗi hết phiên
   function handleApiError(e) {
     if (String(e.message).startsWith('UNAUTHORIZED')) {
       sessionStorage.removeItem('APP_TOKEN');
@@ -380,24 +434,72 @@
     return st === 'Chờ duyệt' ? 'st-wait' : st === 'Đã giải ngân' ? 'st-ok' : st === 'Từ chối' ? 'st-no' : 'st-done';
   }
 
+  function gotoPage(p) { page = p; renderTable(); }
+
   function renderTable() {
     const kw = $('searchInput').value.trim().toLowerCase(), st = $('filterStatus').value;
-    const rows = allRecords.filter(r => {
+    const size = Number($('pageSize').value) || 10;
+    const all = allRecords.filter(r => {
       if (st && r.trangThai !== st) return false;
       if (!kw) return true;
       return [r.maHS, r.soCCCD, r.hoTen, r.soDienThoai].some(v => String(v || '').toLowerCase().includes(kw));
     }).slice().reverse();
 
+    const totalPages = Math.max(1, Math.ceil(all.length / size));
+    if (page > totalPages) page = totalPages;
+    if (page < 1) page = 1;
+    const start = (page - 1) * size;
+    const rows = all.slice(start, start + size);
+
+    $('pageInfo').textContent = 'Trang ' + page + '/' + totalPages + ' · ' + all.length + ' hồ sơ';
+    $('btnPrev').disabled = page <= 1;
+    $('btnNext').disabled = page >= totalPages;
+
     const body = $('tableBody');
-    if (!rows.length) { body.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#888;">Chưa có hồ sơ nào</td></tr>'; return; }
-    body.innerHTML = rows.map(r => `
-      <tr data-ma="${esc(r.maHS)}" class="${selectedRecord && selectedRecord.maHS === r.maHS ? 'selected' : ''}">
-        <td>${esc(r.maHS)}</td><td>${esc(r.soCCCD)}</td><td>${esc(r.hoTen)}</td>
-        <td>${money(r.soTien)}</td><td>${esc(r.kyHan)} tháng</td><td>${money(r.gopHangThang)}</td>
-        <td><span class="badge ${badgeClass(r.trangThai)}">${esc(r.trangThai)}</span></td>
-        <td>${esc(fmtDate(r.ngayDaoHan))}</td>
-      </tr>`).join('');
-    body.querySelectorAll('tr[data-ma]').forEach(tr => tr.addEventListener('click', () => selectRecord(tr.dataset.ma)));
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#888;">Chưa có hồ sơ nào</td></tr>'; return; }
+
+    body.innerHTML = rows.map((r, i) => {
+      const open = expanded.has(r.maHS);
+      const sel = selectedRecord && selectedRecord.maHS === r.maHS;
+      const cls = 'row ' + (i % 2 === 0 ? 'alt' : 'even') + (sel ? ' selected' : '');
+      let html = `
+      <tr data-ma="${esc(r.maHS)}" class="${cls}">
+        <td class="c-num"><div class="num-wrap"><button type="button" class="plus${open ? ' open' : ''}" data-plus="${esc(r.maHS)}" aria-label="Xem chi tiết">${open ? '−' : '+'}</button><span>${start + i + 1}</span></div></td>
+        <td class="c-ma">${esc(r.maHS)}</td>
+        <td class="c-name">${esc(r.hoTen)}</td>
+        <td class="col-more">${esc(r.soCCCD)}</td>
+        <td class="col-more">${esc(r.soDienThoai)}</td>
+        <td class="col-more">${money(r.soTien)}</td>
+        <td class="col-more">${esc(r.kyHan)} tháng</td>
+        <td class="col-more">${money(r.gopHangThang)}</td>
+        <td class="col-more"><span class="badge ${badgeClass(r.trangThai)}">${esc(r.trangThai)}</span></td>
+        <td class="col-more">${esc(fmtDate(r.ngayDaoHan))}</td>
+      </tr>`;
+      if (open) {
+        html += `
+      <tr class="detail-row"><td colspan="3"><dl class="detail-grid">
+        <dt>CCCD</dt><dd>${esc(r.soCCCD)}</dd>
+        <dt>SĐT</dt><dd>${esc(r.soDienThoai)}</dd>
+        <dt>Số tiền</dt><dd>${money(r.soTien)}</dd>
+        <dt>Kỳ hạn</dt><dd>${esc(r.kyHan)} tháng</dd>
+        <dt>Góp/tháng</dt><dd>${money(r.gopHangThang)}</dd>
+        <dt>Trạng thái</dt><dd><span class="badge ${badgeClass(r.trangThai)}">${esc(r.trangThai)}</span></dd>
+        <dt>Đáo hạn</dt><dd>${esc(fmtDate(r.ngayDaoHan))}</dd>
+      </dl></td></tr>`;
+      }
+      return html;
+    }).join('');
+
+    body.querySelectorAll('tr[data-ma]').forEach(tr => tr.addEventListener('click', e => {
+      const plus = e.target.closest('[data-plus]');
+      if (plus) {
+        const ma = plus.dataset.plus;
+        if (expanded.has(ma)) expanded.delete(ma); else expanded.add(ma);
+        renderTable();
+        return;
+      }
+      selectRecord(tr.dataset.ma);
+    }));
   }
 
   function selectRecord(maHS) {
@@ -437,7 +539,7 @@
     const isAdmin = currentUser && currentUser.role === 'admin';
     const editable = mode !== 'VIEW';
     FIELDS.forEach(id => $(id).disabled = !editable);
-    $('fTrangThai').disabled = !editable || !isAdmin;           // chỉ Admin được đổi trạng thái
+    $('fTrangThai').disabled = !editable || !isAdmin;
     $('btnClearSig').disabled = !editable;
     $('btnScanQR').disabled = !editable; $('btnPhotoQR').disabled = !editable;
 
@@ -487,13 +589,12 @@
       kyHan: Number($('fKyHan').value),
       laiSuat: Number($('fLaiSuat').value),
       trangThai: $('fTrangThai').value,
-      chuKy: isSigDirty ? canvas.toDataURL('image/png') : ''   // rỗng = giữ chữ ký cũ
+      chuKy: isSigDirty ? canvas.toDataURL('image/png') : ''
     };
     try {
       showMsg('Đang lưu hồ sơ...');
       let data = await callBackend('saveLoan', { token: getToken(), record });
       if (data && data.needConfirm) {
-        // CCCD đã tồn tại và do chính bạn tạo -> hỏi có tạo khoản vay mới không
         if (!confirm(data.message + '\n\nBạn có muốn tạo khoản vay mới cho khách hàng này không?')) {
           selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
           return showMsg('Đã hủy, không tạo khoản vay mới.');
@@ -513,6 +614,7 @@
     if (!confirm('Xóa hồ sơ ' + selectedRecord.maHS + ' của ' + selectedRecord.hoTen + '?')) return;
     try {
       const data = await callBackend('deleteLoan', { token: getToken(), maHS: selectedRecord.maHS });
+      expanded.delete(selectedRecord.maHS);
       applyData(data); selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
       showMsg('Đã xóa hồ sơ.');
     } catch (e) { handleApiError(e); }
@@ -564,7 +666,6 @@
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
   // ====== QUÉT QR CCCD ======
-  // Quét TOÀN khung hình liên tục (như app chuyên nghiệp): dùng bộ quét QR của Chrome/Android nếu có, không thì dùng jsQR.
   let scanStream = null, scanRAF = null, scanning = false, qrDetector = null, scanBusy = false, lastJsQR = 0, detectErrors = 0, torchOn = false;
   const scanCanvas = document.createElement('canvas');
   const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
@@ -657,7 +758,6 @@
             detectErrors = 0;
             if (r.length) text = r[0].rawValue;
           } catch (e) {
-            // bộ quét của máy lỗi liên tục thì chuyển sang jsQR
             if (++detectErrors > 5 && typeof jsQR !== 'undefined') qrDetector = null;
           }
         } else if (performance.now() - lastJsQR > 110) {
@@ -692,7 +792,6 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopQRScanner(); });
 
-  // Đọc QR từ ảnh chụp (độ phân giải đầy đủ)
   async function decodeQrFromFile(file) {
     const bmp = await createImageBitmap(file);
     if ('BarcodeDetector' in window) {
@@ -727,7 +826,6 @@
     }
   }
 
-  // Định dạng QR CCCD: số CCCD|số CMND cũ|Họ tên|ddmmyyyy|Giới tính|Địa chỉ|ddmmyyyy cấp
   function applyCCCDData(text) {
     const p = String(text).replace(/^\uFEFF/, '').trim().split('|');
     if (p.length < 6) return showMsg('Mã QR này không phải mã trên căn cước công dân.', true);
