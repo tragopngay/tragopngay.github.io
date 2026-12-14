@@ -138,6 +138,9 @@
     .admin-title { margin: 0; font-size: 14px; }
     .admin-box .btn-bar { margin: 0; padding: 0; border-top: 0; }
     .admin-box .btn-bar button { min-width: 0; min-height: 36px; padding: 0 16px; font-size: 13.5px; }
+    /* Tên người dùng ở đầu trang: cam đậm */
+    .hd-name { color: #ff9a1f; font-weight: 800; font-size: 13.5px; }
+
     /* Hộp thoại xác nhận (thay cho confirm() của trình duyệt) */
     .confirm-modal { z-index: 1100; }
     .confirm-box { max-width: 420px; text-align: center; padding: 26px 22px 20px; overflow: visible; }
@@ -498,7 +501,7 @@
       const isAdmin = currentUser.role === 'admin';
       // Hiển thị: Họ tên (ID_CTV - vai trò). VD: Huỳnh Văn Thắng (000922862 - CTV)
       const roleText = currentUser.roleLabel || (isAdmin ? 'ADMIN' : 'Nhân viên');
-      $('subHeader').textContent = currentUser.fullName + ' (' + currentUser.username + ' - ' + roleText + (isAdmin ? ' - Toàn quyền' : '') + ')';
+      $('subHeader').innerHTML = '<b class="hd-name">' + esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
       setMode('NEW');
     } catch (e) {
@@ -899,7 +902,8 @@
     const ok = await confirmDialog({
       icon: '🔁',
       title: 'Xác nhận chuyển khách hàng',
-      okText: 'Chuyển khách hàng',
+      okText: 'Đồng ý',
+      cancelText: 'Hủy',
       html:
         '<div class="cfm-summary">' +
           '<div class="cfm-row"><span>Khách hàng</span><b>' + esc(r.hoTen) + '</b></div>' +
