@@ -723,7 +723,7 @@
 
     if (!res.mine) {
       stopQRScanner(); resetForm();
-      showMsg('Số CCCD ' + cccd + ' đã tồn tại trong hệ thống do nhân viên khác tạo. Bạn không có quyền tạo thêm, sửa hoặc xóa thông tin khách hàng này.', true);
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại và khách hàng này hiện do ' + (res.owner || 'nhân viên khác') + ' quản lý. Bạn không có quyền nhập, sửa hoặc xóa thông tin khách hàng này.', true);
       return;
     }
     stopQRScanner();
