@@ -197,7 +197,7 @@
         <div class="form-group"><label>Ngày sinh</label><input type="text" id="fNgaySinh" placeholder="dd/mm/yyyy"></div>
         <div class="form-group"><label>Số điện thoại</label><input type="tel" id="fSDT" placeholder="09xxxxxxxx"></div>
         <div class="form-group"><label>Địa chỉ thường trú</label><input type="text" id="fDiaChi" placeholder="Địa chỉ trên CCCD"></div>
-        <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="number" id="fSoTien" placeholder="VD: 30000000" oninput="calcInstallment()"></div>
+        <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="text" inputmode="numeric" autocomplete="off" id="fSoTien" placeholder="VD: 30.000.000" oninput="onMoneyInput(this)"></div>
         <div class="form-group"><label>Kỳ hạn vay (Tháng)</label>
           <select id="fKyHan" onchange="calcInstallment()">
             <option value="6">6 tháng</option>
@@ -553,6 +553,21 @@
     selectedRecord = rec; fillForm(rec); setMode('VIEW'); renderTable();
   }
 
+  // ====== Ô SỐ TIỀN: tự chèn dấu chấm phân cách hàng nghìn ======
+  const dotThousands = digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  function getSoTien() { return Number(String($('fSoTien').value).replace(/\D/g, '')) || 0; }
+  function fmtMoneyInput(n) { n = Number(n) || 0; return n > 0 ? dotThousands(String(Math.round(n))) : ''; }
+  function onMoneyInput(el) {
+    const caret = el.selectionStart == null ? el.value.length : el.selectionStart;
+    const digitsBefore = el.value.slice(0, caret).replace(/\D/g, '').length;
+    const digits = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+    el.value = dotThousands(digits);
+    let p = 0, c = 0;                       // giữ con trỏ đúng chỗ sau khi thêm dấu chấm
+    while (p < el.value.length && c < digitsBefore) { if (/\d/.test(el.value[p])) c++; p++; }
+    try { el.setSelectionRange(p, p); } catch (e) { /* bỏ qua */ }
+    calcInstallment();
+  }
+
   // ====== FORM ======
   const FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
 
@@ -560,7 +575,7 @@
     $('fMaHS').value = r.maHS || ''; $('fIsReloan').value = 'false';
     $('fCCCD').value = r.soCCCD || ''; $('fHoTen').value = r.hoTen || '';
     $('fNgaySinh').value = fmtDate(r.ngaySinh); $('fSDT').value = r.soDienThoai || '';
-    $('fDiaChi').value = r.diaChi || ''; $('fSoTien').value = r.soTien || '';
+    $('fDiaChi').value = r.diaChi || ''; $('fSoTien').value = fmtMoneyInput(r.soTien);
     $('fKyHan').value = String(r.kyHan || 12); $('fLaiSuat').value = r.laiSuat || 1.5;
     $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
     calcInstallment(); loadSignatureImage(r.chuKy);
@@ -573,7 +588,7 @@
   }
 
   function calcInstallment() {
-    const soTien = Number($('fSoTien').value) || 0, kyHan = Number($('fKyHan').value) || 12, lai = Number($('fLaiSuat').value) || 0;
+    const soTien = getSoTien(), kyHan = Number($('fKyHan').value) || 12, lai = Number($('fLaiSuat').value) || 0;
     const gop = soTien > 0 ? Math.round(soTien / kyHan + soTien * (lai / 100)) : 0;
     $('lblGopThang').textContent = money(gop);
     $('lblTongTra').textContent = money(gop * kyHan);
@@ -618,7 +633,7 @@
   }
 
   async function onBtnLuu() {
-    const soCCCD = $('fCCCD').value.trim(), hoTen = $('fHoTen').value.trim(), soTien = Number($('fSoTien').value);
+    const soCCCD = $('fCCCD').value.trim(), hoTen = $('fHoTen').value.trim(), soTien = getSoTien();
     if (!/^\d{9,12}$/.test(soCCCD)) return showMsg('Số CCCD phải gồm 9 đến 12 chữ số.', true);
     if (!hoTen) return showMsg('Vui lòng nhập họ tên khách hàng.', true);
     if (!soTien || soTien <= 0) return showMsg('Số tiền vay không hợp lệ.', true);
