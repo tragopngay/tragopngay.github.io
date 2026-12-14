@@ -244,6 +244,11 @@
         <div class="form-group"><label>Số CCCD *</label><input type="text" id="fCCCD" placeholder="12 số CCCD" inputmode="numeric"></div>
         <div class="form-group"><label>Họ và tên khách hàng *</label><input type="text" id="fHoTen" placeholder="Nhập họ tên có dấu"></div>
         <div class="form-group"><label>Ngày sinh</label><input type="text" id="fNgaySinh" placeholder="dd/mm/yyyy"></div>
+        <div class="form-group"><label>Giới tính</label>
+          <select id="fGioiTinh"><option value="">-- Chọn --</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select>
+        </div>
+        <div class="form-group"><label>Số CMND cũ (9 số)</label><input type="text" id="fCMND" placeholder="Nếu có" inputmode="numeric"></div>
+        <div class="form-group"><label>Ngày cấp thẻ</label><input type="text" id="fNgayCap" placeholder="dd/mm/yyyy"></div>
         <div class="form-group"><label>Số điện thoại</label><input type="tel" id="fSDT" placeholder="09xxxxxxxx"></div>
         <div class="form-group"><label>Địa chỉ thường trú</label><input type="text" id="fDiaChi" placeholder="Địa chỉ trên CCCD"></div>
         <div class="form-group"><label>Số tiền vay (VNĐ) *</label><input type="text" inputmode="numeric" autocomplete="off" id="fSoTien" placeholder="VD: 30.000.000" oninput="onMoneyInput(this)"></div>
@@ -656,7 +661,7 @@
   }
 
   // ====== FORM ======
-  const FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
+  const FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
 
   function fillForm(r) {
     $('fMaHS').value = r.maHS || ''; $('fIsReloan').value = 'false';
@@ -665,11 +670,12 @@
     $('fDiaChi').value = cleanVal(r.diaChi); $('fSoTien').value = fmtMoneyInput(r.soTien);
     $('fKyHan').value = String(r.kyHan || 12); $('fLaiSuat').value = r.laiSuat || 1.5;
     $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
+    $('fGioiTinh').value = cleanVal(r.gioiTinh); $('fCMND').value = cleanVal(r.cmndCu); $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
     calcInstallment(); loadSignatureImage(r.chuKy);
   }
 
   function resetForm() {
-    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(id => $(id).value = '');
+    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(id => $(id).value = '');
     $('fIsReloan').value = 'false'; $('fKyHan').value = '12'; $('fLaiSuat').value = '1.5'; $('fTrangThai').value = 'Chờ duyệt';
     calcInstallment(); loadSignatureImage('');
   }
@@ -733,6 +739,9 @@
       ngaySinh: $('fNgaySinh').value.trim(),
       soDienThoai: $('fSDT').value.trim(),
       diaChi: $('fDiaChi').value.trim(),
+      gioiTinh: $('fGioiTinh').value,
+      cmndCu: $('fCMND').value.trim(),
+      ngayCap: $('fNgayCap').value.trim(),
       soTien,
       kyHan: Number($('fKyHan').value),
       laiSuat: Number($('fLaiSuat').value),
@@ -778,6 +787,7 @@
     selectedRecord = null; resetForm();
     $('fCCCD').value = r.soCCCD; $('fHoTen').value = r.hoTen; $('fNgaySinh').value = fmtDate(r.ngaySinh);
     $('fSDT').value = cleanVal(r.soDienThoai); $('fDiaChi').value = cleanVal(r.diaChi);
+    $('fGioiTinh').value = cleanVal(r.gioiTinh); $('fCMND').value = cleanVal(r.cmndCu); $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
     $('fIsReloan').value = 'true';
     setMode('NEW'); renderTable();
     showMsg('Đã chép thông tin khách. Nhập số tiền, kỳ hạn và ký tên cho khoản vay mới.');
@@ -999,7 +1009,7 @@
     $('receiptBody').innerHTML = `
       <p><b>Mã hồ sơ:</b> ${esc(r.maHS)} &nbsp;|&nbsp; <b>Ngày lập:</b> ${esc(r.ngayTao)}</p>
       <p><b>Khách hàng:</b> ${esc(r.hoTen)}<br><b>CCCD:</b> ${esc(r.soCCCD)}<br>
-      <b>Ngày sinh:</b> ${esc(fmtDate(r.ngaySinh))}<br><b>SĐT:</b> ${esc(r.soDienThoai)}<br>
+      <b>Ngày sinh:</b> ${esc(fmtDate(r.ngaySinh))} &nbsp;|&nbsp; <b>Giới tính:</b> ${esc(cleanVal(r.gioiTinh))}<br>${cleanVal(r.cmndCu) ? '<b>CMND cũ:</b> ' + esc(r.cmndCu) + '<br>' : ''}${cleanVal(r.ngayCap) ? '<b>Ngày cấp:</b> ' + esc(fmtDate(r.ngayCap)) + '<br>' : ''}<b>SĐT:</b> ${esc(r.soDienThoai)}<br>
       <b>Địa chỉ:</b> ${esc(r.diaChi)}</p>
       <p><b>Số tiền vay:</b> ${money(r.soTien)}<br><b>Kỳ hạn:</b> ${esc(r.kyHan)} tháng &nbsp;|&nbsp; <b>Lãi suất:</b> ${esc(r.laiSuat)}%/tháng<br>
       <b>Góp hàng tháng:</b> ${money(r.gopHangThang)}<br><b>Tổng gốc + lãi:</b> ${money(tong)}<br>
@@ -1264,6 +1274,11 @@
     const d = (p[3] || '').trim();
     $('fNgaySinh').value = /^\d{8}$/.test(d) ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d;
     $('fDiaChi').value = (p[5] || '').trim();
+    $('fCMND').value = (p[1] || '').trim();
+    const gt = (p[4] || '').trim().normalize('NFC');
+    $('fGioiTinh').value = /^nam$/i.test(gt) ? 'Nam' : (/^(nữ|nu)$/i.test(gt) ? 'Nữ' : '');
+    const nc = (p[6] || '').trim();
+    $('fNgayCap').value = /^\d{8}$/.test(nc) ? nc.slice(0, 2) + '/' + nc.slice(2, 4) + '/' + nc.slice(4) : nc;
     showMsg('Đã đọc thông tin từ QR CCCD.');
     checkDuplicateCCCD();
   }
