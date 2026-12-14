@@ -139,10 +139,14 @@
     .admin-box .btn-bar { margin: 0; padding: 0; border-top: 0; }
     .admin-box .btn-bar button { min-width: 0; min-height: 36px; padding: 0 16px; font-size: 13.5px; }
     /* Tên người dùng ở đầu trang: cam đậm */
-    .hd-name { display: inline-block; padding: 2px 12px; margin-right: 4px; border-radius: 999px; color: #fff; font-weight: 800; font-size: 13.5px;
-               background: linear-gradient(180deg, #d93030 0%, #9b0f0f 100%); border: 1px solid #6e0808;
-               box-shadow: 0 2px 0 #5c0606, 0 4px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
-               text-shadow: 0 1px 1px rgba(0,0,0,.5); }
+    .hd-name { display: inline-flex; align-items: center; gap: 8px; padding: 3px 16px 3px 4px; margin-right: 6px; vertical-align: middle;
+               border-radius: 999px; background: linear-gradient(180deg, #fff6ea 0%, #ffe1c3 100%); border: 1px solid #f5c595;
+               box-shadow: 0 2px 6px rgba(0,0,0,.28), inset 0 1px 0 #fff;
+               color: #e8741a; font-weight: 800; font-size: 14px; letter-spacing: .1px; -webkit-font-smoothing: antialiased; }
+    .hd-ico { width: 26px; height: 26px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+              background: radial-gradient(circle at 35% 28%, #ffb866 0%, #f08a24 55%, #dc6d0f 100%);
+              box-shadow: 0 2px 4px rgba(150,70,0,.5), inset 0 1px 0 rgba(255,255,255,.55); }
+    .hd-ico svg { width: 15px; height: 15px; display: block; }
 
     /* Hộp thoại xác nhận (thay cho confirm() của trình duyệt) */
     .confirm-modal { z-index: 1100; }
@@ -186,7 +190,7 @@
   <div class="topbar">
     <div>
       <strong style="font-size:16px;">🏦 TÀI CHÍNH SỐ - CHOVAY</strong>
-      <div id="subHeader" style="font-size:12px; opacity:0.9;">Đang tải dữ liệu...</div>
+      <div id="subHeader" style="font-size:12px; color:#dbe3ff;">Đang tải dữ liệu...</div>
     </div>
     <button type="button" id="btnGlobalBack" class="btn-cream" style="padding:9px 16px; font-size:14px;" onclick="goBackToApp()">⬅ Quay về</button>
   </div>
@@ -509,7 +513,7 @@
       const isAdmin = currentUser.role === 'admin';
       // Hiển thị: Họ tên (ID_CTV - vai trò). VD: Huỳnh Văn Thắng (000922862 - CTV)
       const roleText = currentUser.roleLabel || (isAdmin ? 'ADMIN' : 'Nhân viên');
-      $('subHeader').innerHTML = '<b class="hd-name">' + esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
+      $('subHeader').innerHTML = '<b class="hd-name"><span class="hd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>' + esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
       setMode('NEW');
     } catch (e) {
