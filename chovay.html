@@ -297,8 +297,9 @@
     <h3 style="margin-bottom:8px;">🔁 Chuyển khách hàng cho CTV khác</h3>
     <div id="trfInfo" style="font-size:13.5px; line-height:1.6; margin-bottom:12px;"></div>
     <div class="form-group">
-      <label for="trfSelect">Chuyển cho CTV</label>
-      <select id="trfSelect"></select>
+      <label for="trfInput">Chuyển cho CTV (gõ ID hoặc tên để tìm)</label>
+      <input type="text" id="trfInput" list="trfList" autocomplete="off" placeholder="Gõ hoặc chọn ID CTV...">
+      <datalist id="trfList"></datalist>
     </div>
     <p class="note" style="margin-top:10px;">Sau khi chuyển, CTV nhận sẽ trở thành người tạo/quản lý của <b>tất cả</b> khoản vay trên. Bạn có thể không còn thấy khách hàng này nữa.</p>
     <div style="display:flex; gap:8px; margin-top:14px;">
@@ -727,7 +728,7 @@
   }
 
   // ====== CHUYỂN KHÁCH HÀNG CHO CTV KHÁC ======
-  let ctvList = null;
+  let ctvList = null, trfMap = {};
   const sameUserName = (a, b) => {
     a = String(a == null ? '' : a).trim().toLowerCase(); b = String(b == null ? '' : b).trim().toLowerCase();
     if (!a || !b) return false;
@@ -743,29 +744,42 @@
     $('trfInfo').innerHTML =
       '<b>' + esc(r.hoTen) + '</b> - CCCD <b>' + esc(r.soCCCD) + '</b><br>' +
       'Có <b>' + loans.length + '</b> khoản vay sẽ chuyển theo: ' + loans.map(x => esc(x.maHS)).join(', ');
-    $('trfSelect').innerHTML = '<option value="">Đang tải danh sách CTV...</option>';
+    $('trfInput').value = ''; $('trfInput').placeholder = 'Đang tải danh sách CTV...';
+    $('trfInput').disabled = true;
+    $('trfList').innerHTML = ''; trfMap = {};
     $('btnTrfOk').disabled = true;
     $('transferModal').classList.remove('hidden');
 
     try {
       if (!ctvList) ctvList = await callBackend('getUsers', { token: getToken() });
-      const opts = ctvList
-        .filter(u => !sameUserName(u.username, r.nguoiTao))
-        .map(u => '<option value="' + esc(u.username) + '">' + esc(u.fullName ? u.fullName + ' (' + u.username + ')' : u.username) + '</option>');
-      $('trfSelect').innerHTML = opts.length
-        ? '<option value="">-- Chọn CTV nhận --</option>' + opts.join('')
-        : '<option value="">Không có CTV nào khác</option>';
-      $('btnTrfOk').disabled = !opts.length;
+      const list = ctvList.filter(u => !sameUserName(u.username, r.nguoiTao));
+      list.forEach(u => {
+        const text = u.fullName ? u.username + ' (' + u.fullName + ')' : u.username;   // VD: 000922862 (Huỳnh Văn Thắng _PGD Số 04)
+        trfMap[text] = u.username;
+      });
+      $('trfList').innerHTML = Object.keys(trfMap).map(t => '<option value="' + esc(t) + '"></option>').join('');
+      $('trfInput').disabled = !list.length;
+      $('trfInput').placeholder = list.length ? 'Gõ hoặc chọn ID CTV...' : 'Không có CTV nào khác';
+      $('btnTrfOk').disabled = !list.length;
+      if (list.length) $('trfInput').focus();
     } catch (e) { closeTransferModal(); handleApiError(e); }
+  }
+
+  // Đổi nội dung ô nhập về username: chấp nhận chọn từ danh sách hoặc gõ đúng ID
+  function resolveTransferTarget() {
+    const v = $('trfInput').value.trim();
+    if (trfMap[v]) return trfMap[v];
+    const hit = Object.keys(trfMap).find(k => sameUserName(trfMap[k], v));
+    return hit ? trfMap[hit] : '';
   }
 
   function closeTransferModal() { $('transferModal').classList.add('hidden'); }
 
   async function confirmTransfer() {
-    const r = selectedRecord, newOwner = $('trfSelect').value;
+    const r = selectedRecord, newOwner = resolveTransferTarget();
     if (!r) return;
-    if (!newOwner) return alert('Vui lòng chọn CTV nhận khách hàng.');
-    const label = $('trfSelect').selectedOptions[0].textContent;
+    if (!newOwner) return alert('Vui lòng chọn CTV nhận khách hàng từ danh sách (gõ ID rồi chọn).');
+    const label = $('trfInput').value.trim();
     if (!confirm('Chuyển TẤT CẢ khoản vay của khách ' + r.hoTen + ' (CCCD ' + r.soCCCD + ') sang ' + label + '?')) return;
 
     $('btnTrfOk').disabled = true;
