@@ -240,6 +240,7 @@
         <button type="button" id="btnThoat" class="btn-outline" onclick="onBtnThoat()" disabled>✖️ Thoát</button>
         <button type="button" id="btnVayLai" class="btn-outline hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
         <button type="button" id="btnInPhieu" class="btn-navy hidden" onclick="openReceiptModal()">📄 Xuất phiếu</button>
+        <button type="button" id="btnChuyen" class="btn-outline hidden" onclick="openTransferModal()">🔁 Chuyển KH</button>
       </div>
 
       <div id="adminApproveBox" class="admin-box hidden">
@@ -286,6 +287,23 @@
         <span id="pageInfo"></span>
         <button type="button" id="btnNext" onclick="gotoPage(page+1)">Sau ›</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHUYỂN KHÁCH HÀNG CHO CTV KHÁC -->
+<div id="transferModal" class="modal hidden">
+  <div class="modal-content">
+    <h3 style="margin-bottom:8px;">🔁 Chuyển khách hàng cho CTV khác</h3>
+    <div id="trfInfo" style="font-size:13.5px; line-height:1.6; margin-bottom:12px;"></div>
+    <div class="form-group">
+      <label for="trfSelect">Chuyển cho CTV</label>
+      <select id="trfSelect"></select>
+    </div>
+    <p class="note" style="margin-top:10px;">Sau khi chuyển, CTV nhận sẽ trở thành người tạo/quản lý của <b>tất cả</b> khoản vay trên. Bạn có thể không còn thấy khách hàng này nữa.</p>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button type="button" id="btnTrfOk" class="btn-orange" style="flex:1;" onclick="confirmTransfer()">Xác nhận chuyển</button>
+      <button type="button" class="btn-gray" style="flex:1;" onclick="closeTransferModal()">Hủy</button>
     </div>
   </div>
 </div>
@@ -610,6 +628,7 @@
     $('btnThoat').disabled = mode === 'NEW' && !selectedRecord ? true : false;
     $('btnVayLai').classList.toggle('hidden', mode !== 'VIEW');
     $('btnInPhieu').classList.toggle('hidden', mode !== 'VIEW');
+    $('btnChuyen').classList.toggle('hidden', mode !== 'VIEW');
 
     const canApprove = isAdmin && mode === 'VIEW' && selectedRecord && selectedRecord.trangThai === 'Chờ duyệt';
     $('btnApprove').disabled = !canApprove; $('btnReject').disabled = !canApprove;
@@ -705,6 +724,59 @@
       if (selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); } else { resetForm(); setMode('NEW'); }
       renderTable(); showMsg('Đã cập nhật trạng thái: ' + newStatus);
     } catch (e) { handleApiError(e); }
+  }
+
+  // ====== CHUYỂN KHÁCH HÀNG CHO CTV KHÁC ======
+  let ctvList = null;
+  const sameUserName = (a, b) => {
+    a = String(a == null ? '' : a).trim().toLowerCase(); b = String(b == null ? '' : b).trim().toLowerCase();
+    if (!a || !b) return false;
+    if (a === b) return true;
+    return /^\d+$/.test(a) && /^\d+$/.test(b) && a.replace(/^0+/, '') === b.replace(/^0+/, '');
+  };
+
+  async function openTransferModal() {
+    const r = selectedRecord; if (!r) return;
+    const normId = s => String(s || '').replace(/^0+/, '');
+    const loans = allRecords.filter(x => normId(x.soCCCD) === normId(r.soCCCD));
+
+    $('trfInfo').innerHTML =
+      '<b>' + esc(r.hoTen) + '</b> - CCCD <b>' + esc(r.soCCCD) + '</b><br>' +
+      'Có <b>' + loans.length + '</b> khoản vay sẽ chuyển theo: ' + loans.map(x => esc(x.maHS)).join(', ');
+    $('trfSelect').innerHTML = '<option value="">Đang tải danh sách CTV...</option>';
+    $('btnTrfOk').disabled = true;
+    $('transferModal').classList.remove('hidden');
+
+    try {
+      if (!ctvList) ctvList = await callBackend('getUsers', { token: getToken() });
+      const opts = ctvList
+        .filter(u => !sameUserName(u.username, r.nguoiTao))
+        .map(u => '<option value="' + esc(u.username) + '">' + esc(u.fullName ? u.fullName + ' (' + u.username + ')' : u.username) + '</option>');
+      $('trfSelect').innerHTML = opts.length
+        ? '<option value="">-- Chọn CTV nhận --</option>' + opts.join('')
+        : '<option value="">Không có CTV nào khác</option>';
+      $('btnTrfOk').disabled = !opts.length;
+    } catch (e) { closeTransferModal(); handleApiError(e); }
+  }
+
+  function closeTransferModal() { $('transferModal').classList.add('hidden'); }
+
+  async function confirmTransfer() {
+    const r = selectedRecord, newOwner = $('trfSelect').value;
+    if (!r) return;
+    if (!newOwner) return alert('Vui lòng chọn CTV nhận khách hàng.');
+    const label = $('trfSelect').selectedOptions[0].textContent;
+    if (!confirm('Chuyển TẤT CẢ khoản vay của khách ' + r.hoTen + ' (CCCD ' + r.soCCCD + ') sang ' + label + '?')) return;
+
+    $('btnTrfOk').disabled = true;
+    try {
+      const data = await callBackend('transferCustomer', { token: getToken(), cccd: r.soCCCD, newOwner });
+      closeTransferModal();
+      applyData(data);
+      selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+      showMsg('Đã chuyển ' + data.transferred + ' khoản vay của khách ' + r.hoTen + ' sang ' + (data.toLabel || label) + '.');
+    } catch (e) { closeTransferModal(); handleApiError(e); }
+    finally { $('btnTrfOk').disabled = false; }
   }
 
   // ====== KIỂM TRA TRÙNG CCCD (khi nhập mới) ======
