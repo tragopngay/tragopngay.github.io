@@ -173,6 +173,29 @@
       .admin-box .btn-bar { width: 100%; }
       .admin-box .btn-bar button { flex: 1 1 40%; }
     }
+
+    /* ===== Hộp xác nhận: nền tối đặc, màu sắc nét ===== */
+    #transferModal.hidden, #confirmModal.hidden { display: none !important; }
+    .confirm-modal { z-index: 1100; background: rgba(10,20,60,.82); backdrop-filter: blur(3px); }
+    .confirm-box { border-top: 5px solid var(--orange); box-shadow: 0 24px 60px rgba(10,20,60,.5); }
+
+    .cfm-icon { width: 64px; height: 64px; border: none; color: #fff; font-size: 34px; font-weight: 800;
+                background: linear-gradient(135deg, #ffb457, #ea8429); box-shadow: 0 6px 16px rgba(234,132,41,.45); }
+    .confirm-box h3 { color: var(--navy); font-weight: 800; font-size: 20px; }
+
+    .cfm-summary { background: #fff; border: 1.5px solid #c9d3f3; }
+    .cfm-row { border-bottom: 1px dashed #e3e8f7; }
+    .cfm-row span { color: #5b6275; }
+    .cfm-row b { color: #111; }
+    .cfm-ids { color: var(--navy); font-weight: 700; padding-top: 6px; }
+
+    .cfm-flow .from { background: #eef1fb; color: var(--navy); border: 1.5px solid #c9d3f3; }
+    .cfm-flow .to { background: var(--orange); color: #fff; border: none; box-shadow: 0 4px 12px rgba(234,132,41,.4); }
+    .cfm-flow .arrow { color: var(--orange); font-size: 22px; }
+    .cfm-note { color: #4a4f5c; }
+
+    #cfmCancel { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    #cfmOk { background: var(--orange); color: #fff; box-shadow: 0 3px 10px rgba(234,132,41,.45); }
   </style>
 </head>
 <body>
@@ -818,6 +841,7 @@
     $('trfInput').disabled = true;
     trfItems = []; trfSelected = ''; hideTrfList();
     $('btnTrfOk').disabled = true;
+    $('transferModal').style.display = '';
     $('transferModal').classList.remove('hidden');
 
     try {
@@ -888,7 +912,10 @@
   });
   document.addEventListener('mousedown', e => { if (!e.target.closest('.combo')) hideTrfList(); });
 
-  function closeTransferModal() { $('transferModal').classList.add('hidden'); }
+  function closeTransferModal() {
+    $('transferModal').classList.add('hidden');
+    $('transferModal').style.display = '';
+  }
 
   async function confirmTransfer() {
     const r = selectedRecord, newOwner = resolveTransferTarget();
@@ -901,9 +928,11 @@
     const cur = (ctvList || []).find(u => sameUserName(u.username, r.nguoiTao));
     const fromLabel = cur ? (cur.fullName ? cur.username + ' (' + cur.fullName + ')' : cur.username) : (r.nguoiTao || 'Người tạo hiện tại');
 
-    $('transferModal').classList.add('hidden');          // ẩn form chọn CTV, chỉ hiện bảng xác nhận
+    hideTrfList();
+    $('transferModal').classList.add('hidden');
+    $('transferModal').style.display = 'none';           // ẩn hẳn bảng chọn CTV, chỉ hiện bảng xác nhận
     const ok = await confirmDialog({
-      icon: '🔁',
+      icon: '⇄',
       title: 'Xác nhận chuyển khách hàng',
       okText: 'Đồng ý',
       cancelText: 'Hủy',
@@ -918,6 +947,7 @@
         '<p class="cfm-note">CTV nhận sẽ trở thành người tạo/quản lý của tất cả khoản vay trên.</p>'
     });
     if (!ok) {                                           // Hủy -> quay lại form chọn CTV
+      $('transferModal').style.display = '';
       $('transferModal').classList.remove('hidden');
       $('btnTrfOk').focus();
       return;
