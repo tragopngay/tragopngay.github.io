@@ -495,7 +495,13 @@
     $('btnNext').disabled = page >= totalPages;
 
     const body = $('tableBody');
-    if (!rows.length) { body.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#888;">Chưa có hồ sơ nào</td></tr>'; return; }
+    if (!rows.length) {
+      const msg = (currentUser && currentUser.role !== 'admin' && !allRecords.length)
+        ? 'Bạn chưa tạo hồ sơ nào. Hồ sơ do bạn tạo sẽ hiện ở đây.'
+        : (allRecords.length ? 'Không có hồ sơ phù hợp' : 'Chưa có hồ sơ nào');
+      body.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#888;">' + msg + '</td></tr>';
+      return;
+    }
 
     body.innerHTML = rows.map((r, i) => {
       const open = expanded.has(r.maHS);
