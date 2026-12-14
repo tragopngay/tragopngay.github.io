@@ -636,6 +636,10 @@
       trangThai: $('fTrangThai').value,
       chuKy: isSigDirty ? canvas.toDataURL('image/png') : ''
     };
+    const normId = s => String(s || '').replace(/^0+/, '');
+    if (!record.maHS && !record.isReloan && allRecords.some(r => normId(r.soCCCD) === normId(soCCCD))) {
+      return showMsg('Số CCCD ' + soCCCD + ' đã tồn tại. Hãy chọn hồ sơ đó trong danh sách rồi bấm Sửa hoặc Vay lại, không tạo mới.', true);
+    }
     try {
       showMsg('Đang lưu hồ sơ...');
       let data = await callBackend('saveLoan', { token: getToken(), record });
@@ -687,6 +691,36 @@
       renderTable(); showMsg('Đã cập nhật trạng thái: ' + newStatus);
     } catch (e) { handleApiError(e); }
   }
+
+  // ====== KIỂM TRA TRÙNG CCCD (khi nhập mới) ======
+  let cccdCheckSeq = 0;
+  async function checkDuplicateCCCD() {
+    if (formMode !== 'NEW' || $('fIsReloan').value === 'true') return;
+    const cccd = $('fCCCD').value.trim();
+    if (!/^\d{9,12}$/.test(cccd)) return;
+    const seq = ++cccdCheckSeq;
+    let res;
+    try { res = await callBackend('checkCCCD', { token: getToken(), cccd }); }
+    catch (e) { if (String(e.message).startsWith('UNAUTHORIZED')) handleApiError(e); return; }
+    // bỏ qua kết quả cũ nếu người dùng đã đổi ô CCCD hoặc đổi chế độ trong lúc chờ
+    if (seq !== cccdCheckSeq || formMode !== 'NEW' || $('fCCCD').value.trim() !== cccd) return;
+    if (!res || !res.exists) return;
+
+    if (!res.mine) {
+      stopQRScanner(); resetForm();
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại trong hệ thống do nhân viên khác tạo. Bạn không có quyền tạo thêm, sửa hoặc xóa thông tin khách hàng này.', true);
+      return;
+    }
+    stopQRScanner();
+    const tail = ' Không cần tạo mới: bấm "✏️ Sửa" để chỉnh thông tin hoặc "🔄 Vay lại" để tạo khoản vay mới.';
+    if (allRecords.some(r => r.maHS === res.maHS)) {
+      selectRecord(res.maHS);   // nạp hồ sơ vào form ở chế độ xem (có nút Sửa, Vay lại)
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + ' - ' + (res.hoTen || '') + ').' + tail, true);
+    } else {
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + '). Hãy chọn hồ sơ đó trong danh sách bên dưới.' + tail, true);
+    }
+  }
+  $('fCCCD').addEventListener('change', checkDuplicateCCCD);
 
   // ====== PHIẾU VAY ======
   function openReceiptModal() {
@@ -961,6 +995,7 @@
     $('fNgaySinh').value = /^\d{8}$/.test(d) ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d;
     $('fDiaChi').value = (p[5] || '').trim();
     showMsg('Đã đọc thông tin từ QR CCCD.');
+    checkDuplicateCCCD();
   }
 </script>
 </body>
