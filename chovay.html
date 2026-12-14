@@ -138,6 +138,13 @@
     .admin-title { margin: 0; font-size: 14px; }
     .admin-box .btn-bar { margin: 0; padding: 0; border-top: 0; }
     .admin-box .btn-bar button { min-width: 0; min-height: 36px; padding: 0 16px; font-size: 13.5px; }
+    /* Ô chọn CTV: gõ để tìm + danh sách sổ xuống (nền kem, chữ cam) */
+    #transferModal .modal-content { overflow: visible; }
+    .combo { position: relative; }
+    .combo-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1000; max-height: 250px; overflow-y: auto; background: #fff3e2; border: 1.5px solid var(--orange); border-radius: 12px; padding: 6px; box-shadow: 0 8px 22px rgba(107,58,5,.18); }
+    .combo-item { padding: 11px 14px; border-radius: 8px; color: var(--orange-dark); font-weight: 700; font-size: 14px; cursor: pointer; }
+    .combo-item:hover, .combo-item.active { background: #ffe3c2; color: var(--brown); }
+    .combo-empty { padding: 12px 14px; color: var(--gray); font-size: 13.5px; }
     @media (max-width: 640px) {
       .btn-bar button { flex: 1 1 28%; min-width: 0; padding: 0 8px; }
       .admin-box .btn-bar { width: 100%; }
@@ -298,8 +305,10 @@
     <div id="trfInfo" style="font-size:13.5px; line-height:1.6; margin-bottom:12px;"></div>
     <div class="form-group">
       <label for="trfInput">Chuyển cho CTV (gõ ID hoặc tên để tìm)</label>
-      <input type="text" id="trfInput" list="trfList" autocomplete="off" placeholder="Gõ hoặc chọn ID CTV...">
-      <datalist id="trfList"></datalist>
+      <div class="combo">
+        <input type="text" id="trfInput" autocomplete="off" placeholder="Gõ hoặc chọn ID CTV..." role="combobox" aria-expanded="false" aria-controls="trfList">
+        <div id="trfList" class="combo-list hidden" role="listbox"></div>
+      </div>
     </div>
     <p class="note" style="margin-top:10px;">Sau khi chuyển, CTV nhận sẽ trở thành người tạo/quản lý của <b>tất cả</b> khoản vay trên. Bạn có thể không còn thấy khách hàng này nữa.</p>
     <div style="display:flex; gap:8px; margin-top:14px;">
@@ -728,7 +737,7 @@
   }
 
   // ====== CHUYỂN KHÁCH HÀNG CHO CTV KHÁC ======
-  let ctvList = null, trfMap = {};
+  let ctvList = null, trfItems = [], trfSelected = '', trfActive = -1;
   const sameUserName = (a, b) => {
     a = String(a == null ? '' : a).trim().toLowerCase(); b = String(b == null ? '' : b).trim().toLowerCase();
     if (!a || !b) return false;
@@ -746,18 +755,16 @@
       'Có <b>' + loans.length + '</b> khoản vay sẽ chuyển theo: ' + loans.map(x => esc(x.maHS)).join(', ');
     $('trfInput').value = ''; $('trfInput').placeholder = 'Đang tải danh sách CTV...';
     $('trfInput').disabled = true;
-    $('trfList').innerHTML = ''; trfMap = {};
+    trfItems = []; trfSelected = ''; hideTrfList();
     $('btnTrfOk').disabled = true;
     $('transferModal').classList.remove('hidden');
 
     try {
       if (!ctvList) ctvList = await callBackend('getUsers', { token: getToken() });
-      const list = ctvList.filter(u => !sameUserName(u.username, r.nguoiTao));
-      list.forEach(u => {
-        const text = u.fullName ? u.username + ' (' + u.fullName + ')' : u.username;   // VD: 000922862 (Huỳnh Văn Thắng _PGD Số 04)
-        trfMap[text] = u.username;
-      });
-      $('trfList').innerHTML = Object.keys(trfMap).map(t => '<option value="' + esc(t) + '"></option>').join('');
+      // Chỉ lấy tài khoản có username là ID_CTV (toàn chữ số), bỏ người đang quản lý khách này
+      const list = ctvList.filter(u => /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao));
+      // VD: 000922862 (Huỳnh Văn Thắng _PGD Số 04)
+      trfItems = list.map(u => ({ username: u.username, text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username }));
       $('trfInput').disabled = !list.length;
       $('trfInput').placeholder = list.length ? 'Gõ hoặc chọn ID CTV...' : 'Không có CTV nào khác';
       $('btnTrfOk').disabled = !list.length;
@@ -767,11 +774,58 @@
 
   // Đổi nội dung ô nhập về username: chấp nhận chọn từ danh sách hoặc gõ đúng ID
   function resolveTransferTarget() {
+    if (trfSelected) return trfSelected;
     const v = $('trfInput').value.trim();
-    if (trfMap[v]) return trfMap[v];
-    const hit = Object.keys(trfMap).find(k => sameUserName(trfMap[k], v));
-    return hit ? trfMap[hit] : '';
+    const hit = trfItems.find(it => sameUserName(it.username, v) || it.text === v);
+    return hit ? hit.username : '';
   }
+
+  // --- Danh sách sổ xuống: gõ để lọc (không phân biệt hoa thường, bỏ dấu) ---
+  const noDiac = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+  function hideTrfList() { $('trfList').classList.add('hidden'); $('trfInput').setAttribute('aria-expanded', 'false'); trfActive = -1; }
+  function showTrfList() {
+    const inp = $('trfInput');
+    if (inp.disabled) return;
+    const picked = trfItems.find(it => it.username === trfSelected);
+    const q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());   // đã chọn rồi thì hiện lại đủ danh sách
+    const rows = trfItems.filter(it => !q || noDiac(it.text).includes(q));
+    $('trfList').innerHTML = rows.length
+      ? rows.map(it => '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>').join('')
+      : '<div class="combo-empty">Không tìm thấy CTV phù hợp</div>';
+    trfActive = -1;
+    $('trfList').classList.remove('hidden'); inp.setAttribute('aria-expanded', 'true');
+  }
+  function pickTrf(username) {
+    const it = trfItems.find(x => x.username === username);
+    if (!it) return;
+    trfSelected = it.username; $('trfInput').value = it.text; hideTrfList();
+  }
+  function moveTrfActive(step) {
+    const els = $('trfList').querySelectorAll('.combo-item');
+    if (!els.length) return;
+    trfActive = (trfActive + step + els.length) % els.length;
+    els.forEach((el, i) => el.classList.toggle('active', i === trfActive));
+    els[trfActive].scrollIntoView({ block: 'nearest' });
+  }
+  $('trfInput').addEventListener('focus', showTrfList);
+  $('trfInput').addEventListener('click', showTrfList);
+  $('trfInput').addEventListener('input', () => { trfSelected = ''; showTrfList(); });
+  $('trfInput').addEventListener('keydown', e => {
+    if ($('trfList').classList.contains('hidden') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) showTrfList();
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveTrfActive(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveTrfActive(-1); }
+    else if (e.key === 'Enter') {
+      const els = $('trfList').querySelectorAll('.combo-item');
+      const el = trfActive >= 0 ? els[trfActive] : (els.length === 1 ? els[0] : null);
+      if (el) { e.preventDefault(); pickTrf(el.dataset.u); }
+    } else if (e.key === 'Escape') hideTrfList();
+  });
+  $('trfList').addEventListener('mousedown', e => {
+    const el = e.target.closest('[data-u]');
+    if (!el) return;
+    e.preventDefault(); pickTrf(el.dataset.u);
+  });
+  document.addEventListener('mousedown', e => { if (!e.target.closest('.combo')) hideTrfList(); });
 
   function closeTransferModal() { $('transferModal').classList.add('hidden'); }
 
