@@ -150,11 +150,13 @@
     .cfm-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
     .cfm-row span { color: var(--gray); }
     .cfm-row b { text-align: right; word-break: break-word; }
-    .cfm-flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+    .cfm-flow { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 14px 0 4px; }
+    .cfm-ids { font-size: 12.5px; color: var(--gray); text-align: right; padding: 0 0 2px; word-break: break-word; }
     .cfm-flow .from, .cfm-flow .to { padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 13.5px; max-width: 100%; word-break: break-word; }
     .cfm-flow .from { background: #e8eaed; color: #3c4043; }
     .cfm-flow .to { background: var(--cream); border: 1.5px solid var(--orange); color: var(--brown); }
-    .cfm-flow .arrow { color: var(--orange); font-size: 20px; font-weight: 800; }
+    .cfm-flow .arrow { color: var(--orange); font-size: 18px; font-weight: 800; line-height: 1; transform: rotate(90deg); margin: 4px 0; }
+    .cfm-flow .from, .cfm-flow .to { width: 100%; text-align: center; }
     .cfm-note { font-size: 12.5px; color: var(--gray); margin: 10px 0 0; }
     .cfm-actions { display: flex; gap: 8px; margin-top: 18px; }
     .cfm-actions button { flex: 1; min-height: 44px; }
@@ -899,6 +901,7 @@
     const cur = (ctvList || []).find(u => sameUserName(u.username, r.nguoiTao));
     const fromLabel = cur ? (cur.fullName ? cur.username + ' (' + cur.fullName + ')' : cur.username) : (r.nguoiTao || 'Người tạo hiện tại');
 
+    $('transferModal').classList.add('hidden');          // ẩn form chọn CTV, chỉ hiện bảng xác nhận
     const ok = await confirmDialog({
       icon: '🔁',
       title: 'Xác nhận chuyển khách hàng',
@@ -908,12 +911,17 @@
         '<div class="cfm-summary">' +
           '<div class="cfm-row"><span>Khách hàng</span><b>' + esc(r.hoTen) + '</b></div>' +
           '<div class="cfm-row"><span>CCCD</span><b>' + esc(r.soCCCD) + '</b></div>' +
-          '<div class="cfm-row"><span>Khoản vay chuyển theo</span><b>' + loans.length + ' khoản (' + loans.map(x => esc(x.maHS)).join(', ') + ')</b></div>' +
+          '<div class="cfm-row"><span>Số khoản vay</span><b>' + loans.length + ' khoản</b></div>' +
+          '<div class="cfm-ids">' + loans.map(x => esc(x.maHS)).join(', ') + '</div>' +
         '</div>' +
         '<div class="cfm-flow"><div class="from">' + esc(fromLabel) + '</div><div class="arrow">➜</div><div class="to">' + esc(label) + '</div></div>' +
         '<p class="cfm-note">CTV nhận sẽ trở thành người tạo/quản lý của tất cả khoản vay trên.</p>'
     });
-    if (!ok) return;
+    if (!ok) {                                           // Hủy -> quay lại form chọn CTV
+      $('transferModal').classList.remove('hidden');
+      $('btnTrfOk').focus();
+      return;
+    }
 
     $('btnTrfOk').disabled = true;
     try {
