@@ -177,7 +177,7 @@
           <button type="button" id="btnScanQR" class="btn-outline" onclick="toggleQRScanner()">📷 Quét QR CCCD</button>
           <button type="button" id="btnPhotoQR" class="btn-outline" onclick="document.getElementById('qrFileInput').click()">🖼️ Chụp / chọn ảnh QR</button>
         </div>
-        <input type="file" id="qrFileInput" accept="image/*" capture="environment" class="hidden" onchange="onQrFileChosen(this)">
+        <input type="file" id="qrFileInput" accept="image/*" class="hidden" onchange="onQrFileChosen(this)">
       </div>
       <div id="qrContainer" class="hidden" style="text-align:center; margin-bottom:15px;">
         <div id="qrReaderBox"><video id="qrVideo" playsinline muted autoplay></video><div class="qr-frame"></div></div>
@@ -831,22 +831,103 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopQRScanner(); });
 
-  async function decodeQrFromFile(file) {
-    const bmp = await createImageBitmap(file);
-    if ('BarcodeDetector' in window) {
-      try {
-        const res = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp);
-        if (res.length) return res[0].rawValue;
-      } catch (e) { /* thử jsQR */ }
+  // ===== ĐỌC QR TỪ ẢNH (nhiều chiến lược: cắt vùng + tăng tương phản + nhị phân hóa) =====
+  async function loadImageSource(file) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      return await new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error('Không mở được ảnh.'));
+        im.src = URL.createObjectURL(file);
+      });
     }
-    if (typeof jsQR === 'undefined') throw new Error('Chưa tải được thư viện quét QR.');
-    for (const maxSide of [2400, 1400]) {
-      const s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-      const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
-      scanCanvas.width = w; scanCanvas.height = h;
-      scanCtx.drawImage(bmp, 0, 0, w, h);
-      const r = jsQR(scanCtx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
-      if (r) return r.data;
+  }
+  const nextTick = () => new Promise(r => setTimeout(r, 0));
+
+  function grayOf(id) {
+    const d = id.data, n = id.width * id.height, g = new Uint8ClampedArray(n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) g[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
+    return g;
+  }
+  function grayToImage(g, w, h) {
+    const out = new ImageData(w, h);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) { out.data[j] = out.data[j + 1] = out.data[j + 2] = g[i]; out.data[j + 3] = 255; }
+    return out;
+  }
+  function stretchGray(g) {
+    const hist = new Uint32Array(256); for (let i = 0; i < g.length; i++) hist[g[i]]++;
+    const n = g.length; let lo = 0, hi = 255, c = 0;
+    for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.02) break; }
+    c = 0;
+    for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.02) break; }
+    if (hi - lo < 20) return g;
+    const o = new Uint8ClampedArray(n), k = 255 / (hi - lo);
+    for (let i = 0; i < n; i++) o[i] = (g[i] - lo) * k;
+    return o;
+  }
+  function adaptiveGray(g, w, h) {
+    const r = Math.max(8, Math.round(Math.min(w, h) / 16)), W1 = w + 1;
+    const I = new Float64Array(W1 * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; }
+    }
+    const o = new Uint8ClampedArray(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        const area = (x1 - x0) * (y1 - y0);
+        const sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+        o[y * w + x] = g[y * w + x] * area < sum * 0.92 ? 0 : 255;
+      }
+    }
+    return o;
+  }
+
+  function drawRegion(src, W, H, fx, fy, fw, fh, maxSide) {
+    const sx = fx * W, sy = fy * H, sw = fw * W, sh = fh * H;
+    const s = Math.min(2, maxSide / Math.max(sw, sh));
+    const cw = Math.max(1, Math.round(sw * s)), ch = Math.max(1, Math.round(sh * s));
+    scanCanvas.width = cw; scanCanvas.height = ch;
+    scanCtx.imageSmoothingEnabled = true; scanCtx.imageSmoothingQuality = 'high';
+    scanCtx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
+    return { cw, ch };
+  }
+
+  async function decodeQrFromFile(file) {
+    const src = await loadImageSource(file);
+    const W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
+    let detector = null;
+    if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; } }
+    const hasJs = typeof jsQR !== 'undefined';
+    if (!detector && !hasJs) throw new Error('Chưa tải được thư viện quét QR.');
+
+    // [x, y, rộng, cao, cạnh dài tối đa] - tính theo tỉ lệ ảnh
+    const regions = [[0, 0, 1, 1, 1600], [0.4, 0, 0.6, 0.6, 1100], [0, 0, 1, 1, 900]];
+    [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]].forEach(p => regions.push([p[0], p[1], 0.6, 0.6, 1100]));
+    [0, 0.25, 0.5].forEach(y => [0, 0.25, 0.5].forEach(x => regions.push([x, y, 0.5, 0.5, 900])));
+
+    for (const [fx, fy, fw, fh, maxSide] of regions) {
+      await nextTick();
+      const { cw, ch } = drawRegion(src, W, H, fx, fy, fw, fh, maxSide);
+      if (detector) {
+        try { const r = await detector.detect(scanCanvas); if (r.length) return r[0].rawValue; } catch (e) { /* bỏ qua */ }
+      }
+      if (!hasJs) continue;
+      const raw = scanCtx.getImageData(0, 0, cw, ch);
+      const g = grayOf(raw);
+      const variants = [
+        () => raw,
+        () => grayToImage(stretchGray(g), cw, ch),
+        () => grayToImage(adaptiveGray(stretchGray(g), cw, ch), cw, ch)
+      ];
+      for (const make of variants) {
+        const img = make();
+        const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+        if (r && r.data) return r.data;
+      }
     }
     throw new Error('Không thấy mã QR trong ảnh.');
   }
