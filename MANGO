@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Báo cáo TGN - KienlongBank</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbzOUTId_czqnm6spm5iIzseTsLU9LeUPdOMBrtSZ1y0keU9xoVKdVdAFcffPcIWLJ9k/exec"
+    allow="clipboard-write; fullscreen"></iframe>
+</body>
+</html>
