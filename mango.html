@@ -2,20 +2,97 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>BC_TGN</title>
-  
-  <!-- Thêm icon Google Apps Script -->
- <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text x='50' y='63' font-size='42' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
-  
+
+  <!-- Cấu hình mở toàn màn hình như ứng dụng (Android & iOS) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BC_TGN">
+  <meta name="theme-color" content="#FF6B35">
+
+  <!-- Icon mặc định cho trình duyệt -->
+  <link id="favicon" rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text x='50' y='64' font-size='40' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
+
+  <!-- Các link sẽ được JS gán động -->
+  <link id="apple-icon" rel="apple-touch-icon" href="">
+  <link id="manifest-link" rel="manifest" href="">
+
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #FF6B35;
+    }
+
+    iframe {
+      position: fixed;
+      top: env(safe-area-inset-top, 0);
+      left: 0;
+      width: 100%;
+      height: calc(100% - env(safe-area-inset-top, 0));
+      border: 0;
+      background: #fff;
+    }
   </style>
+
+  <script>
+    /**
+     * Tự động tạo icon PNG 512x512 và file Manifest PWA
+     * để hiển thị chuẩn trên cả iPhone & Android.
+     */
+    (function () {
+      // 1. Tạo canvas vẽ icon
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // 2. Vẽ nền cam bo góc
+      ctx.fillStyle = '#FF6B35';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 3. Vẽ chữ KLB ở giữa
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 190px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('KLB', 256, 268);
+
+      // 4. Xuất ra URL PNG (dùng cho apple-touch-icon)
+      const pngIconUrl = canvas.toDataURL('image/png');
+      document.getElementById('apple-icon').href = pngIconUrl;
+
+      // 5. Tạo manifest động cho Android Chrome
+      const manifest = {
+        name: "BC_TGN",
+        short_name: "BC_TGN",
+        start_url: window.location.origin + window.location.pathname,
+        display: "standalone",
+        background_color: "#FF6B35",
+        theme_color: "#FF6B35",
+        icons: [
+          { src: pngIconUrl, sizes: "192x192", type: "image/png" },
+          { src: pngIconUrl, sizes: "512x512", type: "image/png" }
+        ]
+      };
+
+      // 6. Tạo Blob JSON và gán vào thẻ <link rel="manifest">
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+    })();
+  </script>
 </head>
+
 <body>
   <iframe
     src="https://script.google.com/macros/s/AKfycbzOUTId_czqnm6spm5iIzseTsLU9LeUPdOMBrtSZ1y0keU9xoVKdVdAFcffPcIWLJ9k/exec"
-    allow="clipboard-write; fullscreen"></iframe>
+    allow="camera; microphone; geolocation; clipboard-write; fullscreen">
+  </iframe>
 </body>
 </html>
