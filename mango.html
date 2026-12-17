@@ -2,56 +2,24 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>&#8203;</title>
-
-  <!-- PWA / toàn màn hình -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="">
-
-  <!-- NỀN TRẮNG -->
-  <meta name="theme-color" content="#FFFFFF">
-  <meta name="color-scheme" content="light">
-
-  <link id="favicon" rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text x='50' y='64' font-size='40' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
-
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="manifest" href="manifest.json">
-
+  
+  <!-- Icon mặc định -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text x='50' y='63' font-size='42' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
+  
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #FFFFFF; /* Nền trắng */
-      color-scheme: light;
-    }
-
-    iframe {
-      position: fixed;
-      top: env(safe-area-inset-top, 0);
-      left: 0;
-      width: 100%;
-      height: calc(100% - env(safe-area-inset-top, 0));
-      border: 0;
-      background: #fff;
-    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
   </style>
 
   <script>
-    document.title = "";
+    // Xóa tiêu đề trang để không hiện chữ BC_TGN trên thanh trình duyệt/WebView   
   </script>
 </head>
 <body>
   <iframe
     src="https://script.google.com/macros/s/AKfycbzOUTId_czqnm6spm5iIzseTsLU9LeUPdOMBrtSZ1y0keU9xoVKdVdAFcffPcIWLJ9k/exec"
-    allow="camera; microphone; geolocation; clipboard-write; fullscreen">
-  </iframe>
+    allow="clipboard-write; fullscreen"></iframe>
 </body>
 </html>
