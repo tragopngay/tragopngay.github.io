@@ -2,98 +2,25 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title></title> <!-- Để trống để ẩn chữ BC_TGN trên thanh trình duyệt -->
-
-  <!-- Cấu hình mở toàn màn hình như ứng dụng (Android & iOS) -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="">
-
-  <!-- Nền thanh trạng thái màu đỏ giống header trong ảnh -->
-  <meta name="theme-color" content="#F04438">
-  <meta name="color-scheme" content="dark">
-
-  <!-- Icon mặc định cho trình duyệt -->
-  <link id="favicon" rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23F04438'/><text x='50' y='64' font-size='40' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
-
-  <link id="apple-icon" rel="apple-touch-icon" href="">
-  <link id="manifest-link" rel="manifest" href="">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>&#8203;</title>
+  
+  <!-- Icon mặc định -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text x='50' y='63' font-size='42' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
+  
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #F04438; /* Nền đỏ cho vùng an toàn phía trên */
-      color-scheme: dark;  /* Giúp thanh trạng thái dùng chữ/icon sáng (trắng) */
-    }
-
-    iframe {
-      position: fixed;
-      top: env(safe-area-inset-top, 0);
-      left: 0;
-      width: 100%;
-      height: calc(100% - env(safe-area-inset-top, 0));
-      border: 0;
-      background: #fff;
-    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
   </style>
 
   <script>
-    (function () {
-      // Ẩn chữ tiêu đề trên thanh trình duyệt/WebView nếu có thể
-      document.title = "";
-
-      // 1. Tạo canvas vẽ icon
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-
-      // 2. Vẽ nền đỏ giống header
-      ctx.fillStyle = '#F04438';
-      ctx.fillRect(0, 0, 512, 512);
-
-      // 3. Vẽ chữ KLB màu trắng
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 190px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('KLB', 256, 268);
-
-      // 4. Xuất PNG cho iOS
-      const pngIconUrl = canvas.toDataURL('image/png');
-      document.getElementById('apple-icon').href = pngIconUrl;
-
-      // 5. Manifest PWA: nền đỏ + fullscreen để hạn chế thanh trình duyệt
-      const manifest = {
-        name: "BC_TGN",
-        short_name: "BC_TGN",
-        start_url: window.location.origin + window.location.pathname,
-        display: "fullscreen",
-        background_color: "#F04438",
-        theme_color: "#F04438",
-        icons: [
-          { src: pngIconUrl, sizes: "192x192", type: "image/png" },
-          { src: pngIconUrl, sizes: "512x512", type: "image/png" }
-        ]
-      };
-
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('manifest-link').href = URL.createObjectURL(blob);
-    })();
+    // Xóa tiêu đề trang để không hiện chữ BC_TGN trên thanh trình duyệt/WebView
+    document.title = "";
   </script>
 </head>
-
 <body>
   <iframe
     src="https://script.google.com/macros/s/AKfycbzOUTId_czqnm6spm5iIzseTsLU9LeUPdOMBrtSZ1y0keU9xoVKdVdAFcffPcIWLJ9k/exec"
-    allow="camera; microphone; geolocation; clipboard-write; fullscreen">
-  </iframe>
+    allow="clipboard-write; fullscreen"></iframe>
 </body>
 </html>
