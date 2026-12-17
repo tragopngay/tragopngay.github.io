@@ -8,13 +8,16 @@
   <!-- Cấu hình mở toàn màn hình như ứng dụng (Android & iOS) -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="">
-  <meta name="theme-color" content="#FFFFFF"> <!-- Nền thanh trạng thái màu trắng -->
+
+  <!-- Nền thanh trạng thái màu đỏ giống header trong ảnh -->
+  <meta name="theme-color" content="#F04438">
+  <meta name="color-scheme" content="dark">
 
   <!-- Icon mặc định cho trình duyệt -->
   <link id="favicon" rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text x='50' y='64' font-size='40' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23F04438'/><text x='50' y='64' font-size='40' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>KLB</text></svg>">
 
   <link id="apple-icon" rel="apple-touch-icon" href="">
   <link id="manifest-link" rel="manifest" href="">
@@ -26,7 +29,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #FFFFFF; /* Nền vùng an toàn trên cùng màu trắng */
+      background: #F04438; /* Nền đỏ cho vùng an toàn phía trên */
+      color-scheme: dark;  /* Giúp thanh trạng thái dùng chữ/icon sáng (trắng) */
     }
 
     iframe {
@@ -42,7 +46,7 @@
 
   <script>
     (function () {
-      // Xóa tiêu đề trên trình duyệt/WebView nếu có thể
+      // Ẩn chữ tiêu đề trên thanh trình duyệt/WebView nếu có thể
       document.title = "";
 
       // 1. Tạo canvas vẽ icon
@@ -51,11 +55,11 @@
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
 
-      // 2. Vẽ nền cam
-      ctx.fillStyle = '#FF6B35';
+      // 2. Vẽ nền đỏ giống header
+      ctx.fillStyle = '#F04438';
       ctx.fillRect(0, 0, 512, 512);
 
-      // 3. Vẽ chữ KLB
+      // 3. Vẽ chữ KLB màu trắng
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 190px Arial, sans-serif';
       ctx.textAlign = 'center';
@@ -66,14 +70,14 @@
       const pngIconUrl = canvas.toDataURL('image/png');
       document.getElementById('apple-icon').href = pngIconUrl;
 
-      // 5. Manifest PWA: dùng fullscreen/standalone để hạn chế thanh trình duyệt
+      // 5. Manifest PWA: nền đỏ + fullscreen để hạn chế thanh trình duyệt
       const manifest = {
         name: "BC_TGN",
         short_name: "BC_TGN",
         start_url: window.location.origin + window.location.pathname,
-        display: "fullscreen", // hoặc "standalone"; fullscreen ẩn thanh tốt hơn khi cài PWA
-        background_color: "#FFFFFF",
-        theme_color: "#FFFFFF",
+        display: "fullscreen",
+        background_color: "#F04438",
+        theme_color: "#F04438",
         icons: [
           { src: pngIconUrl, sizes: "192x192", type: "image/png" },
           { src: pngIconUrl, sizes: "512x512", type: "image/png" }
