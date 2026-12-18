@@ -7,6 +7,8 @@
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="mKPI">
+  <meta name="theme-color" content="#FF6B35">
 
   <!-- Tăng tốc kết nối tới Google Apps Script -->
   <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -14,8 +16,9 @@
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="dns-prefetch" href="//script.googleusercontent.com">
 
-  <!-- Icon KLB -->
+  <!-- Icon KLB / mKPI -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FF6B35'/%3E%3Ctext x='50' y='50' font-size='36' text-anchor='middle' dominant-baseline='central' fill='%23FFFFFF' font-family='Arial, Helvetica, sans-serif' font-weight='700'%3EmKPI%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FF6B35'/%3E%3Ctext x='50' y='50' font-size='36' text-anchor='middle' dominant-baseline='central' fill='%23FFFFFF' font-family='Arial, Helvetica, sans-serif' font-weight='700'%3EmKPI%3C/text%3E%3C/svg%3E">
 
   <style>
     html, body {
@@ -31,6 +34,33 @@
       width: 100%;
       height: 100%;
       border: 0;
+    }
+
+    /* Huy hiệu mKPI */
+    #mkpi-badge {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: calc(12px + env(safe-area-inset-left));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7b47, #ff5722);
+      color: #fff;
+      font: 700 12.5px/1 Arial, Helvetica, sans-serif;
+      letter-spacing: 0.4px;
+      box-shadow: 0 6px 16px rgba(255, 107, 53, 0.35);
+      pointer-events: none;
+    }
+    #mkpi-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
     }
 
     /* Màn hình chờ để không bị trắng trang */
@@ -49,6 +79,15 @@
     #loader.hide {
       opacity: 0;
       pointer-events: none;
+    }
+    .loader-badge {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #fff1eb;
+      border: 1.5px solid #ffb394;
+      color: #ff5722;
+      font: 700 15px/1 Arial, Helvetica, sans-serif;
+      letter-spacing: 0.5px;
     }
     .spinner {
       width: 42px;
@@ -72,7 +111,10 @@
 </head>
 <body>
 
+  <div id="mkpi-badge" aria-label="mKPI">mKPI</div>
+
   <div id="loader">
+    <div class="loader-badge">mKPI</div>
     <div class="spinner"></div>
     <p>Đang tải hệ thống...</p>
   </div>
