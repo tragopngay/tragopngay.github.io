@@ -299,6 +299,7 @@
         <button type="button" id="btnVayLai" class="btn-outline hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
         <button type="button" id="btnInPhieu" class="btn-navy hidden" onclick="openReceiptModal()">📄 Xuất phiếu</button>
         <button type="button" id="btnHopDong" class="btn-navy hidden" onclick="openHopDong()">📜 Hợp đồng</button>
+        <button type="button" id="btnToTrinh" class="btn-navy hidden" onclick="openToTrinh()">📋 Tờ trình</button>
         <button type="button" id="btnChuyen" class="btn-outline hidden" onclick="openTransferModal()">🔁 Chuyển KH</button>
       </div>
 
@@ -709,6 +710,7 @@
     $('btnVayLai').classList.toggle('hidden', mode !== 'VIEW');
     $('btnInPhieu').classList.toggle('hidden', mode !== 'VIEW');
     $('btnHopDong').classList.toggle('hidden', mode !== 'VIEW');
+    $('btnToTrinh').classList.toggle('hidden', mode !== 'VIEW');
     $('btnChuyen').classList.toggle('hidden', mode !== 'VIEW');
 
     const canApprove = isAdmin && mode === 'VIEW' && selectedRecord && selectedRecord.trangThai === 'Chờ duyệt';
@@ -1070,6 +1072,30 @@
       win.focus();
       // Tự động mở hộp thoại in sau 0.6 giây (có thể bỏ nếu không muốn)
       // setTimeout(() => { try { win.print(); } catch(e){} }, 600);
+    } catch (e) {
+      handleApiError(e);
+    }
+  }
+
+  // ====== TỜ TRÌNH THẨM ĐỊNH TÍN DỤNG ======
+  async function openToTrinh() {
+    if (!selectedRecord) return;
+    try {
+      showMsg('Đang tải tờ trình...');
+      const html = await callBackend('getContract', {
+        token: getToken(),
+        maHS: selectedRecord.maHS,
+        template: 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG'
+      });
+
+      const win = window.open('', '_blank', 'width=900,height=750');
+      if (!win) {
+        showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
+        return;
+      }
+      win.document.write(html);
+      win.document.close();
+      win.focus();
     } catch (e) {
       handleApiError(e);
     }
