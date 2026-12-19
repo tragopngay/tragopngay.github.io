@@ -387,7 +387,6 @@
 </div>
 
 <script>
-  // Báo lỗi JS trực tiếp lên màn hình để dễ kiểm tra
   window.onerror = function(msg, src, line, col) {
     try {
       var el = document.getElementById('noticeText');
@@ -398,11 +397,7 @@
       if (av) av.classList.add('hidden');
     } catch (e) {}
   };
-  window.addEventListener('unhandledrejection', function(ev) {
-    console.warn('Unhandled:', ev.reason);
-  });
 
-  // Truy cập sessionStorage an toàn
   function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function ssDel(k) { try { window.sessionStorage.removeItem(k); return true; } catch (e) { return false; } }
@@ -576,7 +571,7 @@
           callBackend('logoutServer', { token: token }),
           new Promise(function(r) { setTimeout(r, 1500); })
         ]);
-      } catch (e) { /* bỏ qua */ }
+      } catch (e) {}
     }
     currentUser = null; allRecords = []; selectedRecord = null;
     window.close();
@@ -1253,7 +1248,7 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ===== TIỆN ÍCH XUẤT FILE =====
+  // ===== TIỆN ÍCH XUẤT FILE & CHUẨN HÓA WORD/PDF/PRINT =====
   function removeDiac(str) {
     return String(str || '')
       .normalize('NFD')
@@ -1276,22 +1271,52 @@
     }, 1000);
   }
 
-  function downloadWordDoc(bodyHtml, filename, extraCss) {
-    var html =
+  // Đổi px -> pt và bỏ @page cũ để Word không bị co chữ 10pt và sai lề trang
+  function normalizeWordCss(css) {
+    var out = String(css || '')
+      .replace(/@page[^{]*\{[^}]*\}/gi, '')
+      .replace(/(\d+(?:\.\d+)?)px/g, '$1pt');
+    out = out
+      .replace(/font-size\s*:\s*12(\.5)?pt/gi, 'font-size: 13pt')
+      .replace(/font-size\s*:\s*12\.8pt/gi, 'font-size: 13pt')
+      .replace(/font-size\s*:\s*11(\.5)?pt/gi, 'font-size: 12pt');
+    return out;
+  }
+
+  function buildWordHtml(bodyHtml, filename, extraCss) {
+    var cleanExtra = normalizeWordCss(extraCss || '');
+    return (
       '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
       'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
       'xmlns="http://www.w3.org/TR/REC-html40">' +
       '<head><meta charset="utf-8"><title>' + esc(filename) + '</title>' +
       '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
       '<style>' +
-      '@page WordSection1 { size: 210mm 297mm; margin: 12mm 14mm 12mm 14mm; }' +
-      'div.WordSection1 { page: WordSection1; }' +
-      'body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.45; color: #000; }' +
+      '@page WordSection1 {' +
+        'size: 595.3pt 841.9pt;' +                       /* A4: 210mm x 297mm */
+        'margin: 56.7pt 42.5pt 56.7pt 70.9pt;' +         /* Trên 2cm, Phải 1.5cm, Dưới 2cm, Trái 2.5cm */
+        'mso-page-orientation: portrait;' +
+        'mso-header-margin: 28.35pt;' +
+        'mso-footer-margin: 28.35pt;' +
+        'mso-paper-source: 0;' +
+      '}' +
+      'div.WordSection1 { page: WordSection1; margin: 0; padding: 0; }' +
+      'html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }' +
+      'body, p, td, th, li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt; line-height: 1.4; color: #000; }' +
+      'h1, h2, h3, .title { font-family: "Times New Roman", Times, serif !important; font-size: 14pt; font-weight: bold; text-align: center; }' +
+      '.sub-title, .note { font-size: 12pt; font-style: italic; }' +
+      '.page { width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; }' +
       'table { border-collapse: collapse; width: 100%; }' +
-      'table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }' +
+      'table.border td, table.border th { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }' +
       '.center { text-align: center; } .bold { font-weight: bold; }' +
-      (extraCss || '') +
-      '</style></head><body><div class="WordSection1">' + bodyHtml + '</div></body></html>';
+      cleanExtra +
+      '</style></head>' +
+      '<body><div class="WordSection1">' + bodyHtml + '</div></body></html>'
+    );
+  }
+
+  function downloadWordDoc(bodyHtml, filename, extraCss) {
+    var html = buildWordHtml(bodyHtml, filename, extraCss);
     var blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
     triggerDownload(blob, removeDiac(filename) + '.doc');
   }
@@ -1301,13 +1326,22 @@
     clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
     var wrap = document.createElement('div');
     wrap.style.width = '210mm';
-    wrap.style.padding = '14mm 16mm';
-    wrap.style.background = '#fff';
+    wrap.style.minHeight = '297mm';
+    wrap.style.padding = '20mm 15mm 20mm 25mm'; /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
     wrap.style.boxSizing = 'border-box';
+    wrap.style.background = '#fff';
     wrap.style.fontFamily = '"Times New Roman", Times, serif';
-    wrap.style.fontSize = '13px';
-    wrap.style.lineHeight = '1.6';
+    wrap.style.fontSize = '13pt';
+    wrap.style.lineHeight = '1.45';
     wrap.style.color = '#000';
+    clone.style.padding = '0';
+    clone.style.maxWidth = 'none';
+    clone.style.boxShadow = 'none';
+    clone.style.fontFamily = '"Times New Roman", Times, serif';
+    clone.style.fontSize = '13pt';
+    clone.querySelectorAll('p, div, span').forEach(function(el) {
+      el.style.fontFamily = '"Times New Roman", Times, serif';
+    });
     wrap.appendChild(clone);
     return wrap;
   }
@@ -1319,7 +1353,7 @@
     downloadWordDoc(
       clone.innerHTML,
       'PhieuVay_' + (r.maHS || 'export'),
-      '#receiptBox { font-family: "Times New Roman", Times, serif; font-size: 13pt; line-height: 1.5; }'
+      '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 13pt; line-height: 1.45; }'
     );
   }
 
@@ -1385,6 +1419,24 @@
   // ===== MỞ TÀI LIỆU TỪ APPS SCRIPT + THANH CÔNG CỤ =====
   function injectContractExportToolbar(win, docTitle, filePrefix) {
     var doc = win.document;
+
+    // 1. Chuẩn hóa phông Times New Roman 13pt và lề A4 chuẩn cho cả màn hình, PDF và In ấn
+    var fixStyle = doc.createElement('style');
+    fixStyle.id = 'cv-font-page-fix';
+    fixStyle.innerHTML =
+      '.page { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; line-height: 1.42 !important; } ' +
+      '.page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; } ' +
+      '.page .quoc-hieu { font-size: 13.5pt !important; } ' +
+      '.page .title { font-size: 14pt !important; } ' +
+      '.page .sub-title, .page .note, .page .ghi-chu { font-size: 12pt !important; } ' +
+      '.page .section-title, .page .dieu, .page .kunn-title { font-size: 13.5pt !important; } ' +
+      '@media print { ' +
+        '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; } ' +
+        '.page { width: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; } ' +
+      '}';
+    doc.head.appendChild(fixStyle);
+
+    // 2. Thanh công cụ nổi
     var style = doc.createElement('style');
     style.innerHTML =
       '.cv-export-bar { position: fixed; top: 10px; right: 16px; z-index: 99999; display: flex; gap: 8px; flex-wrap: wrap; ' +
@@ -1419,7 +1471,7 @@
           var tbl = doc.createElement('table');
           tbl.style.width = '100%';
           tbl.style.border = 'none';
-          tbl.style.marginTop = '24px';
+          tbl.style.marginTop = '24pt';
           var tr = doc.createElement('tr');
           cols.forEach(function(col) {
             var td = doc.createElement('td');
@@ -1443,22 +1495,50 @@
             return reject(new Error('Chưa tải được thư viện PDF.'));
           }
           bar.style.display = 'none';
-          var pageEl = doc.querySelector('.page') || doc.body;
-          Promise.resolve(
-            win.html2pdf().set({
-              margin: 0,
-              image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true, logging: false },
-              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-              pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-            }).from(pageEl).outputPdf('blob')
-          ).then(function(blob) {
+          try {
+            var srcPage = doc.querySelector('.page') || doc.body;
+            var pageClone = srcPage.cloneNode(true);
+            pageClone.style.width = '210mm';
+            pageClone.style.minHeight = '297mm';
+            pageClone.style.margin = '0';
+            pageClone.style.padding = '20mm 15mm 20mm 25mm'; /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
+            pageClone.style.boxSizing = 'border-box';
+            pageClone.style.boxShadow = 'none';
+            pageClone.style.background = '#fff';
+
+            // Đảm bảo font Times New Roman 13pt trong bản clone PDF
+            var pdfFix = doc.createElement('style');
+            pdfFix.innerHTML =
+              '.page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; line-height: 1.42 !important; } ' +
+              '.page .title { font-size: 14pt !important; } ' +
+              '.page .sub-title, .page .note { font-size: 12pt !important; } ' +
+              '.page .quoc-hieu, .page .section-title, .page .dieu, .page .kunn-title { font-size: 13.5pt !important; }';
+            pageClone.insertBefore(pdfFix, pageClone.firstChild);
+
+            var wrap = doc.createElement('div');
+            wrap.style.width = '210mm';
+            wrap.style.background = '#fff';
+            wrap.appendChild(pageClone);
+
+            Promise.resolve(
+              win.html2pdf().set({
+                margin: 0,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+              }).from(wrap).outputPdf('blob')
+            ).then(function(blob) {
+              bar.style.display = 'flex';
+              resolve(blob);
+            }).catch(function(err) {
+              bar.style.display = 'flex';
+              reject(err);
+            });
+          } catch (e) {
             bar.style.display = 'flex';
-            resolve(blob);
-          }).catch(function(err) {
-            bar.style.display = 'flex';
-            reject(err);
-          });
+            reject(e);
+          }
         }
         if (typeof win.html2pdf !== 'undefined') return run();
         var s = doc.createElement('script');
@@ -1471,29 +1551,30 @@
 
     doc.getElementById('cvBtnWord').onclick = function() {
       var clone = doc.body.cloneNode(true);
-      clone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(function(el) { el.remove(); });
+      clone.querySelectorAll('.cv-export-bar, .no-print, script, style#cv-font-page-fix').forEach(function(el) { el.remove(); });
       convertFlexSignToTable(clone);
+
       var pageEl = clone.querySelector('.page');
       var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
+
       var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
-        .filter(function(s) { return s.innerHTML.indexOf('.cv-export-bar') < 0; })
+        .filter(function(s) {
+          return s.id !== 'cv-font-page-fix' &&
+                 s.innerHTML.indexOf('.cv-export-bar') < 0 &&
+                 s.innerHTML.indexOf('.page { font-family: "Times New Roman"') < 0;
+        })
         .map(function(s) { return s.innerHTML; }).join('\n');
 
-      var fullHtml =
-        '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-        'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
-        'xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(docTitle) + '</title>' +
-        '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
-        '<style>' +
-        '@page WordSection1 { size: 210mm 297mm; margin: 12mm 14mm 12mm 14mm; }' +
-        'div.WordSection1 { page: WordSection1; }' +
-        'body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.45; color: #000; }' +
-        '.page { width: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }' +
-        'table { border-collapse: collapse; }' +
-        'table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; }' +
-        '.center { text-align: center; }' +
-        sourceStyles +
-        '</style></head><body><div class="WordSection1">' + inner + '</div></body></html>';
+      var cleanStyles = normalizeWordCss(sourceStyles);
+      var fullHtml = buildWordHtml(
+        inner,
+        docTitle,
+        cleanStyles +
+        ' .page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; line-height: 1.42 !important; } ' +
+        ' .page .title { font-size: 14pt !important; } ' +
+        ' .page .sub-title, .page .note { font-size: 12pt !important; } ' +
+        ' .page .quoc-hieu, .page .section-title, .page .dieu, .page .kunn-title { font-size: 13.5pt !important; }'
+      );
 
       var blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
       var url = URL.createObjectURL(blob);
