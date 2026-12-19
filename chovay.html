@@ -99,11 +99,10 @@
     .qr-controls { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 6px 0; flex-wrap: wrap; }
     .note { font-size: 12px; color: var(--gray); margin: 0 0 10px; }
 
-    /* IN PHIẾU VAY: A4, lề 2/2/2.5/1.5cm, Times New Roman 10pt */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 20mm 15mm 20mm 25mm; /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
+        margin: 20mm 15mm 20mm 25mm;
       }
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       body * { visibility: hidden; }
@@ -226,6 +225,55 @@
     #cfmOk.danger { background: #d93025; box-shadow: 0 2px 6px rgba(217,48,37,.4); }
     .cfm-icon.danger { background: #fde8e6; border-color: #f6b8b2; }
     .cfm-icon.ask { background: var(--cream); border-color: var(--cream-line); }
+
+    /* Khung xem tài liệu toàn màn hình (Iframe an toàn cùng origin HTTPS) */
+    #docViewerModal {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: rgba(15,25,70,0.78);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    #docViewerBar {
+      background: #1e3fae;
+      color: #fff;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    #docViewerTitle {
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+    }
+    #docViewerActions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #docViewerActions button {
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    #docViewerFrame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #e8e8e8;
+      display: block;
+    }
+    @media print {
+      #docViewerModal, #docViewerModal * { display: none !important; visibility: hidden !important; }
+    }
   </style>
 </head>
 <body>
@@ -423,6 +471,21 @@
   </div>
 </div>
 
+<!-- KHUNG XEM TÀI LIỆU TOÀN MÀN HÌNH -->
+<div id="docViewerModal" class="hidden">
+  <div id="docViewerBar" class="no-print">
+    <div id="docViewerTitle">Tài liệu</div>
+    <div id="docViewerActions">
+      <button type="button" class="btn-navy" onclick="viewerExportWord()">📝 Xuất Word (.doc)</button>
+      <button type="button" class="btn-orange" onclick="viewerExportPDF()">📄 Tải PDF (.pdf)</button>
+      <button type="button" class="btn-zalo" onclick="viewerShareZalo()">📲 Chia sẻ Zalo</button>
+      <button type="button" class="btn-primary" onclick="viewerPrint()">🖨️ In ấn</button>
+      <button type="button" class="btn-cream" onclick="closeDocViewer()">✖ Đóng</button>
+    </div>
+  </div>
+  <iframe id="docViewerFrame" title="Xem tài liệu"></iframe>
+</div>
+
 <script>
   window.onerror = function(msg, src, line, col) {
     try {
@@ -437,7 +500,7 @@
 
   function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
-  function ssDel(k) { try { window.sessionStorage.removeItem(k); return true; } catch (e) { return false; } }
+  function ssDel(k) { try { window.sessionStorage.removeItem(k); return false; } catch (e) { return false; } }
 
   const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';
   let GAS_API_URL = ssGet('APP_API') || DEFAULT_API_URL;
@@ -447,6 +510,7 @@
   let isSigDirty = false;
   let page = 1;
   const expanded = new Set();
+  let docViewerState = { title: '', prefix: '' };
 
   const $ = function(id) { return document.getElementById(id); };
   const money = function(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' đ'; };
@@ -600,6 +664,7 @@
 
   async function goBackToApp() {
     stopQRScanner();
+    closeDocViewer();
     var token = ssGet('APP_TOKEN');
     ssDel('APP_TOKEN');
     if (token) {
@@ -1285,7 +1350,7 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ===== TIỆN ÍCH XUẤT FILE =====
+  // ===== TIỆN ÍCH XUẤT FILE & LƯU KHÔNG BỊ CHẶN =====
   function removeDiac(str) {
     return String(str || '')
       .normalize('NFD')
@@ -1295,17 +1360,70 @@
       .replace(/[^a-zA-Z0-9._-]/g, '_');
   }
 
-  function triggerDownload(blob, filename) {
+  function downloadBlobMain(blob, filename) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
+    a.style.display = 'none';
     document.body.appendChild(a);
-    a.click();
+    try { a.click(); } catch (e) {}
     setTimeout(function() {
-      document.body.removeChild(a);
+      if (a.parentNode) a.parentNode.removeChild(a);
       URL.revokeObjectURL(url);
-    }, 1000);
+    }, 1500);
+  }
+
+  // Gọi showSaveFilePicker NGAY LẬP TỨC trong sự kiện click để Chrome/Edge mở hộp thoại Lưu file gốc,
+  // không bao giờ bị cảnh báo "Cần có quyền để tải xuống" hay hết user gesture khi xuất PDF bất đồng bộ.
+  function saveBlobSmart(blobFactory, filename, mime, ext) {
+    var safeName = removeDiac(filename || 'TaiLieu');
+    if (ext && safeName.slice(-ext.length).toLowerCase() !== ext.toLowerCase()) safeName += ext;
+
+    var picker = window.showSaveFilePicker;
+    if (typeof picker === 'function' && window.isSecureContext) {
+      var accept = {};
+      accept[mime || 'application/octet-stream'] = [ext || '.bin'];
+      var pickerPromise;
+      try {
+        pickerPromise = picker.call(window, {
+          suggestedName: safeName,
+          types: [{
+            description: (String(ext || '').replace('.', '').toUpperCase() || 'FILE') + ' File',
+            accept: accept
+          }]
+        });
+      } catch (err) {
+        pickerPromise = null;
+      }
+
+      if (pickerPromise && typeof pickerPromise.then === 'function') {
+        pickerPromise.then(function(handle) {
+          return Promise.resolve(blobFactory()).then(function(blob) {
+            return handle.createWritable().then(function(writable) {
+              return writable.write(blob).then(function() { return writable.close(); });
+            });
+          });
+        }).catch(function(err) {
+          if (err && err.name === 'AbortError') return;
+          // Nếu picker lỗi (ví dụ kiểu file bị từ chối), tự động tải về qua thẻ <a download> từ cửa sổ chính
+          Promise.resolve(blobFactory()).then(function(blob) {
+            downloadBlobMain(blob, safeName);
+          }).catch(function(e2) {
+            showMsg(e2 && e2.message ? e2.message : 'Lỗi xuất file.', true);
+          });
+        });
+        return;
+      }
+    }
+
+    // Fallback cho điện thoại / trình duyệt không hỗ trợ showSaveFilePicker:
+    // Tạo blob rồi tải trực tiếp từ cửa sổ chính (HTTPS origin an toàn).
+    Promise.resolve(blobFactory()).then(function(blob) {
+      downloadBlobMain(blob, safeName);
+    }).catch(function(err) {
+      showMsg(err && err.message ? err.message : 'Lỗi xuất file.', true);
+    });
   }
 
   function cleanCssForWord(css) {
@@ -1315,7 +1433,6 @@
     return out;
   }
 
-  // Word: A4 portrait, Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm; Times New Roman 10pt (title 12pt)
   function buildWordHtml(bodyHtml, filename, extraCss) {
     var cleanExtra = cleanCssForWord(extraCss || '');
     var cleanBody = String(bodyHtml || '').replace(/font-size\s*:\s*[^;"']+;?/gi, '');
@@ -1327,8 +1444,8 @@
       '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
       '<style>' +
       '@page WordSection1 {' +
-        'size: 595.3pt 841.9pt;' +                           /* A4: 210mm x 297mm */
-        'margin: 56.7pt 42.5pt 56.7pt 70.9pt;' +             /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
+        'size: 595.3pt 841.9pt;' +
+        'margin: 56.7pt 42.5pt 56.7pt 70.9pt;' + /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
         'mso-page-orientation: portrait;' +
         'mso-header-margin: 28.35pt;' +
         'mso-footer-margin: 28.35pt;' +
@@ -1375,13 +1492,6 @@
     );
   }
 
-  function downloadWordDoc(bodyHtml, filename, extraCss) {
-    var html = buildWordHtml(bodyHtml, filename, extraCss);
-    var blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
-    triggerDownload(blob, removeDiac(filename) + '.doc');
-  }
-
-  // Phiếu vay: bản PDF có lề Top/Bottom 20mm (qua html2pdf margin), Left 25mm / Right 15mm (qua padding)
   function buildReceiptPdfElement() {
     var clone = $('receiptBox').cloneNode(true);
     clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
@@ -1414,7 +1524,7 @@
     var wrap = document.createElement('div');
     wrap.style.width = '210mm';
     wrap.style.boxSizing = 'border-box';
-    wrap.style.padding = '0 15mm 0 25mm'; /* Left 25mm, Right 15mm; Top/Bottom do html2pdf margin [20,0,20,0] */
+    wrap.style.padding = '0 15mm 0 25mm';
     wrap.style.background = '#fff';
     wrap.style.fontFamily = '"Times New Roman", Times, serif';
     wrap.style.fontSize = '10pt';
@@ -1426,34 +1536,35 @@
 
   function exportReceiptWord() {
     var r = selectedRecord; if (!r) return;
-    var clone = $('receiptBox').cloneNode(true);
-    clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
-    downloadWordDoc(
-      clone.innerHTML,
-      'PhieuVay_' + (r.maHS || 'export'),
-      '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } #receiptBox h3 { font-size: 12pt !important; font-weight: bold !important; }'
-    );
+    var filename = 'PhieuVay_' + (r.maHS || 'export') + '.doc';
+    saveBlobSmart(function() {
+      var clone = $('receiptBox').cloneNode(true);
+      clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
+      var html = buildWordHtml(
+        clone.innerHTML,
+        'PhieuVay_' + (r.maHS || 'export'),
+        '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } #receiptBox h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }'
+      );
+      return new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+    }, filename, 'application/msword', '.doc');
   }
 
-  async function exportReceiptPDF() {
+  function exportReceiptPDF() {
     var r = selectedRecord; if (!r) return;
-    if (typeof html2pdf === 'undefined') {
-      showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
-      return;
-    }
-    var el = buildReceiptPdfElement();
-    try {
-      await html2pdf().set({
-        margin: [20, 0, 20, 0], /* Top 20mm, Bottom 20mm; Left/Right 0 để padding bên trong đảm nhiệm */
-        filename: removeDiac('PhieuVay_' + (r.maHS || 'export')) + '.pdf',
+    var filename = 'PhieuVay_' + (r.maHS || 'export') + '.pdf';
+    saveBlobSmart(function() {
+      if (typeof html2pdf === 'undefined') {
+        return Promise.reject(new Error('Chưa tải được thư viện PDF.'));
+      }
+      var el = buildReceiptPdfElement();
+      return html2pdf().set({
+        margin: [20, 0, 20, 0],
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-      }).from(el).save();
-    } catch (e) {
-      showMsg('Lỗi xuất PDF: ' + e.message, true);
-    }
+      }).from(el).outputPdf('blob');
+    }, filename, 'application/pdf', '.pdf');
   }
 
   async function shareReceiptZalo() {
@@ -1489,278 +1600,249 @@
         if (e && e.name === 'AbortError') return;
       }
     }
-    triggerDownload(blob, safeName);
+    downloadBlobMain(blob, safeName);
     window.open('https://chat.zalo.me/', '_blank');
     alert('Đã tải file ' + safeName + ' về máy và mở Zalo Web.\nTrên máy tính, bạn hãy kéo thả file PDF vừa tải vào cửa sổ Zalo để gửi.');
   }
 
-  // ===== MỞ TÀI LIỆU TỪ APPS SCRIPT + THANH CÔNG CỤ =====
-  function injectContractExportToolbar(win, docTitle, filePrefix) {
-    var doc = win.document;
+  // ===== KHUNG XEM TÀI LIỆU TOÀN MÀN HÌNH (IFRAME CÙNG ORIGIN) =====
+  function getViewerDoc() {
+    var f = $('docViewerFrame');
+    try { return (f && f.contentDocument) ? f.contentDocument : null; } catch (e) { return null; }
+  }
+  function getViewerWin() {
+    var f = $('docViewerFrame');
+    try { return (f && f.contentWindow) ? f.contentWindow : null; } catch (e) { return null; }
+  }
 
-    // 1. Chuẩn hóa hiển thị trên màn hình + Print: A4, lề 2/2/2.5/1.5cm, Times New Roman 10pt, tiêu đề 12pt
-    var fixStyle = doc.createElement('style');
-    fixStyle.id = 'cv-font-page-fix';
-    fixStyle.innerHTML =
-      '.page {' +
-        'width: 210mm !important;' +
-        'min-height: 297mm !important;' +
-        'padding: 20mm 15mm 20mm 25mm !important;' + /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
-        'margin: 12px auto !important;' +
-        'box-sizing: border-box !important;' +
-        'background: #fff !important;' +
+  function openDocViewer(html, title, prefix) {
+    docViewerState = { title: title || 'Tài liệu', prefix: prefix || 'TaiLieu' };
+    $('docViewerTitle').textContent = docViewerState.title + ' — ' + docViewerState.prefix;
+    $('docViewerModal').classList.remove('hidden');
+
+    var frame = $('docViewerFrame');
+    frame.onload = function() {
+      var doc = getViewerDoc();
+      if (!doc || !doc.head) return;
+      if (!doc.getElementById('cv-font-page-fix')) {
+        var fixStyle = doc.createElement('style');
+        fixStyle.id = 'cv-font-page-fix';
+        fixStyle.innerHTML =
+          '.page {' +
+            'width: 210mm !important;' +
+            'min-height: 297mm !important;' +
+            'padding: 20mm 15mm 20mm 25mm !important;' +
+            'margin: 12px auto !important;' +
+            'box-sizing: border-box !important;' +
+            'background: #fff !important;' +
+            'font-family: "Times New Roman", Times, serif !important;' +
+            'font-size: 10pt !important;' +
+            'line-height: 1.38 !important;' +
+            'color: #000 !important;' +
+          '}' +
+          '.page p, .page td, .page th, .page li {' +
+            'font-family: "Times New Roman", Times, serif !important;' +
+            'font-size: 10pt !important;' +
+            'line-height: 1.38 !important;' +
+          '}' +
+          '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
+            'font-family: "Times New Roman", Times, serif !important;' +
+            'font-size: 12pt !important;' +
+            'font-weight: bold !important;' +
+            'text-align: center !important;' +
+          '}' +
+          '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
+            'font-family: "Times New Roman", Times, serif !important;' +
+            'font-size: 10pt !important;' +
+            'font-style: italic !important;' +
+          '}' +
+          '.page .section-title, .page .dieu {' +
+            'font-size: 10pt !important;' +
+            'font-weight: bold !important;' +
+          '}' +
+          '@media print {' +
+            '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }' +
+            'html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }' +
+            '.page {' +
+              'width: auto !important;' +
+              'min-height: 0 !important;' +
+              'margin: 0 !important;' +
+              'padding: 0 !important;' +
+              'box-shadow: none !important;' +
+              'border: none !important;' +
+            '}' +
+          '}';
+        doc.head.appendChild(fixStyle);
+      }
+    };
+    frame.srcdoc = html;
+  }
+
+  function closeDocViewer() {
+    $('docViewerModal').classList.add('hidden');
+    var frame = $('docViewerFrame');
+    if (frame) frame.srcdoc = '';
+    docViewerState = { title: '', prefix: '' };
+  }
+
+  function viewerPrint() {
+    var win = getViewerWin();
+    if (win) {
+      win.focus();
+      win.print();
+    }
+  }
+
+  function ensureViewerHtml2Pdf() {
+    return new Promise(function(resolve, reject) {
+      var win = getViewerWin();
+      var doc = getViewerDoc();
+      if (!win || !doc) return reject(new Error('Không truy cập được khung xem tài liệu.'));
+      if (typeof win.html2pdf !== 'undefined') return resolve(win);
+      var s = doc.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+      s.onload = function() { resolve(win); };
+      s.onerror = function() { reject(new Error('Không tải được thư viện PDF trong khung xem.')); };
+      doc.head.appendChild(s);
+    });
+  }
+
+  function convertFlexSignToTable(root, doc) {
+    root.querySelectorAll('.ky').forEach(function(ky) {
+      var cols = Array.prototype.slice.call(ky.children);
+      if (cols.length >= 2) {
+        var tbl = doc.createElement('table');
+        tbl.style.width = '100%';
+        tbl.style.border = 'none';
+        tbl.style.marginTop = '20pt';
+        var tr = doc.createElement('tr');
+        cols.forEach(function(col) {
+          var td = doc.createElement('td');
+          td.style.border = 'none';
+          td.style.textAlign = 'center';
+          td.style.verticalAlign = 'top';
+          td.style.width = Math.round(100 / cols.length) + '%';
+          td.innerHTML = col.innerHTML;
+          tr.appendChild(td);
+        });
+        tbl.appendChild(tr);
+        ky.parentNode.replaceChild(tbl, ky);
+      }
+    });
+  }
+
+  function buildViewerWordBlob() {
+    var doc = getViewerDoc();
+    if (!doc) throw new Error('Không truy cập được tài liệu.');
+    var clone = doc.body.cloneNode(true);
+    clone.querySelectorAll('script, .cv-export-bar, .no-print').forEach(function(el) { el.remove(); });
+    convertFlexSignToTable(clone, doc);
+
+    var pageEl = clone.querySelector('.page');
+    var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
+    inner = inner.replace(/font-size\s*:\s*[^;"']+;?/gi, '');
+
+    var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
+      .filter(function(s) { return s.id !== 'cv-font-page-fix'; })
+      .map(function(s) { return s.innerHTML; }).join('\n');
+
+    var fullHtml = buildWordHtml(
+      inner,
+      docViewerState.prefix || 'TaiLieu',
+      sourceStyles +
+      ' .page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } ' +
+      ' .page .title, .page .kunn-title, .page .quoc-hieu, .page h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; } ' +
+      ' .page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-size: 10pt !important; font-style: italic !important; } ' +
+      ' .page .section-title, .page .dieu { font-size: 10pt !important; font-weight: bold !important; }'
+    );
+    return new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
+  }
+
+  async function generateViewerPdfBlob() {
+    var win = await ensureViewerHtml2Pdf();
+    var doc = getViewerDoc();
+    if (!doc) throw new Error('Không truy cập được tài liệu.');
+
+    var srcPage = doc.querySelector('.page') || doc.body;
+    var pageClone = srcPage.cloneNode(true);
+    pageClone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(function(el) { el.remove(); });
+    pageClone.querySelectorAll('[style]').forEach(function(el) {
+      if (el.style.fontSize) el.style.fontSize = '';
+    });
+
+    pageClone.style.width = '210mm';
+    pageClone.style.minHeight = 'auto';
+    pageClone.style.margin = '0';
+    pageClone.style.padding = '0 15mm 0 25mm'; /* Left 25mm, Right 15mm; Top/Bottom = margin 20mm */
+    pageClone.style.boxSizing = 'border-box';
+    pageClone.style.boxShadow = 'none';
+    pageClone.style.background = '#fff';
+    pageClone.style.fontFamily = '"Times New Roman", Times, serif';
+    pageClone.style.fontSize = '10pt';
+    pageClone.style.lineHeight = '1.38';
+    pageClone.style.color = '#000';
+
+    var pdfFix = doc.createElement('style');
+    pdfFix.innerHTML =
+      '.page, .page p, .page td, .page th, .page li {' +
         'font-family: "Times New Roman", Times, serif !important;' +
         'font-size: 10pt !important;' +
         'line-height: 1.38 !important;' +
         'color: #000 !important;' +
       '}' +
-      '.page p, .page td, .page th, .page li {' +
-        'font-family: "Times New Roman", Times, serif !important;' +
-        'font-size: 10pt !important;' +
-        'line-height: 1.38 !important;' +
-      '}' +
       '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
-        'font-family: "Times New Roman", Times, serif !important;' +
         'font-size: 12pt !important;' +
         'font-weight: bold !important;' +
         'text-align: center !important;' +
       '}' +
       '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
-        'font-family: "Times New Roman", Times, serif !important;' +
         'font-size: 10pt !important;' +
         'font-style: italic !important;' +
       '}' +
       '.page .section-title, .page .dieu {' +
         'font-size: 10pt !important;' +
         'font-weight: bold !important;' +
-      '}' +
-      '@media print {' +
-        '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }' +
-        'html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }' +
-        '.page {' +
-          'width: auto !important;' +
-          'min-height: 0 !important;' +
-          'margin: 0 !important;' +
-          'padding: 0 !important;' +
-          'box-shadow: none !important;' +
-          'border: none !important;' +
-        '}' +
       '}';
-    doc.head.appendChild(fixStyle);
+    pageClone.insertBefore(pdfFix, pageClone.firstChild);
 
-    // 2. Thanh công cụ nổi
-    var style = doc.createElement('style');
-    style.innerHTML =
-      '.cv-export-bar { position: fixed; top: 10px; right: 16px; z-index: 99999; display: flex; gap: 8px; flex-wrap: wrap; ' +
-      'background: rgba(255,255,255,0.96); padding: 8px 10px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.22); ' +
-      'border: 1px solid #d0d7e6; font-family: Segoe UI, system-ui, sans-serif; } ' +
-      '.cv-export-bar button { border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; } ' +
-      '.cv-export-bar button:hover { filter: brightness(0.93); } ' +
-      '.cv-btn-word { background: #1e3fae; } .cv-btn-pdf { background: #ea8429; } ' +
-      '.cv-btn-zalo { background: #0068ff; } .cv-btn-print { background: #137333; } .cv-btn-close { background: #6b7280; } ' +
-      '@media print { .cv-export-bar { display: none !important; } }';
-    doc.head.appendChild(style);
+    var wrap = doc.createElement('div');
+    wrap.style.width = '210mm';
+    wrap.style.background = '#fff';
+    wrap.appendChild(pageClone);
 
-    var bar = doc.createElement('div');
-    bar.className = 'cv-export-bar no-print';
-    bar.innerHTML =
-      '<button type="button" class="cv-btn-word" id="cvBtnWord">📝 Xuất Word (.doc)</button>' +
-      '<button type="button" class="cv-btn-pdf" id="cvBtnPdf">📄 Tải PDF (.pdf)</button>' +
-      '<button type="button" class="cv-btn-zalo" id="cvBtnZalo">📲 Chia sẻ Zalo</button>' +
-      '<button type="button" class="cv-btn-print" id="cvBtnPrint">🖨️ In ấn</button>' +
-      '<button type="button" class="cv-btn-close" id="cvBtnClose">✖ Đóng</button>';
-    doc.body.appendChild(bar);
-
-    var safePrefix = removeDiac(filePrefix || docTitle || 'TaiLieu');
-
-    doc.getElementById('cvBtnPrint').onclick = function() { win.focus(); win.print(); };
-    doc.getElementById('cvBtnClose').onclick = function() { win.close(); };
-
-    function convertFlexSignToTable(root) {
-      root.querySelectorAll('.ky').forEach(function(ky) {
-        var cols = Array.prototype.slice.call(ky.children);
-        if (cols.length >= 2) {
-          var tbl = doc.createElement('table');
-          tbl.style.width = '100%';
-          tbl.style.border = 'none';
-          tbl.style.marginTop = '20pt';
-          var tr = doc.createElement('tr');
-          cols.forEach(function(col) {
-            var td = doc.createElement('td');
-            td.style.border = 'none';
-            td.style.textAlign = 'center';
-            td.style.verticalAlign = 'top';
-            td.style.width = Math.round(100 / cols.length) + '%';
-            td.innerHTML = col.innerHTML;
-            tr.appendChild(td);
-          });
-          tbl.appendChild(tr);
-          ky.parentNode.replaceChild(tbl, ky);
-        }
-      });
-    }
-
-    function generateContractPdfBlob() {
-      return new Promise(function(resolve, reject) {
-        function run() {
-          if (typeof win.html2pdf === 'undefined') {
-            return reject(new Error('Chưa tải được thư viện PDF.'));
-          }
-          bar.style.display = 'none';
-          try {
-            var srcPage = doc.querySelector('.page') || doc.body;
-            var pageClone = srcPage.cloneNode(true);
-            pageClone.querySelectorAll('.cv-export-bar, .no-print, script, style#cv-font-page-fix, style#cv-export-toolbar-style').forEach(function(el) { el.remove(); });
-            pageClone.querySelectorAll('[style]').forEach(function(el) {
-              if (el.style.fontSize) el.style.fontSize = '';
-            });
-
-            pageClone.style.width = '210mm';
-            pageClone.style.minHeight = 'auto';
-            pageClone.style.margin = '0';
-            pageClone.style.padding = '0 15mm 0 25mm'; /* Left 25mm, Right 15mm; Top/Bottom = html2pdf margin [20,0,20,0] */
-            pageClone.style.boxSizing = 'border-box';
-            pageClone.style.boxShadow = 'none';
-            pageClone.style.background = '#fff';
-            pageClone.style.fontFamily = '"Times New Roman", Times, serif';
-            pageClone.style.fontSize = '10pt';
-            pageClone.style.lineHeight = '1.38';
-            pageClone.style.color = '#000';
-
-            var pdfFix = doc.createElement('style');
-            pdfFix.innerHTML =
-              '.page, .page p, .page td, .page th, .page li {' +
-                'font-family: "Times New Roman", Times, serif !important;' +
-                'font-size: 10pt !important;' +
-                'line-height: 1.38 !important;' +
-                'color: #000 !important;' +
-              '}' +
-              '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
-                'font-size: 12pt !important;' +
-                'font-weight: bold !important;' +
-                'text-align: center !important;' +
-              '}' +
-              '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
-                'font-size: 10pt !important;' +
-                'font-style: italic !important;' +
-              '}' +
-              '.page .section-title, .page .dieu {' +
-                'font-size: 10pt !important;' +
-                'font-weight: bold !important;' +
-              '}';
-            pageClone.insertBefore(pdfFix, pageClone.firstChild);
-
-            var wrap = doc.createElement('div');
-            wrap.style.width = '210mm';
-            wrap.style.background = '#fff';
-            wrap.appendChild(pageClone);
-
-            Promise.resolve(
-              win.html2pdf().set({
-                margin: [20, 0, 20, 0], /* Top 20mm, Bottom 20mm */
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, logging: false },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-              }).from(wrap).outputPdf('blob')
-            ).then(function(blob) {
-              bar.style.display = 'flex';
-              resolve(blob);
-            }).catch(function(err) {
-              bar.style.display = 'flex';
-              reject(err);
-            });
-          } catch (e) {
-            bar.style.display = 'flex';
-            reject(e);
-          }
-        }
-        if (typeof win.html2pdf !== 'undefined') return run();
-        var s = doc.createElement('script');
-        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-        s.onload = run;
-        s.onerror = function() { reject(new Error('Không tải được html2pdf trong cửa sổ tài liệu.')); };
-        doc.head.appendChild(s);
-      });
-    }
-
-    doc.getElementById('cvBtnWord').onclick = function() {
-      var clone = doc.body.cloneNode(true);
-      clone.querySelectorAll('.cv-export-bar, .no-print, script, style#cv-font-page-fix').forEach(function(el) { el.remove(); });
-      convertFlexSignToTable(clone);
-
-      var pageEl = clone.querySelector('.page');
-      var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
-      inner = inner.replace(/font-size\s*:\s*[^;"']+;?/gi, '');
-
-      var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
-        .filter(function(s) {
-          return s.id !== 'cv-font-page-fix' &&
-                 s.innerHTML.indexOf('.cv-export-bar') < 0;
-        })
-        .map(function(s) { return s.innerHTML; }).join('\n');
-
-      var fullHtml = buildWordHtml(
-        inner,
-        docTitle,
-        sourceStyles +
-        ' .page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } ' +
-        ' .page .title, .page .kunn-title, .page .quoc-hieu, .page h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; } ' +
-        ' .page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-size: 10pt !important; font-style: italic !important; } ' +
-        ' .page .section-title, .page .dieu { font-size: 10pt !important; font-weight: bold !important; }'
-      );
-
-      var blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = doc.createElement('a');
-      a.href = url;
-      a.download = safePrefix + '.doc';
-      doc.body.appendChild(a);
-      a.click();
-      setTimeout(function() { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-    };
-
-    doc.getElementById('cvBtnPdf').onclick = function() {
-      generateContractPdfBlob().then(function(blob) {
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url;
-        a.download = safePrefix + '.pdf';
-        doc.body.appendChild(a);
-        a.click();
-        setTimeout(function() { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-      }).catch(function(err) {
-        alert('Lỗi xuất PDF: ' + err.message);
-      });
-    };
-
-    doc.getElementById('cvBtnZalo').onclick = function() {
-      generateContractPdfBlob().then(async function(blob) {
-        var safeName = safePrefix + '.pdf';
-        var file = new File([blob], safeName, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: docTitle, text: 'Tài liệu: ' + docTitle });
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-        var url = URL.createObjectURL(blob);
-        var a = doc.createElement('a');
-        a.href = url;
-        a.download = safeName;
-        doc.body.appendChild(a);
-        a.click();
-        setTimeout(function() { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-        window.open('https://chat.zalo.me/', '_blank');
-        alert('Đã tải file ' + safeName + ' về máy và mở Zalo Web.\nHãy kéo thả file PDF vừa tải vào cửa sổ Zalo để gửi.');
-      }).catch(function(err) {
-        alert('Lỗi tạo PDF để chia sẻ Zalo: ' + err.message);
-      });
-    };
+    return await win.html2pdf().set({
+      margin: [20, 0, 20, 0], /* Top 20mm, Bottom 20mm */
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    }).from(wrap).outputPdf('blob');
   }
 
+  function viewerExportWord() {
+    var filename = (docViewerState.prefix || 'TaiLieu') + '.doc';
+    saveBlobSmart(function() {
+      return buildViewerWordBlob();
+    }, filename, 'application/msword', '.doc');
+  }
+
+  function viewerExportPDF() {
+    var filename = (docViewerState.prefix || 'TaiLieu') + '.pdf';
+    saveBlobSmart(function() {
+      return generateViewerPdfBlob();
+    }, filename, 'application/pdf', '.pdf');
+  }
+
+  async function viewerShareZalo() {
+    try {
+      var blob = await generateViewerPdfBlob();
+      await sharePdfBlob(blob, (docViewerState.prefix || 'TaiLieu') + '.pdf');
+    } catch (e) {
+      showMsg('Lỗi tạo PDF để chia sẻ Zalo: ' + e.message, true);
+    }
+  }
+
+  // ===== MỞ TÀI LIỆU TỪ APPS SCRIPT =====
   async function openContractTemplate(templateName, loadingMsg, filePrefix) {
     if (!selectedRecord) return;
     try {
@@ -1771,18 +1853,7 @@
         maHS: maHS,
         template: templateName
       });
-
-      var win = window.open('', '_blank', 'width=960,height=780');
-      if (!win) {
-        showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
-        return;
-      }
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-
-      injectContractExportToolbar(win, filePrefix || 'TaiLieu', (filePrefix || 'TaiLieu') + '_' + maHS);
-      win.focus();
+      openDocViewer(html, filePrefix || 'Tài liệu', (filePrefix || 'TaiLieu') + '_' + maHS);
     } catch (e) {
       handleApiError(e);
     }
