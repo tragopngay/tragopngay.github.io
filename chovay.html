@@ -298,6 +298,7 @@
         <button type="button" id="btnThoat" class="btn-outline" onclick="onBtnThoat()" disabled>✖️ Thoát</button>
         <button type="button" id="btnVayLai" class="btn-outline hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
         <button type="button" id="btnInPhieu" class="btn-navy hidden" onclick="openReceiptModal()">📄 Xuất phiếu</button>
+        <button type="button" id="btnHopDong" class="btn-navy hidden" onclick="openHopDong()">📜 Hợp đồng</button>
         <button type="button" id="btnChuyen" class="btn-outline hidden" onclick="openTransferModal()">🔁 Chuyển KH</button>
       </div>
 
@@ -707,6 +708,7 @@
     $('btnThoat').disabled = mode === 'NEW' && !selectedRecord ? true : false;
     $('btnVayLai').classList.toggle('hidden', mode !== 'VIEW');
     $('btnInPhieu').classList.toggle('hidden', mode !== 'VIEW');
+    $('btnHopDong').classList.toggle('hidden', mode !== 'VIEW');
     $('btnChuyen').classList.toggle('hidden', mode !== 'VIEW');
 
     const canApprove = isAdmin && mode === 'VIEW' && selectedRecord && selectedRecord.trangThai === 'Chờ duyệt';
@@ -1046,6 +1048,32 @@
     $('receiptModal').classList.remove('hidden');
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
+
+  // ====== HỢP ĐỒNG TÍN DỤNG (lấy mẫu từ Apps Script) ======
+  async function openHopDong() {
+    if (!selectedRecord) return;
+    try {
+      showMsg('Đang tải hợp đồng...');
+      const html = await callBackend('getContract', {
+        token: getToken(),
+        maHS: selectedRecord.maHS,
+        template: 'HopDong_TinDung_Mau1'   // đổi tên mẫu ở đây khi có nhiều mẫu
+      });
+
+      const win = window.open('', '_blank', 'width=900,height=750');
+      if (!win) {
+        showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
+        return;
+      }
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      // Tự động mở hộp thoại in sau 0.6 giây (có thể bỏ nếu không muốn)
+      // setTimeout(() => { try { win.print(); } catch(e){} }, 600);
+    } catch (e) {
+      handleApiError(e);
+    }
+  }
 
   // ====== QUÉT QR CCCD ======
   let scanStream = null, scanRAF = null, scanning = false, qrDetector = null, scanBusy = false, lastJsQR = 0, detectErrors = 0, torchOn = false;
