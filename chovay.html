@@ -7,7 +7,6 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    /* 3 màu chủ đạo: XANH NAVY - CAM - KEM */
     :root { --navy: #1e3fae; --navy-dark: #172f86; --orange: #ea8429; --orange-dark: #d6741c; --cream: #fdf3d8; --cream-line: #f1dfae; --brown: #6b3a05;
             --primary: #1e3fae; --success: #ea8429; --warning: #b8610a; --gray: #5f6368; --bg: #f3f5fb; --line: #dfe3ea; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -32,7 +31,6 @@
     .sig-wrap { border: 1.5px dashed #b9bfd0; border-radius: 12px; background: #fafbff; text-align: center; padding: 8px; }
     canvas { width: 100%; max-width: 520px; height: 130px; background: #fff; border-radius: 10px; touch-action: none; cursor: crosshair; border: 1px solid var(--line); }
 
-    /* NÚT BẤM */
     button { padding: 12px 18px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; transition: filter .15s, transform .05s; }
     button:active:not(:disabled) { transform: scale(.98); }
     button:hover:not(:disabled) { filter: brightness(0.96); }
@@ -54,7 +52,6 @@
     .admin-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
     .admin-box .btn-bar { margin-top: 10px; }
 
-    /* DANH SÁCH HỒ SƠ */
     .list-card { padding: 20px; }
     .search-input { padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 15px; }
     .filter-select { padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 15px; }
@@ -108,7 +105,6 @@
       #receiptModal button, #receiptModal .no-print { display: none !important; }
     }
 
-    /* ===== TINH CHỈNH ===== */
     .card { padding: 18px 20px; border-radius: 14px; }
     .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; }
     label { font-size: 12.5px; margin-bottom: 5px; }
@@ -206,13 +202,11 @@
   </div>
   <div id="statusMsg" class="alert hidden"></div>
 
-  <!-- THÔNG BÁO TRẠNG THÁI PHIÊN -->
   <div id="noticeView" class="card login-box" style="text-align:center;">
     <p id="noticeText" style="margin:6px 0 14px;">Đang tải dữ liệu...</p>
     <button type="button" class="btn-primary" onclick="goBackToApp()">⬅ Quay về hệ thống</button>
   </div>
 
-  <!-- ỨNG DỤNG -->
   <div id="appView" class="hidden">
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Tổng hồ sơ</div><div class="stat-val" id="statCount">0</div></div>
@@ -286,7 +280,6 @@
         <div class="sig-wrap"><canvas id="sigCanvas" width="420" height="120"></canvas></div>
       </div>
 
-      <!-- THANH NÚT -->
       <div class="btn-bar">
         <button type="button" id="btnSua" class="btn-navy" onclick="onBtnSua()" disabled>✏️ Sửa</button>
         <button type="button" id="btnXoa" class="btn-cream" onclick="onBtnXoa()" disabled>🗑️ Xóa</button>
@@ -310,7 +303,6 @@
       </div>
     </div>
 
-    <!-- PHẦN 2: DANH SÁCH -->
     <div class="card list-card">
       <div class="grid" style="margin-bottom:4px; grid-template-columns: 1fr;">
         <input type="text" id="searchInput" class="search-input" placeholder="🔍 Tìm CCCD, Họ tên, SĐT hoặc Mã HS..." oninput="page=1;renderTable()">
@@ -349,7 +341,6 @@
   </div>
 </div>
 
-<!-- CHUYỂN KHÁCH HÀNG CHO CTV KHÁC -->
 <div id="transferModal" class="modal hidden">
   <div class="modal-content">
     <h3 style="margin-bottom:8px;">🔁 Chuyển khách hàng cho CTV khác</h3>
@@ -369,7 +360,6 @@
   </div>
 </div>
 
-<!-- HỘP THOẠI XÁC NHẬN DÙNG CHUNG -->
 <div id="confirmModal" class="modal confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cfmTitle">
   <div class="modal-content confirm-box">
     <div class="cfm-icon" id="cfmIcon">❓</div>
@@ -397,47 +387,90 @@
 </div>
 
 <script>
-  // ====== CẤU HÌNH ======
-  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';
-  let GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
+  // Báo lỗi JS trực tiếp lên màn hình để dễ kiểm tra
+  window.onerror = function(msg, src, line, col) {
+    try {
+      var el = document.getElementById('noticeText');
+      if (el) el.textContent = 'Lỗi JavaScript: ' + msg + ' (dòng ' + line + ', cột ' + col + ')';
+      var nv = document.getElementById('noticeView');
+      if (nv) nv.classList.remove('hidden');
+      var av = document.getElementById('appView');
+      if (av) av.classList.add('hidden');
+    } catch (e) {}
+  };
+  window.addEventListener('unhandledrejection', function(ev) {
+    console.warn('Unhandled:', ev.reason);
+  });
 
-  // ====== TRẠNG THÁI ======
+  // Truy cập sessionStorage an toàn
+  function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function ssDel(k) { try { window.sessionStorage.removeItem(k); return true; } catch (e) { return false; } }
+
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';
+  let GAS_API_URL = ssGet('APP_API') || DEFAULT_API_URL;
+
   let currentUser = null, allRecords = [], selectedRecord = null;
-  let formMode = 'NEW'; // NEW | VIEW | EDIT
+  let formMode = 'NEW';
   let isSigDirty = false;
   let page = 1;
   const expanded = new Set();
 
-  const $ = id => document.getElementById(id);
-  const money = n => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const cleanVal = v => (v == null || String(v).trim().toLowerCase() === 'null' || String(v).trim().toLowerCase() === 'undefined') ? '' : v;
+  const $ = function(id) { return document.getElementById(id); };
+  const money = function(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' đ'; };
+  const esc = function(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  const cleanVal = function(v) {
+    if (v == null) return '';
+    var t = String(v).trim().toLowerCase();
+    return (t === 'null' || t === 'undefined') ? '' : v;
+  };
 
   function fmtDate(v) {
     if (!v) return '';
-    const s = String(v);
-    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+    var s = String(v);
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
     if (m) {
-      const d = new Date(s);
-      const dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0');
+      var d = new Date(s);
+      var dd = String(d.getDate()).padStart(2, '0');
+      var mm = String(d.getMonth() + 1).padStart(2, '0');
       return dd + '/' + mm + '/' + d.getFullYear();
     }
     return s;
   }
 
-  // ====== CHỮ KÝ ======
-  const canvas = $('sigCanvas'), ctx = canvas.getContext('2d');
-  let drawing = false;
-  ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0b57d0';
+  // ===== CHỮ KÝ =====
+  var canvas = $('sigCanvas');
+  var ctx = canvas.getContext('2d');
+  var drawing = false;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0b57d0';
 
   function getPos(e) {
-    const r = canvas.getBoundingClientRect();
-    const pt = e.touches && e.touches.length ? e.touches[0] : e;
-    return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+    var r = canvas.getBoundingClientRect();
+    var pt = (e.touches && e.touches.length) ? e.touches[0] : e;
+    return {
+      x: (pt.clientX - r.left) * (canvas.width / r.width),
+      y: (pt.clientY - r.top) * (canvas.height / r.height)
+    };
   }
-  function startDraw(e) { if (formMode === 'VIEW') return; e.preventDefault(); drawing = true; isSigDirty = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-  function moveDraw(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+  function startDraw(e) {
+    if (formMode === 'VIEW') return;
+    e.preventDefault();
+    drawing = true; isSigDirty = true;
+    var p = getPos(e);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+  }
+  function moveDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = getPos(e);
+    ctx.lineTo(p.x, p.y); ctx.stroke();
+  }
   function endDraw() { drawing = false; }
   canvas.addEventListener('mousedown', startDraw);
   canvas.addEventListener('mousemove', moveDraw);
@@ -446,20 +479,28 @@
   canvas.addEventListener('touchmove', moveDraw, { passive: false });
   canvas.addEventListener('touchend', endDraw);
 
-  function clearSignature() { if (formMode === 'VIEW') return; ctx.clearRect(0, 0, canvas.width, canvas.height); isSigDirty = false; }
+  function clearSignature() {
+    if (formMode === 'VIEW') return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    isSigDirty = false;
+  }
   function loadSignatureImage(url) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height); isSigDirty = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    isSigDirty = false;
     if (!url) return;
-    const img = new Image();
-    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    var img = new Image();
+    img.onload = function() { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
     img.src = url;
   }
 
-  // ====== GỌI BACKEND ======
-  function callBackend(action, payload = {}) {
-    return new Promise((resolve, reject) => {
+  // ===== GỌI BACKEND =====
+  function callBackend(action, payload) {
+    payload = payload || {};
+    return new Promise(function(resolve, reject) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(err => reject(new Error(err.message)));
+        var runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(function(err) { reject(new Error(err.message)); });
         if (action === 'registerAccount') runner.registerAccount(payload);
         else if (action === 'getAuthChallenge') runner.getAuthChallenge(payload.username);
         else if (action === 'registerBiometric') runner.registerBiometric(payload.username, payload.password, payload.credentialId, payload.publicKey);
@@ -471,37 +512,52 @@
         else if (action === 'logoutServer') runner.logoutServer(payload.token);
         else reject(new Error('Hành động không hợp lệ.'));
       } else {
-        if (!GAS_API_URL) return reject(new Error('Chưa dán link Web App (/exec) vào GAS_API_URL!'));
-        fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
-          .then(r => r.json())
-          .then(res => res.status === 'success' ? resolve(res.data) : reject(new Error(res.message)))
-          .catch(err => reject(new Error('Lỗi kết nối Apps Script (địa chỉ kết thúc bằng "' + String(GAS_API_URL).split('/').pop() + '"): ' + err.message)));
+        if (!GAS_API_URL || GAS_API_URL.indexOf('/exec') < 0) {
+          return reject(new Error('Link Web App (/exec) không hợp lệ.'));
+        }
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res && res.status === 'success') resolve(res.data);
+          else reject(new Error(res && res.message ? res.message : 'Lỗi không xác định từ máy chủ.'));
+        })
+        .catch(function(err) {
+          reject(new Error('Lỗi kết nối Apps Script (' + String(GAS_API_URL).split('/').pop() + '): ' + err.message));
+        });
       }
     });
   }
 
-  function showMsg(msg, isError = false) {
-    const el = $('statusMsg');
-    el.textContent = msg; el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
+  function showMsg(msg, isError) {
+    var el = $('statusMsg');
+    el.textContent = msg;
+    el.className = 'alert ' + (isError ? 'alert-error' : 'alert-success');
     clearTimeout(showMsg._t);
-    if (!isError) showMsg._t = setTimeout(() => el.classList.add('hidden'), 4500);
+    if (!isError) showMsg._t = setTimeout(function() { el.classList.add('hidden'); }, 4500);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ====== PHIÊN LÀM VIỆC ======
-  const API_PREFIX = 'https://script.google.com/macros/s/';
+  // ===== PHIÊN LÀM VIỆC =====
+  var API_PREFIX = 'https://script.google.com/macros/s/';
 
   function takeTokenFromUrl() {
-    const mt = location.hash.match(/[#&]t=([^&]+)/);
-    const mu = location.hash.match(/[#&]u=([^&]+)/);
-    if (mt) sessionStorage.setItem('APP_TOKEN', decodeURIComponent(mt[1]));
+    var hash = location.hash || '';
+    var mt = hash.match(/[#&]t=([^&]+)/);
+    var mu = hash.match(/[#&]u=([^&]+)/);
+    if (mt) ssSet('APP_TOKEN', decodeURIComponent(mt[1]));
     if (mu) {
-      const u = decodeURIComponent(mu[1]);
-      if (u.indexOf(API_PREFIX) === 0) sessionStorage.setItem('APP_API', u);
+      var u = decodeURIComponent(mu[1]);
+      if (u.indexOf(API_PREFIX) === 0) ssSet('APP_API', u);
     }
-    if (mt || mu) history.replaceState(null, '', location.pathname + location.search);
-    GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
-    return sessionStorage.getItem('APP_TOKEN');
+    if (mt || mu) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    GAS_API_URL = ssGet('APP_API') || DEFAULT_API_URL;
+    return ssGet('APP_TOKEN');
   }
 
   function showNotice(text) {
@@ -512,162 +568,194 @@
 
   async function goBackToApp() {
     stopQRScanner();
-    const token = sessionStorage.getItem('APP_TOKEN');
-    sessionStorage.removeItem('APP_TOKEN');
+    var token = ssGet('APP_TOKEN');
+    ssDel('APP_TOKEN');
     if (token) {
-      try { await Promise.race([callBackend('logoutServer', { token }), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* bỏ qua */ }
+      try {
+        await Promise.race([
+          callBackend('logoutServer', { token: token }),
+          new Promise(function(r) { setTimeout(r, 1500); })
+        ]);
+      } catch (e) { /* bỏ qua */ }
     }
     currentUser = null; allRecords = []; selectedRecord = null;
     window.close();
-    if (GAS_API_URL) setTimeout(() => { location.href = GAS_API_URL; }, 300);
+    if (GAS_API_URL) setTimeout(function() { location.href = GAS_API_URL; }, 300);
   }
 
-  window.addEventListener('load', () => {
-    const t = takeTokenFromUrl();
-    if (t) loadAppData(t);
-    else showNotice('Chưa có phiên làm việc. Hãy quay về hệ thống và bấm menu "Cho Vay" để mở lại.');
+  window.addEventListener('load', function() {
+    try {
+      var t = takeTokenFromUrl();
+      if (t) loadAppData(t);
+      else showNotice('Chưa có phiên làm việc. Hãy quay về hệ thống và bấm menu "Cho Vay" để mở lại.');
+    } catch (e) {
+      showNotice('Lỗi khởi tạo: ' + e.message);
+    }
   });
 
   async function loadAppData(token) {
     try {
-      const data = await callBackend('getLoans', { token });
+      var data = await callBackend('getLoans', { token: token });
       applyData(data);
-      $('noticeView').classList.add('hidden'); $('appView').classList.remove('hidden'); $('statusMsg').classList.add('hidden');
-      const isAdmin = currentUser.role === 'admin';
-      const roleText = currentUser.roleLabel || (isAdmin ? 'ADMIN' : 'Nhân viên');
-      $('subHeader').innerHTML = '<b class="hd-name"><span class="hd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>' + esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
+      $('noticeView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      $('statusMsg').classList.add('hidden');
+      var isAdmin = currentUser.role === 'admin';
+      var roleText = currentUser.roleLabel || (isAdmin ? 'ADMIN' : 'Nhân viên');
+      $('subHeader').innerHTML =
+        '<b class="hd-name"><span class="hd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>' +
+        esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
       setMode('NEW');
     } catch (e) {
-      sessionStorage.removeItem('APP_TOKEN');
+      ssDel('APP_TOKEN');
       $('subHeader').textContent = 'Không tải được dữ liệu';
       showNotice(String(e.message).replace('UNAUTHORIZED: ', '') + ' — Hãy quay về hệ thống và mở lại menu "Cho Vay".');
     }
   }
 
   function applyData(data) {
-    currentUser = data.user; allRecords = data.records || [];
-    updateStats(); renderTable();
+    currentUser = data.user;
+    allRecords = data.records || [];
+    updateStats();
+    renderTable();
   }
 
-  function getToken() { return sessionStorage.getItem('APP_TOKEN'); }
+  function getToken() { return ssGet('APP_TOKEN'); }
 
   function handleApiError(e) {
-    if (String(e.message).startsWith('UNAUTHORIZED')) {
-      sessionStorage.removeItem('APP_TOKEN');
+    if (String(e.message).indexOf('UNAUTHORIZED') === 0) {
+      ssDel('APP_TOKEN');
       showNotice(String(e.message).replace('UNAUTHORIZED: ', '') + ' — Hãy quay về hệ thống và mở lại menu "Cho Vay".');
-    } else showMsg(e.message, true);
+    } else {
+      showMsg(e.message, true);
+    }
   }
 
-  // ====== THỐNG KÊ & BẢNG ======
+  // ===== THỐNG KÊ & BẢNG =====
   function updateStats() {
     $('statCount').textContent = allRecords.length;
-    const disbursed = allRecords.filter(r => r.trangThai === 'Đã giải ngân').reduce((s, r) => s + r.soTien, 0);
+    var disbursed = allRecords
+      .filter(function(r) { return r.trangThai === 'Đã giải ngân'; })
+      .reduce(function(s, r) { return s + (Number(r.soTien) || 0); }, 0);
     $('statDisbursed').textContent = money(disbursed);
-    $('statPending').textContent = allRecords.filter(r => r.trangThai === 'Chờ duyệt').length;
+    $('statPending').textContent = allRecords.filter(function(r) { return r.trangThai === 'Chờ duyệt'; }).length;
   }
 
   function badgeClass(st) {
-    return st === 'Chờ duyệt' ? 'st-wait' : st === 'Đã giải ngân' ? 'st-ok' : st === 'Từ chối' ? 'st-no' : 'st-done';
+    return st === 'Chờ duyệt' ? 'st-wait' :
+           st === 'Đã giải ngân' ? 'st-ok' :
+           st === 'Từ chối' ? 'st-no' : 'st-done';
   }
 
   function gotoPage(p) { page = p; renderTable(); }
 
   function renderTable() {
-    const kw = $('searchInput').value.trim().toLowerCase(), st = $('filterStatus').value;
-    const size = Number($('pageSize').value) || 10;
-    const all = allRecords.filter(r => {
+    var kw = $('searchInput').value.trim().toLowerCase();
+    var st = $('filterStatus').value;
+    var size = Number($('pageSize').value) || 10;
+    var all = allRecords.filter(function(r) {
       if (st && r.trangThai !== st) return false;
       if (!kw) return true;
-      return [r.maHS, r.soCCCD, r.hoTen, r.soDienThoai].some(v => String(v || '').toLowerCase().includes(kw));
+      return [r.maHS, r.soCCCD, r.hoTen, r.soDienThoai].some(function(v) {
+        return String(v || '').toLowerCase().indexOf(kw) >= 0;
+      });
     }).slice().reverse();
 
-    const totalPages = Math.max(1, Math.ceil(all.length / size));
+    var totalPages = Math.max(1, Math.ceil(all.length / size));
     if (page > totalPages) page = totalPages;
     if (page < 1) page = 1;
-    const start = (page - 1) * size;
-    const rows = all.slice(start, start + size);
+    var start = (page - 1) * size;
+    var rows = all.slice(start, start + size);
 
     $('pageInfo').textContent = 'Trang ' + page + '/' + totalPages + ' · ' + all.length + ' hồ sơ';
     $('btnPrev').disabled = page <= 1;
     $('btnNext').disabled = page >= totalPages;
 
-    const body = $('tableBody');
+    var body = $('tableBody');
     if (!rows.length) {
-      const msg = (currentUser && currentUser.role !== 'admin' && !allRecords.length)
+      var msg = (currentUser && currentUser.role !== 'admin' && !allRecords.length)
         ? 'Bạn chưa tạo hồ sơ nào. Hồ sơ do bạn tạo sẽ hiện ở đây.'
         : (allRecords.length ? 'Không có hồ sơ phù hợp' : 'Chưa có hồ sơ nào');
       body.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#888;">' + msg + '</td></tr>';
       return;
     }
 
-    body.innerHTML = rows.map((r, i) => {
-      const open = expanded.has(r.maHS);
-      const sel = selectedRecord && selectedRecord.maHS === r.maHS;
-      const cls = 'row ' + (i % 2 === 0 ? 'alt' : 'even') + (sel ? ' selected' : '');
-      let html = `
-      <tr data-ma="${esc(r.maHS)}" class="${cls}">
-        <td class="c-num"><div class="num-wrap"><button type="button" class="plus${open ? ' open' : ''}" data-plus="${esc(r.maHS)}" aria-label="Xem chi tiết">${open ? '−' : '+'}</button><span>${start + i + 1}</span></div></td>
-        <td class="c-ma">${esc(r.maHS)}</td>
-        <td class="c-name">${esc(r.hoTen)}</td>
-        <td class="col-more">${esc(r.soCCCD)}</td>
-        <td class="col-more">${esc(r.soDienThoai)}</td>
-        <td class="col-more">${money(r.soTien)}</td>
-        <td class="col-more">${esc(r.kyHan)} tháng</td>
-        <td class="col-more">${money(r.gopHangThang)}</td>
-        <td class="col-more"><span class="badge ${badgeClass(r.trangThai)}">${esc(r.trangThai)}</span></td>
-        <td class="col-more">${esc(fmtDate(r.ngayDaoHan))}</td>
-      </tr>`;
+    body.innerHTML = rows.map(function(r, i) {
+      var open = expanded.has(r.maHS);
+      var sel = selectedRecord && selectedRecord.maHS === r.maHS;
+      var cls = 'row ' + (i % 2 === 0 ? 'alt' : 'even') + (sel ? ' selected' : '');
+      var html =
+        '<tr data-ma="' + esc(r.maHS) + '" class="' + cls + '">' +
+          '<td class="c-num"><div class="num-wrap"><button type="button" class="plus' + (open ? ' open' : '') + '" data-plus="' + esc(r.maHS) + '" aria-label="Xem chi tiết">' + (open ? '−' : '+') + '</button><span>' + (start + i + 1) + '</span></div></td>' +
+          '<td class="c-ma">' + esc(r.maHS) + '</td>' +
+          '<td class="c-name">' + esc(r.hoTen) + '</td>' +
+          '<td class="col-more">' + esc(r.soCCCD) + '</td>' +
+          '<td class="col-more">' + esc(r.soDienThoai) + '</td>' +
+          '<td class="col-more">' + money(r.soTien) + '</td>' +
+          '<td class="col-more">' + esc(r.kyHan) + ' tháng</td>' +
+          '<td class="col-more">' + money(r.gopHangThang) + '</td>' +
+          '<td class="col-more"><span class="badge ' + badgeClass(r.trangThai) + '">' + esc(r.trangThai) + '</span></td>' +
+          '<td class="col-more">' + esc(fmtDate(r.ngayDaoHan)) + '</td>' +
+        '</tr>';
       if (open) {
-        html += `
-      <tr class="detail-row"><td colspan="3"><dl class="detail-grid">
-        <dt>CCCD</dt><dd>${esc(r.soCCCD)}</dd>
-        <dt>SĐT</dt><dd>${esc(r.soDienThoai)}</dd>
-        <dt>Số tiền</dt><dd>${money(r.soTien)}</dd>
-        <dt>Kỳ hạn</dt><dd>${esc(r.kyHan)} tháng</dd>
-        <dt>Góp/tháng</dt><dd>${money(r.gopHangThang)}</dd>
-        <dt>Trạng thái</dt><dd><span class="badge ${badgeClass(r.trangThai)}">${esc(r.trangThai)}</span></dd>
-        <dt>Đáo hạn</dt><dd>${esc(fmtDate(r.ngayDaoHan))}</dd>
-      </dl></td></tr>`;
+        html +=
+          '<tr class="detail-row"><td colspan="3"><dl class="detail-grid">' +
+            '<dt>CCCD</dt><dd>' + esc(r.soCCCD) + '</dd>' +
+            '<dt>SĐT</dt><dd>' + esc(r.soDienThoai) + '</dd>' +
+            '<dt>Số tiền</dt><dd>' + money(r.soTien) + '</dd>' +
+            '<dt>Kỳ hạn</dt><dd>' + esc(r.kyHan) + ' tháng</dd>' +
+            '<dt>Góp/tháng</dt><dd>' + money(r.gopHangThang) + '</dd>' +
+            '<dt>Trạng thái</dt><dd><span class="badge ' + badgeClass(r.trangThai) + '">' + esc(r.trangThai) + '</span></dd>' +
+            '<dt>Đáo hạn</dt><dd>' + esc(fmtDate(r.ngayDaoHan)) + '</dd>' +
+          '</dl></td></tr>';
       }
       return html;
     }).join('');
 
-    body.querySelectorAll('tr[data-ma]').forEach(tr => tr.addEventListener('click', e => {
-      const plus = e.target.closest('[data-plus]');
-      if (plus) {
-        const ma = plus.dataset.plus;
-        if (expanded.has(ma)) expanded.delete(ma); else expanded.add(ma);
-        renderTable();
-        return;
-      }
-      selectRecord(tr.dataset.ma);
-    }));
+    body.querySelectorAll('tr[data-ma]').forEach(function(tr) {
+      tr.addEventListener('click', function(e) {
+        var plus = e.target.closest('[data-plus]');
+        if (plus) {
+          var ma = plus.dataset.plus;
+          if (expanded.has(ma)) expanded.delete(ma); else expanded.add(ma);
+          renderTable();
+          return;
+        }
+        selectRecord(tr.dataset.ma);
+      });
+    });
   }
 
   function selectRecord(maHS) {
-    const rec = allRecords.find(r => r.maHS === maHS);
+    var rec = allRecords.find(function(r) { return r.maHS === maHS; });
     if (!rec) return;
-    selectedRecord = rec; fillForm(rec); setMode('VIEW'); renderTable();
+    selectedRecord = rec;
+    fillForm(rec);
+    setMode('VIEW');
+    renderTable();
   }
 
-  // ====== Ô SỐ TIỀN ======
-  const dotThousands = digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  // ===== Ô SỐ TIỀN =====
+  function dotThousands(digits) { return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function getSoTien() { return Number(String($('fSoTien').value).replace(/\D/g, '')) || 0; }
   function fmtMoneyInput(n) { n = Number(n) || 0; return n > 0 ? dotThousands(String(Math.round(n))) : ''; }
   function onMoneyInput(el) {
-    const caret = el.selectionStart == null ? el.value.length : el.selectionStart;
-    const digitsBefore = el.value.slice(0, caret).replace(/\D/g, '').length;
-    const digits = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+    var caret = (el.selectionStart == null) ? el.value.length : el.selectionStart;
+    var digitsBefore = el.value.slice(0, caret).replace(/\D/g, '').length;
+    var digits = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
     el.value = dotThousands(digits);
-    let p = 0, c = 0;
-    while (p < el.value.length && c < digitsBefore) { if (/\d/.test(el.value[p])) c++; p++; }
-    try { el.setSelectionRange(p, p); } catch (e) { /* bỏ qua */ }
+    var p = 0, c = 0;
+    while (p < el.value.length && c < digitsBefore) {
+      if (/\d/.test(el.value[p])) c++;
+      p++;
+    }
+    try { el.setSelectionRange(p, p); } catch (e) {}
     calcInstallment();
   }
 
-  // ====== FORM ======
-  const FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
+  // ===== FORM =====
+  var FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
 
   function fillForm(r) {
     $('fMaHS').value = r.maHS || ''; $('fIsReloan').value = 'false';
@@ -676,37 +764,49 @@
     $('fDiaChi').value = cleanVal(r.diaChi); $('fSoTien').value = fmtMoneyInput(r.soTien);
     $('fKyHan').value = String(r.kyHan || 12); $('fLaiSuat').value = r.laiSuat || 1.5;
     $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
-    $('fGioiTinh').value = cleanVal(r.gioiTinh); $('fCMND').value = cleanVal(r.cmndCu); $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
-    calcInstallment(); loadSignatureImage(r.chuKy);
+    $('fGioiTinh').value = cleanVal(r.gioiTinh);
+    $('fCMND').value = cleanVal(r.cmndCu);
+    $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
+    calcInstallment();
+    loadSignatureImage(r.chuKy);
   }
 
   function resetForm() {
-    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(id => $(id).value = '');
-    $('fIsReloan').value = 'false'; $('fKyHan').value = '12'; $('fLaiSuat').value = '1.5'; $('fTrangThai').value = 'Chờ duyệt';
-    calcInstallment(); loadSignatureImage('');
+    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(function(id) {
+      $(id).value = '';
+    });
+    $('fIsReloan').value = 'false';
+    $('fKyHan').value = '12';
+    $('fLaiSuat').value = '1.5';
+    $('fTrangThai').value = 'Chờ duyệt';
+    calcInstallment();
+    loadSignatureImage('');
   }
 
   function calcInstallment() {
-    const soTien = getSoTien(), kyHan = Number($('fKyHan').value) || 12, lai = Number($('fLaiSuat').value) || 0;
-    const gop = soTien > 0 ? Math.round(soTien / kyHan + soTien * (lai / 100)) : 0;
+    var soTien = getSoTien();
+    var kyHan = Number($('fKyHan').value) || 12;
+    var lai = Number($('fLaiSuat').value) || 0;
+    var gop = soTien > 0 ? Math.round(soTien / kyHan + soTien * (lai / 100)) : 0;
     $('lblGopThang').textContent = money(gop);
     $('lblTongTra').textContent = money(gop * kyHan);
   }
 
   function setMode(mode) {
     formMode = mode;
-    const isAdmin = currentUser && currentUser.role === 'admin';
-    const editable = mode !== 'VIEW';
-    FIELDS.forEach(id => $(id).disabled = !editable);
+    var isAdmin = currentUser && currentUser.role === 'admin';
+    var editable = mode !== 'VIEW';
+    FIELDS.forEach(function(id) { $(id).disabled = !editable; });
     $('fTrangThai').disabled = !editable || !isAdmin;
     $('btnClearSig').disabled = !editable;
-    $('btnScanQR').disabled = !editable; $('btnPhotoQR').disabled = !editable;
+    $('btnScanQR').disabled = !editable;
+    $('btnPhotoQR').disabled = !editable;
 
     $('btnSua').disabled = mode !== 'VIEW';
     $('btnXoa').disabled = mode !== 'VIEW';
     $('btnLuu').disabled = mode === 'VIEW';
-    $('btnKhong').disabled = mode === 'VIEW' ? true : false;
-    $('btnThoat').disabled = mode === 'NEW' && !selectedRecord ? true : false;
+    $('btnKhong').disabled = (mode === 'VIEW');
+    $('btnThoat').disabled = (mode === 'NEW' && !selectedRecord);
     $('btnVayLai').classList.toggle('hidden', mode !== 'VIEW');
     $('btnInPhieu').classList.toggle('hidden', mode !== 'VIEW');
     $('btnHopDong').classList.toggle('hidden', mode !== 'VIEW');
@@ -714,59 +814,79 @@
     $('btnToTrinh').classList.toggle('hidden', mode !== 'VIEW');
     $('btnChuyen').classList.toggle('hidden', mode !== 'VIEW');
 
-    const canApprove = isAdmin && mode === 'VIEW' && selectedRecord && selectedRecord.trangThai === 'Chờ duyệt';
-    $('btnApprove').disabled = !canApprove; $('btnReject').disabled = !canApprove;
+    var canApprove = isAdmin && mode === 'VIEW' && selectedRecord && selectedRecord.trangThai === 'Chờ duyệt';
+    $('btnApprove').disabled = !canApprove;
+    $('btnReject').disabled = !canApprove;
 
-    $('formTitle').textContent = mode === 'NEW' ? ($('fIsReloan').value === 'true' ? 'Vay Lại - Khoản Mới' : 'Hồ Sơ Vay Mới')
-      : mode === 'EDIT' ? 'Sửa Hồ Sơ ' + (selectedRecord ? selectedRecord.maHS : '')
-      : 'Hồ Sơ ' + (selectedRecord ? selectedRecord.maHS : '');
+    $('formTitle').textContent = mode === 'NEW'
+      ? ($('fIsReloan').value === 'true' ? 'Vay Lại - Khoản Mới' : 'Hồ Sơ Vay Mới')
+      : mode === 'EDIT'
+        ? 'Sửa Hồ Sơ ' + (selectedRecord ? selectedRecord.maHS : '')
+        : 'Hồ Sơ ' + (selectedRecord ? selectedRecord.maHS : '');
     if (mode === 'NEW') $('btnThoat').disabled = false;
   }
 
-  // ====== NÚT THAO TÁC ======
   function onBtnSua() { if (selectedRecord) setMode('EDIT'); }
 
   function onBtnKhong() {
-    if (formMode === 'EDIT' && selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); }
-    else { selectedRecord = null; resetForm(); setMode('NEW'); renderTable(); }
+    if (formMode === 'EDIT' && selectedRecord) {
+      fillForm(selectedRecord);
+      setMode('VIEW');
+    } else {
+      selectedRecord = null;
+      resetForm();
+      setMode('NEW');
+      renderTable();
+    }
   }
 
   function onBtnThoat() {
-    stopQRScanner(); selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+    stopQRScanner();
+    selectedRecord = null;
+    resetForm();
+    setMode('NEW');
+    renderTable();
   }
 
   async function onBtnLuu() {
-    const soCCCD = $('fCCCD').value.trim(), hoTen = $('fHoTen').value.trim(), soTien = getSoTien();
+    var soCCCD = $('fCCCD').value.trim();
+    var hoTen = $('fHoTen').value.trim();
+    var soTien = getSoTien();
     if (!/^\d{9,12}$/.test(soCCCD)) return showMsg('Số CCCD phải gồm 9 đến 12 chữ số.', true);
     if (!hoTen) return showMsg('Vui lòng nhập họ tên khách hàng.', true);
     if (!soTien || soTien <= 0) return showMsg('Số tiền vay không hợp lệ.', true);
 
-    const record = {
+    var record = {
       maHS: $('fMaHS').value || '',
       isReloan: $('fIsReloan').value === 'true',
-      soCCCD, hoTen,
+      soCCCD: soCCCD,
+      hoTen: hoTen,
       ngaySinh: $('fNgaySinh').value.trim(),
       soDienThoai: $('fSDT').value.trim(),
       diaChi: $('fDiaChi').value.trim(),
       gioiTinh: $('fGioiTinh').value,
       cmndCu: $('fCMND').value.trim(),
       ngayCap: $('fNgayCap').value.trim(),
-      soTien,
+      soTien: soTien,
       kyHan: Number($('fKyHan').value),
       laiSuat: Number($('fLaiSuat').value),
       trangThai: $('fTrangThai').value,
       chuKy: isSigDirty ? canvas.toDataURL('image/png') : ''
     };
-    const normId = s => String(s || '').replace(/^0+/, '');
-    if (!record.maHS && !record.isReloan && allRecords.some(r => normId(r.soCCCD) === normId(soCCCD))) {
+
+    var normId = function(s) { return String(s || '').replace(/^0+/, ''); };
+    if (!record.maHS && !record.isReloan && allRecords.some(function(r) { return normId(r.soCCCD) === normId(soCCCD); })) {
       return showMsg('Số CCCD ' + soCCCD + ' đã tồn tại. Hãy chọn hồ sơ đó trong danh sách rồi bấm Sửa hoặc Vay lại, không tạo mới.', true);
     }
     try {
       showMsg('Đang lưu hồ sơ...');
-      let data = await callBackend('saveLoan', { token: getToken(), record });
+      var data = await callBackend('saveLoan', { token: getToken(), record: record });
       if (data && data.needConfirm) {
-        const okNew = await confirmDialog({
-          icon: '➕', title: 'Tạo khoản vay mới?', okText: 'Tạo mới', cancelText: 'Hủy',
+        var okNew = await confirmDialog({
+          icon: '➕',
+          title: 'Tạo khoản vay mới?',
+          okText: 'Tạo mới',
+          cancelText: 'Hủy',
           html: '<p class="cfm-note" style="margin:0 0 6px; color:#3c4043; font-size:13.5px;">' + esc(data.message) + '</p><p class="cfm-note">Bạn có muốn tạo khoản vay mới cho khách hàng này không?</p>'
         });
         if (!okNew) {
@@ -775,7 +895,7 @@
         }
         record.confirmNew = true;
         showMsg('Đang tạo khoản vay mới...');
-        data = await callBackend('saveLoan', { token: getToken(), record });
+        data = await callBackend('saveLoan', { token: getToken(), record: record });
       }
       applyData(data);
       selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
@@ -785,95 +905,139 @@
 
   async function onBtnXoa() {
     if (!selectedRecord) return;
-    const okDel = await confirmDialog({
-      icon: '🗑️', title: 'Xác nhận xóa hồ sơ', danger: true, okText: 'Xóa', cancelText: 'Hủy',
+    var okDel = await confirmDialog({
+      icon: '🗑️',
+      title: 'Xác nhận xóa hồ sơ',
+      danger: true,
+      okText: 'Xóa',
+      cancelText: 'Hủy',
       html: loanSummary(selectedRecord) + '<p class="cfm-note">Hồ sơ sẽ bị xóa khỏi hệ thống và <b>không thể khôi phục</b>.</p>'
     });
     if (!okDel) return;
     try {
-      const data = await callBackend('deleteLoan', { token: getToken(), maHS: selectedRecord.maHS });
+      var data = await callBackend('deleteLoan', { token: getToken(), maHS: selectedRecord.maHS });
       expanded.delete(selectedRecord.maHS);
-      applyData(data); selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+      applyData(data);
+      selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
       showMsg('Đã xóa hồ sơ.');
     } catch (e) { handleApiError(e); }
   }
 
   function onBtnVayLai() {
     if (!selectedRecord) return;
-    const r = selectedRecord;
+    var r = selectedRecord;
     selectedRecord = null; resetForm();
-    $('fCCCD').value = r.soCCCD; $('fHoTen').value = r.hoTen; $('fNgaySinh').value = fmtDate(r.ngaySinh);
-    $('fSDT').value = cleanVal(r.soDienThoai); $('fDiaChi').value = cleanVal(r.diaChi);
-    $('fGioiTinh').value = cleanVal(r.gioiTinh); $('fCMND').value = cleanVal(r.cmndCu); $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
+    $('fCCCD').value = r.soCCCD;
+    $('fHoTen').value = r.hoTen;
+    $('fNgaySinh').value = fmtDate(r.ngaySinh);
+    $('fSDT').value = cleanVal(r.soDienThoai);
+    $('fDiaChi').value = cleanVal(r.diaChi);
+    $('fGioiTinh').value = cleanVal(r.gioiTinh);
+    $('fCMND').value = cleanVal(r.cmndCu);
+    $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
     $('fIsReloan').value = 'true';
-    setMode('NEW'); renderTable();
+    setMode('NEW');
+    renderTable();
     showMsg('Đã chép thông tin khách. Nhập số tiền, kỳ hạn và ký tên cho khoản vay mới.');
   }
 
   async function onApproveAction(newStatus) {
     if (!selectedRecord) return;
-    const reject = newStatus === 'Từ chối';
-    const okApr = await confirmDialog({
-      icon: reject ? '⛔' : '✅', title: reject ? 'Xác nhận từ chối hồ sơ' : 'Xác nhận duyệt giải ngân',
-      danger: reject, okText: reject ? 'Từ chối' : 'Duyệt', cancelText: 'Hủy',
+    var reject = newStatus === 'Từ chối';
+    var okApr = await confirmDialog({
+      icon: reject ? '⛔' : '✅',
+      title: reject ? 'Xác nhận từ chối hồ sơ' : 'Xác nhận duyệt giải ngân',
+      danger: reject,
+      okText: reject ? 'Từ chối' : 'Duyệt',
+      cancelText: 'Hủy',
       html: loanSummary(selectedRecord)
     });
     if (!okApr) return;
     try {
-      const data = await callBackend('approveLoan', { token: getToken(), maHS: selectedRecord.maHS, newStatus });
+      var maHS = selectedRecord.maHS;
+      var data = await callBackend('approveLoan', { token: getToken(), maHS: maHS, newStatus: newStatus });
       applyData(data);
-      selectedRecord = allRecords.find(r => r.maHS === selectedRecord.maHS) || null;
-      if (selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); } else { resetForm(); setMode('NEW'); }
-      renderTable(); showMsg('Đã cập nhật trạng thái: ' + newStatus);
+      selectedRecord = allRecords.find(function(r) { return r.maHS === maHS; }) || null;
+      if (selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); }
+      else { resetForm(); setMode('NEW'); }
+      renderTable();
+      showMsg('Đã cập nhật trạng thái: ' + newStatus);
     } catch (e) { handleApiError(e); }
   }
 
-  const cfmRow = (k, v) => '<div class="cfm-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>';
-  const loanSummary = r => '<div class="cfm-summary">' + cfmRow('Mã hồ sơ', r.maHS) + cfmRow('Khách hàng', r.hoTen) + cfmRow('CCCD', r.soCCCD) +
-    cfmRow('Số tiền vay', money(r.soTien)) + cfmRow('Trạng thái', r.trangThai) + '</div>';
+  function cfmRow(k, v) { return '<div class="cfm-row"><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }
+  function loanSummary(r) {
+    return '<div class="cfm-summary">' +
+      cfmRow('Mã hồ sơ', r.maHS) +
+      cfmRow('Khách hàng', r.hoTen) +
+      cfmRow('CCCD', r.soCCCD) +
+      cfmRow('Số tiền vay', money(r.soTien)) +
+      cfmRow('Trạng thái', r.trangThai) +
+      '</div>';
+  }
 
-  // ====== HỘP THOẠI XÁC NHẬN ======
-  function confirmDialog({ icon = '❓', title = 'Xác nhận', html = '', okText = 'Xác nhận', cancelText = 'Hủy', danger = false }) {
-    return new Promise(resolve => {
-      const modal = $('confirmModal'), ok = $('cfmOk'), cancel = $('cfmCancel');
-      $('cfmIcon').textContent = icon; $('cfmTitle').textContent = title; $('cfmBody').innerHTML = html;
-      ok.textContent = okText; cancel.textContent = cancelText;
-      ok.classList.toggle('danger', !!danger); $('cfmIcon').classList.toggle('danger', !!danger);
+  // ===== HỘP THOẠI XÁC NHẬN =====
+  function confirmDialog(opts) {
+    opts = opts || {};
+    var icon = opts.icon || '❓';
+    var title = opts.title || 'Xác nhận';
+    var html = opts.html || '';
+    var okText = opts.okText || 'Xác nhận';
+    var cancelText = opts.cancelText || 'Hủy';
+    var danger = !!opts.danger;
 
-      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } };
+    return new Promise(function(resolve) {
+      var modal = $('confirmModal'), ok = $('cfmOk'), cancel = $('cfmCancel');
+      $('cfmIcon').textContent = icon;
+      $('cfmTitle').textContent = title;
+      $('cfmBody').innerHTML = html;
+      ok.textContent = okText;
+      cancel.textContent = cancelText;
+      ok.classList.toggle('danger', danger);
+      $('cfmIcon').classList.toggle('danger', danger);
+
+      var onKey = function(e) {
+        if (e.key === 'Escape') {
+          e.preventDefault(); e.stopPropagation();
+          done(false);
+        }
+      };
       function done(v) {
         modal.classList.add('hidden');
         ok.onclick = cancel.onclick = modal.onclick = null;
         document.removeEventListener('keydown', onKey, true);
         resolve(v);
       }
-      ok.onclick = () => done(true);
-      cancel.onclick = () => done(false);
-      modal.onclick = e => { if (e.target === modal) done(false); };
+      ok.onclick = function() { done(true); };
+      cancel.onclick = function() { done(false); };
+      modal.onclick = function(e) { if (e.target === modal) done(false); };
       document.addEventListener('keydown', onKey, true);
       modal.classList.remove('hidden');
       ok.focus();
     });
   }
 
-  // ====== CHUYỂN KHÁCH HÀNG CHO CTV KHÁC ======
-  let ctvList = null, trfItems = [], trfSelected = '', trfActive = -1;
-  const sameUserName = (a, b) => {
-    a = String(a == null ? '' : a).trim().toLowerCase(); b = String(b == null ? '' : b).trim().toLowerCase();
+  // ===== CHUYỂN KHÁCH HÀNG =====
+  var ctvList = null, trfItems = [], trfSelected = '', trfActive = -1;
+
+  function sameUserName(a, b) {
+    a = String(a == null ? '' : a).trim().toLowerCase();
+    b = String(b == null ? '' : b).trim().toLowerCase();
     if (!a || !b) return false;
     if (a === b) return true;
     return /^\d+$/.test(a) && /^\d+$/.test(b) && a.replace(/^0+/, '') === b.replace(/^0+/, '');
-  };
+  }
 
   async function openTransferModal() {
-    const r = selectedRecord; if (!r) return;
-    const normId = s => String(s || '').replace(/^0+/, '');
-    const loans = allRecords.filter(x => normId(x.soCCCD) === normId(r.soCCCD));
+    var r = selectedRecord; if (!r) return;
+    var normId = function(s) { return String(s || '').replace(/^0+/, ''); };
+    var loans = allRecords.filter(function(x) { return normId(x.soCCCD) === normId(r.soCCCD); });
 
     $('trfInfo').innerHTML =
       '<b>' + esc(r.hoTen) + '</b> - CCCD <b>' + esc(r.soCCCD) + '</b><br>' +
-      'Có <b>' + loans.length + '</b> khoản vay sẽ chuyển theo: ' + loans.map(x => esc(x.maHS)).join(', ');
-    $('trfInput').value = ''; $('trfInput').placeholder = 'Đang tải danh sách CTV...';
+      'Có <b>' + loans.length + '</b> khoản vay sẽ chuyển theo: ' + loans.map(function(x) { return esc(x.maHS); }).join(', ');
+    $('trfInput').value = '';
+    $('trfInput').placeholder = 'Đang tải danh sách CTV...';
     $('trfInput').disabled = true;
     trfItems = []; trfSelected = ''; hideTrfList();
     $('btnTrfOk').disabled = true;
@@ -882,67 +1046,94 @@
 
     try {
       if (!ctvList) ctvList = await callBackend('getUsers', { token: getToken() });
-      const list = ctvList.filter(u => /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao));
-      trfItems = list.map(u => ({ username: u.username, text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username }));
+      var list = ctvList.filter(function(u) {
+        return /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao);
+      });
+      trfItems = list.map(function(u) {
+        return {
+          username: u.username,
+          text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username
+        };
+      });
       $('trfInput').disabled = !list.length;
       $('trfInput').placeholder = list.length ? 'Gõ hoặc chọn ID CTV...' : 'Không có CTV nào khác';
       $('btnTrfOk').disabled = !list.length;
       if (list.length) $('trfInput').focus();
-    } catch (e) { closeTransferModal(); handleApiError(e); }
+    } catch (e) {
+      closeTransferModal();
+      handleApiError(e);
+    }
   }
 
   function resolveTransferTarget() {
     if (trfSelected) return trfSelected;
-    const v = $('trfInput').value.trim();
-    const hit = trfItems.find(it => sameUserName(it.username, v) || it.text === v);
+    var v = $('trfInput').value.trim();
+    var hit = trfItems.find(function(it) {
+      return sameUserName(it.username, v) || it.text === v;
+    });
     return hit ? hit.username : '';
   }
 
-  const noDiac = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
-  function hideTrfList() { $('trfList').classList.add('hidden'); $('trfInput').setAttribute('aria-expanded', 'false'); trfActive = -1; }
+  function noDiac(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+  }
+  function hideTrfList() {
+    $('trfList').classList.add('hidden');
+    $('trfInput').setAttribute('aria-expanded', 'false');
+    trfActive = -1;
+  }
   function showTrfList() {
-    const inp = $('trfInput');
+    var inp = $('trfInput');
     if (inp.disabled) return;
-    const picked = trfItems.find(it => it.username === trfSelected);
-    const q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());
-    const rows = trfItems.filter(it => !q || noDiac(it.text).includes(q));
+    var picked = trfItems.find(function(it) { return it.username === trfSelected; });
+    var q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());
+    var rows = trfItems.filter(function(it) { return !q || noDiac(it.text).indexOf(q) >= 0; });
     $('trfList').innerHTML = rows.length
-      ? rows.map(it => '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>').join('')
+      ? rows.map(function(it) {
+          return '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>';
+        }).join('')
       : '<div class="combo-empty">Không tìm thấy CTV phù hợp</div>';
     trfActive = -1;
-    $('trfList').classList.remove('hidden'); inp.setAttribute('aria-expanded', 'true');
+    $('trfList').classList.remove('hidden');
+    inp.setAttribute('aria-expanded', 'true');
   }
   function pickTrf(username) {
-    const it = trfItems.find(x => x.username === username);
+    var it = trfItems.find(function(x) { return x.username === username; });
     if (!it) return;
-    trfSelected = it.username; $('trfInput').value = it.text; hideTrfList();
+    trfSelected = it.username;
+    $('trfInput').value = it.text;
+    hideTrfList();
   }
   function moveTrfActive(step) {
-    const els = $('trfList').querySelectorAll('.combo-item');
+    var els = $('trfList').querySelectorAll('.combo-item');
     if (!els.length) return;
     trfActive = (trfActive + step + els.length) % els.length;
-    els.forEach((el, i) => el.classList.toggle('active', i === trfActive));
+    els.forEach(function(el, i) { el.classList.toggle('active', i === trfActive); });
     els[trfActive].scrollIntoView({ block: 'nearest' });
   }
+
   $('trfInput').addEventListener('focus', showTrfList);
   $('trfInput').addEventListener('click', showTrfList);
-  $('trfInput').addEventListener('input', () => { trfSelected = ''; showTrfList(); });
-  $('trfInput').addEventListener('keydown', e => {
+  $('trfInput').addEventListener('input', function() { trfSelected = ''; showTrfList(); });
+  $('trfInput').addEventListener('keydown', function(e) {
     if ($('trfList').classList.contains('hidden') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) showTrfList();
     if (e.key === 'ArrowDown') { e.preventDefault(); moveTrfActive(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveTrfActive(-1); }
     else if (e.key === 'Enter') {
-      const els = $('trfList').querySelectorAll('.combo-item');
-      const el = trfActive >= 0 ? els[trfActive] : (els.length === 1 ? els[0] : null);
+      var els = $('trfList').querySelectorAll('.combo-item');
+      var el = trfActive >= 0 ? els[trfActive] : (els.length === 1 ? els[0] : null);
       if (el) { e.preventDefault(); pickTrf(el.dataset.u); }
     } else if (e.key === 'Escape') hideTrfList();
   });
-  $('trfList').addEventListener('mousedown', e => {
-    const el = e.target.closest('[data-u]');
+  $('trfList').addEventListener('mousedown', function(e) {
+    var el = e.target.closest('[data-u]');
     if (!el) return;
-    e.preventDefault(); pickTrf(el.dataset.u);
+    e.preventDefault();
+    pickTrf(el.dataset.u);
   });
-  document.addEventListener('mousedown', e => { if (!e.target.closest('.combo')) hideTrfList(); });
+  document.addEventListener('mousedown', function(e) {
+    if (!e.target.closest('.combo')) hideTrfList();
+  });
 
   function closeTransferModal() {
     $('transferModal').classList.add('hidden');
@@ -950,10 +1141,726 @@
   }
 
   async function confirmTransfer() {
-    const r = selectedRecord, newOwner = resolveTransferTarget();
+    var r = selectedRecord;
+    var newOwner = resolveTransferTarget();
     if (!r) return;
     if (!newOwner) return alert('Vui lòng chọn CTV nhận khách hàng từ danh sách (gõ ID rồi chọn).');
-    const label = $('trfInput').value.trim();
+    var label = $('trfInput').value.trim();
 
-    const normId = s => String(s || '').replace(/^0+/, '');
-    const loans = allRecords.filter(x => normId(x.soCCCD) === normId(r.so
+    var normId = function(s) { return String(s || '').replace(/^0+/, ''); };
+    var loans = allRecords.filter(function(x) { return normId(x.soCCCD) === normId(r.soCCCD); });
+    var cur = (ctvList || []).find(function(u) { return sameUserName(u.username, r.nguoiTao); });
+    var fromLabel = cur
+      ? (cur.fullName ? cur.username + ' (' + cur.fullName + ')' : cur.username)
+      : (r.nguoiTao || 'Người tạo hiện tại');
+
+    hideTrfList();
+    $('transferModal').classList.add('hidden');
+    $('transferModal').style.display = 'none';
+
+    var ok = await confirmDialog({
+      icon: '🔁',
+      title: 'Xác nhận chuyển khách hàng',
+      okText: 'Đồng ý',
+      cancelText: 'Hủy',
+      html:
+        '<div class="cfm-summary">' +
+          '<div class="cfm-row"><span>Khách hàng</span><b>' + esc(r.hoTen) + '</b></div>' +
+          '<div class="cfm-row"><span>CCCD</span><b>' + esc(r.soCCCD) + '</b></div>' +
+          '<div class="cfm-row"><span>Số khoản vay</span><b>' + loans.length + ' khoản</b></div>' +
+          '<div class="cfm-ids">' + loans.map(function(x) { return esc(x.maHS); }).join(', ') + '</div>' +
+        '</div>' +
+        '<div class="cfm-flow"><div class="from">' + esc(fromLabel) + '</div><div class="arrow">➜</div><div class="to">' + esc(label) + '</div></div>' +
+        '<p class="cfm-note">CTV nhận sẽ trở thành người tạo/quản lý của tất cả khoản vay trên.</p>'
+    });
+    if (!ok) {
+      $('transferModal').style.display = '';
+      $('transferModal').classList.remove('hidden');
+      $('btnTrfOk').focus();
+      return;
+    }
+
+    $('btnTrfOk').disabled = true;
+    try {
+      var data = await callBackend('transferCustomer', { token: getToken(), cccd: r.soCCCD, newOwner: newOwner });
+      closeTransferModal();
+      applyData(data);
+      selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
+      showMsg('Đã chuyển ' + data.transferred + ' khoản vay của khách ' + r.hoTen + ' sang ' + (data.toLabel || label) + '.');
+    } catch (e) {
+      closeTransferModal();
+      handleApiError(e);
+    } finally {
+      $('btnTrfOk').disabled = false;
+    }
+  }
+
+  // ===== KIỂM TRA TRÙNG CCCD =====
+  var cccdCheckSeq = 0;
+  async function checkDuplicateCCCD() {
+    if (formMode !== 'NEW' || $('fIsReloan').value === 'true') return;
+    var cccd = $('fCCCD').value.trim();
+    if (!/^\d{9,12}$/.test(cccd)) return;
+    var seq = ++cccdCheckSeq;
+    var res;
+    try {
+      res = await callBackend('checkCCCD', { token: getToken(), cccd: cccd });
+    } catch (e) {
+      if (String(e.message).indexOf('UNAUTHORIZED') === 0) handleApiError(e);
+      return;
+    }
+    if (seq !== cccdCheckSeq || formMode !== 'NEW' || $('fCCCD').value.trim() !== cccd) return;
+    if (!res || !res.exists) return;
+
+    if (!res.mine) {
+      stopQRScanner(); resetForm();
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại và khách hàng này hiện do ' + (res.owner || 'nhân viên khác') + ' quản lý. Bạn không có quyền nhập, sửa hoặc xóa thông tin khách hàng này.', true);
+      return;
+    }
+    stopQRScanner();
+    var tail = ' Không cần tạo mới: bấm "✏️ Sửa" để chỉnh thông tin hoặc "🔄 Vay lại" để tạo khoản vay mới.';
+    if (allRecords.some(function(r) { return r.maHS === res.maHS; })) {
+      selectRecord(res.maHS);
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + ' - ' + (res.hoTen || '') + ').' + tail, true);
+    } else {
+      showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + '). Hãy chọn hồ sơ đó trong danh sách bên dưới.' + tail, true);
+    }
+  }
+  $('fCCCD').addEventListener('change', checkDuplicateCCCD);
+
+  // ===== PHIẾU VAY =====
+  function openReceiptModal() {
+    var r = selectedRecord; if (!r) return;
+    var tong = r.gopHangThang * r.kyHan;
+    $('receiptBody').innerHTML =
+      '<p><b>Mã hồ sơ:</b> ' + esc(r.maHS) + ' &nbsp;|&nbsp; <b>Ngày lập:</b> ' + esc(r.ngayTao) + '</p>' +
+      '<p><b>Khách hàng:</b> ' + esc(r.hoTen) + '<br><b>CCCD:</b> ' + esc(r.soCCCD) + '<br>' +
+      '<b>Ngày sinh:</b> ' + esc(fmtDate(r.ngaySinh)) + ' &nbsp;|&nbsp; <b>Giới tính:</b> ' + esc(cleanVal(r.gioiTinh)) + '<br>' +
+      (cleanVal(r.cmndCu) ? '<b>CMND cũ:</b> ' + esc(r.cmndCu) + '<br>' : '') +
+      (cleanVal(r.ngayCap) ? '<b>Ngày cấp:</b> ' + esc(fmtDate(r.ngayCap)) + '<br>' : '') +
+      '<b>SĐT:</b> ' + esc(r.soDienThoai) + '<br>' +
+      '<b>Địa chỉ:</b> ' + esc(r.diaChi) + '</p>' +
+      '<p><b>Số tiền vay:</b> ' + money(r.soTien) + '<br><b>Kỳ hạn:</b> ' + esc(r.kyHan) + ' tháng &nbsp;|&nbsp; <b>Lãi suất:</b> ' + esc(r.laiSuat) + '%/tháng<br>' +
+      '<b>Góp hàng tháng:</b> ' + money(r.gopHangThang) + '<br><b>Tổng gốc + lãi:</b> ' + money(tong) + '<br>' +
+      '<b>Đáo hạn:</b> ' + esc(fmtDate(r.ngayDaoHan)) + '<br><b>Trạng thái:</b> ' + esc(r.trangThai) + '</p>' +
+      '<div style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">' +
+        '<div style="flex:1;"><b>Bên cho vay</b><br><i>(Ký, ghi rõ họ tên)</i></div>' +
+        '<div style="flex:1;"><b>Khách hàng</b><br><i>(Ký, ghi rõ họ tên)</i><br>' +
+          (r.chuKy ? '<img src="' + esc(r.chuKy) + '" alt="Chữ ký" style="max-width:180px; margin-top:6px;">' : '') +
+        '</div>' +
+      '</div>';
+    $('receiptModal').classList.remove('hidden');
+  }
+  function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
+
+  // ===== TIỆN ÍCH XUẤT FILE =====
+  function removeDiac(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .replace(/[^a-zA-Z0-9._-]/g, '_');
+  }
+
+  function triggerDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  function downloadWordDoc(bodyHtml, filename, extraCss) {
+    var html =
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+      'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+      'xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>' + esc(filename) + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>' +
+      '@page WordSection1 { size: 210mm 297mm; margin: 12mm 14mm 12mm 14mm; }' +
+      'div.WordSection1 { page: WordSection1; }' +
+      'body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.45; color: #000; }' +
+      'table { border-collapse: collapse; width: 100%; }' +
+      'table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }' +
+      '.center { text-align: center; } .bold { font-weight: bold; }' +
+      (extraCss || '') +
+      '</style></head><body><div class="WordSection1">' + bodyHtml + '</div></body></html>';
+    var blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+    triggerDownload(blob, removeDiac(filename) + '.doc');
+  }
+
+  function buildReceiptPdfElement() {
+    var clone = $('receiptBox').cloneNode(true);
+    clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
+    var wrap = document.createElement('div');
+    wrap.style.width = '210mm';
+    wrap.style.padding = '14mm 16mm';
+    wrap.style.background = '#fff';
+    wrap.style.boxSizing = 'border-box';
+    wrap.style.fontFamily = '"Times New Roman", Times, serif';
+    wrap.style.fontSize = '13px';
+    wrap.style.lineHeight = '1.6';
+    wrap.style.color = '#000';
+    wrap.appendChild(clone);
+    return wrap;
+  }
+
+  function exportReceiptWord() {
+    var r = selectedRecord; if (!r) return;
+    var clone = $('receiptBox').cloneNode(true);
+    clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
+    downloadWordDoc(
+      clone.innerHTML,
+      'PhieuVay_' + (r.maHS || 'export'),
+      '#receiptBox { font-family: "Times New Roman", Times, serif; font-size: 13pt; line-height: 1.5; }'
+    );
+  }
+
+  async function exportReceiptPDF() {
+    var r = selectedRecord; if (!r) return;
+    if (typeof html2pdf === 'undefined') {
+      showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
+      return;
+    }
+    var el = buildReceiptPdfElement();
+    try {
+      await html2pdf().set({
+        margin: 0,
+        filename: removeDiac('PhieuVay_' + (r.maHS || 'export')) + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      }).from(el).save();
+    } catch (e) {
+      showMsg('Lỗi xuất PDF: ' + e.message, true);
+    }
+  }
+
+  async function shareReceiptZalo() {
+    var r = selectedRecord; if (!r) return;
+    if (typeof html2pdf === 'undefined') {
+      showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
+      return;
+    }
+    try {
+      var el = buildReceiptPdfElement();
+      var blob = await html2pdf().set({
+        margin: 0,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      }).from(el).outputPdf('blob');
+      await sharePdfBlob(blob, 'PhieuVay_' + (r.maHS || 'export') + '.pdf');
+    } catch (e) {
+      showMsg('Lỗi tạo PDF để chia sẻ: ' + e.message, true);
+    }
+  }
+
+  async function sharePdfBlob(blob, fileName) {
+    var safeName = removeDiac(fileName);
+    if (safeName.slice(-4).toLowerCase() !== '.pdf') safeName += '.pdf';
+    var file = new File([blob], safeName, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: safeName, text: 'Tài liệu: ' + safeName });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    triggerDownload(blob, safeName);
+    window.open('https://chat.zalo.me/', '_blank');
+    alert('Đã tải file ' + safeName + ' về máy và mở Zalo Web.\nTrên máy tính, bạn hãy kéo thả file PDF vừa tải vào cửa sổ Zalo để gửi.');
+  }
+
+  // ===== MỞ TÀI LIỆU TỪ APPS SCRIPT + THANH CÔNG CỤ =====
+  function injectContractExportToolbar(win, docTitle, filePrefix) {
+    var doc = win.document;
+    var style = doc.createElement('style');
+    style.innerHTML =
+      '.cv-export-bar { position: fixed; top: 10px; right: 16px; z-index: 99999; display: flex; gap: 8px; flex-wrap: wrap; ' +
+      'background: rgba(255,255,255,0.96); padding: 8px 10px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.22); ' +
+      'border: 1px solid #d0d7e6; font-family: Segoe UI, system-ui, sans-serif; } ' +
+      '.cv-export-bar button { border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; } ' +
+      '.cv-export-bar button:hover { filter: brightness(0.93); } ' +
+      '.cv-btn-word { background: #1e3fae; } .cv-btn-pdf { background: #ea8429; } ' +
+      '.cv-btn-zalo { background: #0068ff; } .cv-btn-print { background: #137333; } .cv-btn-close { background: #6b7280; } ' +
+      '@media print { .cv-export-bar { display: none !important; } }';
+    doc.head.appendChild(style);
+
+    var bar = doc.createElement('div');
+    bar.className = 'cv-export-bar no-print';
+    bar.innerHTML =
+      '<button type="button" class="cv-btn-word" id="cvBtnWord">📝 Xuất Word (.doc)</button>' +
+      '<button type="button" class="cv-btn-pdf" id="cvBtnPdf">📄 Tải PDF (.pdf)</button>' +
+      '<button type="button" class="cv-btn-zalo" id="cvBtnZalo">📲 Chia sẻ Zalo</button>' +
+      '<button type="button" class="cv-btn-print" id="cvBtnPrint">🖨️ In ấn</button>' +
+      '<button type="button" class="cv-btn-close" id="cvBtnClose">✖ Đóng</button>';
+    doc.body.appendChild(bar);
+
+    var safePrefix = removeDiac(filePrefix || docTitle || 'TaiLieu');
+
+    doc.getElementById('cvBtnPrint').onclick = function() { win.focus(); win.print(); };
+    doc.getElementById('cvBtnClose').onclick = function() { win.close(); };
+
+    function convertFlexSignToTable(root) {
+      root.querySelectorAll('.ky').forEach(function(ky) {
+        var cols = Array.prototype.slice.call(ky.children);
+        if (cols.length >= 2) {
+          var tbl = doc.createElement('table');
+          tbl.style.width = '100%';
+          tbl.style.border = 'none';
+          tbl.style.marginTop = '24px';
+          var tr = doc.createElement('tr');
+          cols.forEach(function(col) {
+            var td = doc.createElement('td');
+            td.style.border = 'none';
+            td.style.textAlign = 'center';
+            td.style.verticalAlign = 'top';
+            td.style.width = Math.round(100 / cols.length) + '%';
+            td.innerHTML = col.innerHTML;
+            tr.appendChild(td);
+          });
+          tbl.appendChild(tr);
+          ky.parentNode.replaceChild(tbl, ky);
+        }
+      });
+    }
+
+    function generateContractPdfBlob() {
+      return new Promise(function(resolve, reject) {
+        function run() {
+          if (typeof win.html2pdf === 'undefined') {
+            return reject(new Error('Chưa tải được thư viện PDF.'));
+          }
+          bar.style.display = 'none';
+          var pageEl = doc.querySelector('.page') || doc.body;
+          Promise.resolve(
+            win.html2pdf().set({
+              margin: 0,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true, logging: false },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            }).from(pageEl).outputPdf('blob')
+          ).then(function(blob) {
+            bar.style.display = 'flex';
+            resolve(blob);
+          }).catch(function(err) {
+            bar.style.display = 'flex';
+            reject(err);
+          });
+        }
+        if (typeof win.html2pdf !== 'undefined') return run();
+        var s = doc.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        s.onload = run;
+        s.onerror = function() { reject(new Error('Không tải được html2pdf trong cửa sổ tài liệu.')); };
+        doc.head.appendChild(s);
+      });
+    }
+
+    doc.getElementById('cvBtnWord').onclick = function() {
+      var clone = doc.body.cloneNode(true);
+      clone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(function(el) { el.remove(); });
+      convertFlexSignToTable(clone);
+      var pageEl = clone.querySelector('.page');
+      var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
+      var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
+        .filter(function(s) { return s.innerHTML.indexOf('.cv-export-bar') < 0; })
+        .map(function(s) { return s.innerHTML; }).join('\n');
+
+      var fullHtml =
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+        'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+        'xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(docTitle) + '</title>' +
+        '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+        '<style>' +
+        '@page WordSection1 { size: 210mm 297mm; margin: 12mm 14mm 12mm 14mm; }' +
+        'div.WordSection1 { page: WordSection1; }' +
+        'body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.45; color: #000; }' +
+        '.page { width: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }' +
+        'table { border-collapse: collapse; }' +
+        'table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; }' +
+        '.center { text-align: center; }' +
+        sourceStyles +
+        '</style></head><body><div class="WordSection1">' + inner + '</div></body></html>';
+
+      var blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = safePrefix + '.doc';
+      doc.body.appendChild(a);
+      a.click();
+      setTimeout(function() { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    };
+
+    doc.getElementById('cvBtnPdf').onclick = function() {
+      generateContractPdfBlob().then(function(blob) {
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url;
+        a.download = safePrefix + '.pdf';
+        doc.body.appendChild(a);
+        a.click();
+        setTimeout(function() { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+      }).catch(function(err) {
+        alert('Lỗi xuất PDF: ' + err.message);
+      });
+    };
+
+    doc.getElementById('cvBtnZalo').onclick = function() {
+      generateContractPdfBlob().then(async function(blob) {
+        var safeName = safePrefix + '.pdf';
+        var file = new File([blob], safeName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: docTitle, text: 'Tài liệu: ' + docTitle });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        doc.body.appendChild(a);
+        a.click();
+        setTimeout(function() { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        window.open('https://chat.zalo.me/', '_blank');
+        alert('Đã tải file ' + safeName + ' về máy và mở Zalo Web.\nHãy kéo thả file PDF vừa tải vào cửa sổ Zalo để gửi.');
+      }).catch(function(err) {
+        alert('Lỗi tạo PDF để chia sẻ Zalo: ' + err.message);
+      });
+    };
+  }
+
+  async function openContractTemplate(templateName, loadingMsg, filePrefix) {
+    if (!selectedRecord) return;
+    try {
+      showMsg(loadingMsg);
+      var maHS = selectedRecord.maHS;
+      var html = await callBackend('getContract', {
+        token: getToken(),
+        maHS: maHS,
+        template: templateName
+      });
+
+      var win = window.open('', '_blank', 'width=960,height=780');
+      if (!win) {
+        showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
+        return;
+      }
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+
+      injectContractExportToolbar(win, filePrefix || 'TaiLieu', (filePrefix || 'TaiLieu') + '_' + maHS);
+      win.focus();
+    } catch (e) {
+      handleApiError(e);
+    }
+  }
+
+  function openHopDong() {
+    openContractTemplate('BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD', 'Đang tải hợp đồng...', 'HDTD_01A');
+  }
+  function openHopDong01B() {
+    openContractTemplate('BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY', 'Đang tải HĐTD 01B (Xe máy)...', 'HDTD_01B_XeMay');
+  }
+  function openToTrinh() {
+    openContractTemplate('BM02_TO_TRINH_THAM_DINH_TIN_DUNG', 'Đang tải tờ trình...', 'ToTrinh_ThamDinh');
+  }
+
+  // ===== QUÉT QR CCCD =====
+  var scanStream = null, scanRAF = null, scanning = false, qrDetector = null, scanBusy = false, lastJsQR = 0, detectErrors = 0, torchOn = false;
+  var scanCanvas = document.createElement('canvas');
+  var scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+  var QR_HINT_DEFAULT = 'Đưa mã QR (góc trên bên phải thẻ) vào khung, cách thẻ khoảng 15-20 cm. Máy tự đọc. Thiếu sáng thì bật 🔦, QR nhỏ thì kéo thanh phóng to.';
+
+  function isCCCDText(t) {
+    var p = String(t || '').replace(/^\uFEFF/, '').trim().split('|');
+    return p.length >= 6 && /^\d{9,12}$/.test(p[0].trim());
+  }
+
+  function toggleQRScanner() { if (scanning) stopQRScanner(); else startQRScanner(); }
+
+  async function tuneCamera(track) {
+    var caps = {};
+    try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
+    var adv = {};
+    if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
+    if (caps.zoom) {
+      var z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.5));
+      adv.zoom = z;
+      var sl = $('qrZoom');
+      sl.min = caps.zoom.min; sl.max = caps.zoom.max; sl.step = caps.zoom.step || 0.1; sl.value = z;
+      $('qrZoomWrap').classList.remove('hidden');
+    }
+    if (caps.torch) $('btnTorch').classList.remove('hidden');
+    if (Object.keys(adv).length) {
+      try { await track.applyConstraints({ advanced: [adv] }); } catch (e) {}
+    }
+  }
+
+  function setZoom(v) {
+    var track = scanStream && scanStream.getVideoTracks()[0];
+    if (track) track.applyConstraints({ advanced: [{ zoom: Number(v) }] }).catch(function() {});
+  }
+  function toggleTorch() {
+    var track = scanStream && scanStream.getVideoTracks()[0];
+    if (!track) return;
+    torchOn = !torchOn;
+    track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function() { torchOn = false; });
+  }
+
+  async function startQRScanner() {
+    if (scanning) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return showMsg('Trình duyệt này không mở được camera. Hãy dùng Chrome hoặc bấm "Chụp / chọn ảnh QR".', true);
+    }
+    $('qrContainer').classList.remove('hidden');
+    $('qrHint').textContent = QR_HINT_DEFAULT;
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
+      });
+      var video = $('qrVideo');
+      video.srcObject = scanStream;
+      await video.play();
+      await tuneCamera(scanStream.getVideoTracks()[0]);
+
+      qrDetector = null; detectErrors = 0;
+      if ('BarcodeDetector' in window) {
+        try { qrDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { qrDetector = null; }
+      }
+      if (!qrDetector && typeof jsQR === 'undefined') throw new Error('Chưa tải được thư viện quét QR.');
+
+      scanning = true; scanBusy = false;
+      scanRAF = requestAnimationFrame(scanLoop);
+    } catch (e) {
+      stopQRScanner();
+      var denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      showMsg(denied ? 'Chưa được cấp quyền camera. Hãy cho phép camera rồi thử lại.'
+                     : 'Không mở được camera: ' + ((e && e.message) || e), true);
+    }
+  }
+
+  function decodeWithJsQR(source, w, h) {
+    var scale = Math.min(1, 1280 / w);
+    var cw = Math.round(w * scale), ch = Math.round(h * scale);
+    scanCanvas.width = cw; scanCanvas.height = ch;
+    scanCtx.drawImage(source, 0, 0, cw, ch);
+    var img = scanCtx.getImageData(0, 0, cw, ch);
+    var r = jsQR(img.data, cw, ch, { inversionAttempts: 'dontInvert' });
+    return r ? r.data : null;
+  }
+
+  async function scanLoop() {
+    if (!scanning) return;
+    var video = $('qrVideo');
+    if (!scanBusy && video.readyState >= 2 && video.videoWidth) {
+      scanBusy = true;
+      try {
+        var text = null;
+        if (qrDetector) {
+          try {
+            var r = await qrDetector.detect(video);
+            detectErrors = 0;
+            if (r.length) text = r[0].rawValue;
+          } catch (e) {
+            if (++detectErrors > 5 && typeof jsQR !== 'undefined') qrDetector = null;
+          }
+        } else if (performance.now() - lastJsQR > 110) {
+          lastJsQR = performance.now();
+          text = decodeWithJsQR(video, video.videoWidth, video.videoHeight);
+        }
+        if (text && scanning) handleScanned(text);
+      } catch (e) {}
+      scanBusy = false;
+    }
+    if (scanning) scanRAF = requestAnimationFrame(scanLoop);
+  }
+
+  function handleScanned(text) {
+    if (!isCCCDText(text)) {
+      $('qrHint').textContent = 'Đã thấy mã QR nhưng không phải mã trên căn cước. Hãy hướng camera vào QR của thẻ.';
+      return;
+    }
+    if (navigator.vibrate) navigator.vibrate(80);
+    var f = document.querySelector('.qr-frame'); if (f) f.classList.add('ok');
+    applyCCCDData(text);
+    stopQRScanner();
+  }
+
+  function stopQRScanner() {
+    scanning = false;
+    if (scanRAF) cancelAnimationFrame(scanRAF);
+    scanRAF = null;
+    if (scanStream) { scanStream.getTracks().forEach(function(t) { t.stop(); }); scanStream = null; }
+    var v = $('qrVideo'); if (v) v.srcObject = null;
+    torchOn = false;
+    $('btnTorch').classList.add('hidden');
+    $('qrZoomWrap').classList.add('hidden');
+    $('qrContainer').classList.add('hidden');
+    var f = document.querySelector('.qr-frame'); if (f) f.classList.remove('ok');
+  }
+  document.addEventListener('visibilitychange', function() { if (document.hidden) stopQRScanner(); });
+
+  async function loadImageSource(file) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      return await new Promise(function(res, rej) {
+        var im = new Image();
+        im.onload = function() { res(im); };
+        im.onerror = function() { rej(new Error('Không mở được ảnh.')); };
+        im.src = URL.createObjectURL(file);
+      });
+    }
+  }
+  function nextTick() { return new Promise(function(r) { setTimeout(r, 0); }); }
+
+  function grayOf(id) {
+    var d = id.data, n = id.width * id.height, g = new Uint8ClampedArray(n);
+    for (var i = 0, j = 0; i < n; i++, j += 4) g[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
+    return g;
+  }
+  function grayToImage(g, w, h) {
+    var out = new ImageData(w, h);
+    for (var i = 0, j = 0; i < g.length; i++, j += 4) {
+      out.data[j] = out.data[j + 1] = out.data[j + 2] = g[i];
+      out.data[j + 3] = 255;
+    }
+    return out;
+  }
+  function stretchGray(g) {
+    var hist = new Uint32Array(256);
+    for (var i = 0; i < g.length; i++) hist[g[i]]++;
+    var n = g.length, lo = 0, hi = 255, c = 0;
+    for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.02) break; }
+    c = 0;
+    for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.02) break; }
+    if (hi - lo < 20) return g;
+    var o = new Uint8ClampedArray(n), k = 255 / (hi - lo);
+    for (var j = 0; j < n; j++) o[j] = (g[j] - lo) * k;
+    return o;
+  }
+  function adaptiveGray(g, w, h) {
+    var r = Math.max(8, Math.round(Math.min(w, h) / 16)), W1 = w + 1;
+    var I = new Float64Array(W1 * (h + 1));
+    for (var y = 0; y < h; y++) {
+      var row = 0;
+      for (var x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; }
+    }
+    var o = new Uint8ClampedArray(w * h);
+    for (var y2 = 0; y2 < h; y2++) {
+      var y0 = Math.max(0, y2 - r), y1 = Math.min(h, y2 + r + 1);
+      for (var x2 = 0; x2 < w; x2++) {
+        var x0 = Math.max(0, x2 - r), x1 = Math.min(w, x2 + r + 1);
+        var area = (x1 - x0) * (y1 - y0);
+        var sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+        o[y2 * w + x2] = g[y2 * w + x2] * area < sum * 0.92 ? 0 : 255;
+      }
+    }
+    return o;
+  }
+
+  function drawRegion(src, W, H, fx, fy, fw, fh, maxSide) {
+    var sx = fx * W, sy = fy * H, sw = fw * W, sh = fh * H;
+    var s = Math.min(2, maxSide / Math.max(sw, sh));
+    var cw = Math.max(1, Math.round(sw * s)), ch = Math.max(1, Math.round(sh * s));
+    scanCanvas.width = cw; scanCanvas.height = ch;
+    scanCtx.imageSmoothingEnabled = true;
+    scanCtx.imageSmoothingQuality = 'high';
+    scanCtx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
+    return { cw: cw, ch: ch };
+  }
+
+  async function decodeQrFromFile(file) {
+    var src = await loadImageSource(file);
+    var W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
+    var detector = null;
+    if ('BarcodeDetector' in window) {
+      try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+    }
+    var hasJs = typeof jsQR !== 'undefined';
+    if (!detector && !hasJs) throw new Error('Chưa tải được thư viện quét QR.');
+
+    var regions = [[0, 0, 1, 1, 1600], [0.4, 0, 0.6, 0.6, 1100], [0, 0, 1, 1, 900]];
+    [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]].forEach(function(p) { regions.push([p[0], p[1], 0.6, 0.6, 1100]); });
+    [0, 0.25, 0.5].forEach(function(y) {
+      [0, 0.25, 0.5].forEach(function(x) { regions.push([x, y, 0.5, 0.5, 900]); });
+    });
+
+    for (var idx = 0; idx < regions.length; idx++) {
+      var reg = regions[idx];
+      await nextTick();
+      var rsz = drawRegion(src, W, H, reg[0], reg[1], reg[2], reg[3], reg[4]);
+      if (detector) {
+        try {
+          var rr = await detector.detect(scanCanvas);
+          if (rr.length) return rr[0].rawValue;
+        } catch (e) {}
+      }
+      if (!hasJs) continue;
+      var raw = scanCtx.getImageData(0, 0, rsz.cw, rsz.ch);
+      var g = grayOf(raw);
+      var variants = [
+        function() { return raw; },
+        function() { return grayToImage(stretchGray(g), rsz.cw, rsz.ch); },
+        function() { return grayToImage(adaptiveGray(stretchGray(g), rsz.cw, rsz.ch), rsz.cw, rsz.ch); }
+      ];
+      for (var vi = 0; vi < variants.length; vi++) {
+        var img = variants[vi]();
+        var qr = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+        if (qr && qr.data) return qr.data;
+      }
+    }
+    throw new Error('Không thấy mã QR trong ảnh.');
+  }
+
+  async function onQrFileChosen(input) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      showMsg('Đang đọc mã QR từ ảnh...');
+      var text = await decodeQrFromFile(file);
+      if (!isCCCDText(text)) return showMsg('Mã QR trong ảnh không phải mã trên căn cước công dân.', true);
+      applyCCCDData(text);
+    } catch (e) {
+      showMsg('Không đọc được QR trong ảnh. Hãy chụp lại gần hơn, đủ sáng, không bị chói và mã QR nằm trọn trong ảnh.', true);
+    }
+  }
+
+  function applyCCCDData(text) {
+    var p = String(text).replace(/^\uFEFF/, '').trim().split('|');
+    if (p.length < 6) return showMsg('Mã QR này không phải mã trên căn cước công dân.', true);
+    $('fCCCD').value = (p[0] || '').trim();
+    $('fHoTen').value = (p[2] || '').trim();
+    var d = (p[3] || '').trim();
+    $('fNgaySinh').value = /^\d{8}$/.test(d) ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d;
+    $('fDiaChi').value = (p[5] || '').trim();
+    $('fCMND').value = (p[1] || '').trim();
+    var gt = (p[4] || '').trim().normalize('NFC');
+    $('fGioiTinh').value = /^nam$/i.test(gt) ? 'Nam' : (/^(nữ|nu)$/i.test(gt) ? 'Nữ' : '');
+    var nc = (p[6] || '').trim();
+    $('fNgayCap').value = /^\d{8}$/.test(nc) ? nc.slice(0, 2) + '/' + nc.slice(2, 4) + '/' + nc.slice(4) : nc;
+    showMsg('Đã đọc thông tin từ QR CCCD.');
+    checkDuplicateCCCD();
+  }
+</script>
+</body>
+</html>
