@@ -226,7 +226,7 @@
     .cfm-icon.danger { background: #fde8e6; border-color: #f6b8b2; }
     .cfm-icon.ask { background: var(--cream); border-color: var(--cream-line); }
 
-    /* Khung xem tài liệu toàn màn hình (Iframe an toàn cùng origin HTTPS) */
+    /* Khung xem tài liệu toàn màn hình */
     #docViewerModal {
       position: fixed;
       inset: 0;
@@ -1344,7 +1344,7 @@
       '<p><b>Số tiền vay:</b> ' + money(r.soTien) + '<br><b>Kỳ hạn:</b> ' + esc(r.kyHan) + ' tháng &nbsp;|&nbsp; <b>Lãi suất:</b> ' + esc(r.laiSuat) + '%/tháng<br>' +
       '<b>Góp hàng tháng:</b> ' + money(r.gopHangThang) + '<br><b>Tổng gốc + lãi:</b> ' + money(tong) + '<br>' +
       '<b>Đáo hạn:</b> ' + esc(fmtDate(r.ngayDaoHan)) + '<br><b>Trạng thái:</b> ' + esc(r.trangThai) + '</p>' +
-      '<div style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">' +
+      '<div class="ky" style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">' +
         '<div style="flex:1;"><b>Bên cho vay</b><br><i>(Ký, ghi rõ họ tên)</i></div>' +
         '<div style="flex:1;"><b>Khách hàng</b><br><i>(Ký, ghi rõ họ tên)</i><br>' +
           (r.chuKy ? '<img src="' + esc(r.chuKy) + '" alt="Chữ ký" style="max-width:180px; margin-top:6px;">' : '') +
@@ -1354,7 +1354,11 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ===== TIỆN ÍCH XUẤT FILE & CHIA SẺ (TỐI ƯU MOBILE + DESKTOP) =====
+  // =====================================================================
+  // ===== TIỆN ÍCH XUẤT FILE & CHIA SẺ =====
+  // File luôn được tải bằng thẻ <a download> => Chrome hiện trong thanh/biểu
+  // tượng "Tải xuống" (Downloads) như mọi file tải thông thường.
+  // =====================================================================
   function removeDiac(str) {
     return String(str || '')
       .normalize('NFD')
@@ -1364,76 +1368,46 @@
       .replace(/[^a-zA-Z0-9._-]/g, '_');
   }
 
-  function downloadBlobMain(blob, filename) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    try { a.click(); } catch (e) {}
-    setTimeout(function() {
-      if (a.parentNode) a.parentNode.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 2500);
-  }
-
   function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|Mobile|Zalo/i.test(navigator.userAgent || '') ||
       (window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
   }
 
+  // Tải file qua thẻ <a download> ở trang chính (top document) để Chrome ghi nhận vào mục Tải xuống.
+  function downloadBlobMain(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) {
+      try { window.open(url, '_blank'); } catch (e2) {}
+    }
+    setTimeout(function() {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 60000);
+  }
+
+  // Luôn tải xuống bằng cơ chế tải của trình duyệt (hiện ở nút Tải xuống của Chrome).
   function saveBlobSmart(blobFactory, filename, mime, ext) {
     var safeName = removeDiac(filename || 'TaiLieu');
     if (ext && safeName.slice(-ext.length).toLowerCase() !== ext.toLowerCase()) safeName += ext;
 
-    var picker = window.showSaveFilePicker;
-    if (!isMobileDevice() && typeof picker === 'function' && window.isSecureContext) {
-      var accept = {};
-      accept[mime || 'application/octet-stream'] = [ext || '.bin'];
-      var pickerPromise;
-      try {
-        pickerPromise = picker.call(window, {
-          suggestedName: safeName,
-          types: [{
-            description: (String(ext || '').replace('.', '').toUpperCase() || 'FILE') + ' File',
-            accept: accept
-          }]
-        });
-      } catch (err) {
-        pickerPromise = null;
-      }
-
-      if (pickerPromise && typeof pickerPromise.then === 'function') {
-        pickerPromise.then(function(handle) {
-          showMsg('Đang xuất ' + safeName + '...');
-          return Promise.resolve(blobFactory()).then(function(blob) {
-            return handle.createWritable().then(function(writable) {
-              return writable.write(blob).then(function() { return writable.close(); });
-            });
-          }).then(function() {
-            showMsg('Đã lưu ' + safeName + '.');
-          });
-        }).catch(function(err) {
-          if (err && err.name === 'AbortError') return;
-          Promise.resolve(blobFactory()).then(function(blob) {
-            downloadBlobMain(blob, safeName);
-            showMsg('Đã xuất ' + safeName + '.');
-          }).catch(function(e2) {
-            showMsg(e2 && e2.message ? e2.message : 'Lỗi xuất file.', true);
-          });
-        });
-        return;
-      }
-    }
-
     showMsg('Đang tạo ' + safeName + '...');
-    Promise.resolve(blobFactory()).then(function(blob) {
-      downloadBlobMain(blob, safeName);
-      showMsg('Đã xuất ' + safeName + '.');
-    }).catch(function(e) {
-      showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true);
-    });
+    Promise.resolve()
+      .then(function() { return blobFactory(); })
+      .then(function(blob) {
+        if (!blob || !blob.size) throw new Error('File tạo ra bị rỗng.');
+        var typed = new Blob([blob], { type: mime || blob.type || 'application/octet-stream' });
+        downloadBlobMain(typed, safeName);
+        showMsg('Đã tải xuống ' + safeName + ' — xem trong mục Tải xuống của trình duyệt.');
+      })
+      .catch(function(e) {
+        showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true);
+      });
   }
 
   function cleanCssForWord(css) {
@@ -1502,6 +1476,31 @@
     );
   }
 
+  // Chuyển các khối ký tên dùng flex thành bảng để Word hiển thị đúng như khi xem
+  function convertFlexSignToTable(root, doc) {
+    root.querySelectorAll('.ky').forEach(function(ky) {
+      var cols = Array.prototype.slice.call(ky.children);
+      if (cols.length >= 2) {
+        var tbl = doc.createElement('table');
+        tbl.style.width = '100%';
+        tbl.style.border = 'none';
+        tbl.style.marginTop = '20pt';
+        var tr = doc.createElement('tr');
+        cols.forEach(function(col) {
+          var td = doc.createElement('td');
+          td.style.border = 'none';
+          td.style.textAlign = 'center';
+          td.style.verticalAlign = 'top';
+          td.style.width = Math.round(100 / cols.length) + '%';
+          td.innerHTML = col.innerHTML;
+          tr.appendChild(td);
+        });
+        tbl.appendChild(tr);
+        ky.parentNode.replaceChild(tbl, ky);
+      }
+    });
+  }
+
   function renderHtml2PdfOnDoc(targetDoc, targetWin, contentEl, opts) {
     opts = opts || {};
     var holder = targetDoc.createElement('div');
@@ -1511,17 +1510,17 @@
 
     var scale = isMobileDevice() ? 1.5 : 2;
     var worker = targetWin.html2pdf().set({
-      margin: opts.margin || [15, 0, 15, 0],
-      image: { type: 'jpeg', quality: isMobileDevice() ? 0.9 : 0.98 },
-      html2canvas: { scale: scale, useCORS: true, logging: false },
+      margin: opts.margin || [20, 0, 20, 0],
+      image: { type: 'jpeg', quality: isMobileDevice() ? 0.92 : 0.98 },
+      html2canvas: { scale: scale, useCORS: true, logging: false, backgroundColor: '#ffffff' },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'] }
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img', '.ky'] }
     }).from(contentEl).outputPdf('blob');
 
     return Promise.race([
       worker,
       new Promise(function(_, reject) {
-        setTimeout(function() { reject(new Error('Quá thời gian tạo PDF. Hãy thử nút In ấn.')); }, 35000);
+        setTimeout(function() { reject(new Error('Quá thời gian tạo PDF. Hãy thử nút In ấn.')); }, 45000);
       })
     ]).finally(function() {
       if (holder.parentNode) holder.parentNode.removeChild(holder);
@@ -1537,6 +1536,9 @@
 
     clone.style.padding = '0';
     clone.style.maxWidth = 'none';
+    clone.style.width = 'auto';
+    clone.style.maxHeight = 'none';
+    clone.style.overflow = 'visible';
     clone.style.boxShadow = 'none';
     clone.style.fontFamily = '"Times New Roman", Times, serif';
     clone.style.fontSize = '10pt';
@@ -1556,6 +1558,9 @@
       rb.style.fontSize = '10pt';
       rb.style.lineHeight = '1.38';
     }
+    clone.querySelectorAll('#receiptBody *').forEach(function(el) {
+      el.style.fontFamily = '"Times New Roman", Times, serif';
+    });
 
     var wrap = document.createElement('div');
     wrap.style.width = '210mm';
@@ -1576,12 +1581,13 @@
     saveBlobSmart(function() {
       var clone = $('receiptBox').cloneNode(true);
       clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
+      convertFlexSignToTable(clone, document);
       var html = buildWordHtml(
         clone.innerHTML,
         'PhieuVay_' + (r.maHS || 'export'),
         '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } #receiptBox h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }'
       );
-      return new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      return new Blob(['\ufeff', html], { type: 'application/msword' });
     }, filename, 'application/msword', '.doc');
   }
 
@@ -1634,7 +1640,7 @@
 
     downloadBlobMain(blob, safeName);
     if (isMobileDevice()) {
-      showMsg('Trình duyệt không chia sẻ file trực tiếp tới Zalo. Đã tải ' + safeName + ' — mở mục Tệp/Downloads và chọn Chia sẻ → Zalo.', true);
+      showMsg('Trình duyệt không chia sẻ file trực tiếp tới Zalo. Đã tải ' + safeName + ' — mở mục Tải xuống và chọn Chia sẻ → Zalo.', true);
     } else {
       window.open('https://chat.zalo.me/', '_blank');
       showMsg('Đã tải ' + safeName + ' và mở Zalo Web. Hãy kéo thả file PDF vào Zalo để gửi.');
@@ -1651,6 +1657,52 @@
     try { return (f && f.contentWindow) ? f.contentWindow : null; } catch (e) { return null; }
   }
 
+  var VIEWER_FIX_CSS =
+    '.page {' +
+      'width: 210mm !important;' +
+      'min-height: 297mm !important;' +
+      'padding: 20mm 15mm 20mm 25mm !important;' +
+      'margin: 12px auto !important;' +
+      'box-sizing: border-box !important;' +
+      'background: #fff !important;' +
+      'font-family: "Times New Roman", Times, serif !important;' +
+      'font-size: 10pt !important;' +
+      'line-height: 1.38 !important;' +
+      'color: #000 !important;' +
+    '}' +
+    '.page p, .page td, .page th, .page li {' +
+      'font-family: "Times New Roman", Times, serif !important;' +
+      'font-size: 10pt !important;' +
+      'line-height: 1.38 !important;' +
+    '}' +
+    '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
+      'font-family: "Times New Roman", Times, serif !important;' +
+      'font-size: 12pt !important;' +
+      'font-weight: bold !important;' +
+      'text-align: center !important;' +
+    '}' +
+    '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
+      'font-family: "Times New Roman", Times, serif !important;' +
+      'font-size: 10pt !important;' +
+      'font-style: italic !important;' +
+    '}' +
+    '.page .section-title, .page .dieu {' +
+      'font-size: 10pt !important;' +
+      'font-weight: bold !important;' +
+    '}' +
+    '@media print {' +
+      '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }' +
+      'html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }' +
+      '.page {' +
+        'width: auto !important;' +
+        'min-height: 0 !important;' +
+        'margin: 0 !important;' +
+        'padding: 0 !important;' +
+        'box-shadow: none !important;' +
+        'border: none !important;' +
+      '}' +
+    '}';
+
   function openDocViewer(html, title, prefix) {
     docViewerState = { title: title || 'Tài liệu', prefix: prefix || 'TaiLieu' };
     $('docViewerTitle').textContent = docViewerState.title + ' — ' + docViewerState.prefix;
@@ -1663,51 +1715,7 @@
       if (!doc.getElementById('cv-font-page-fix')) {
         var fixStyle = doc.createElement('style');
         fixStyle.id = 'cv-font-page-fix';
-        fixStyle.innerHTML =
-          '.page {' +
-            'width: 210mm !important;' +
-            'min-height: 297mm !important;' +
-            'padding: 20mm 15mm 20mm 25mm !important;' +
-            'margin: 12px auto !important;' +
-            'box-sizing: border-box !important;' +
-            'background: #fff !important;' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 10pt !important;' +
-            'line-height: 1.38 !important;' +
-            'color: #000 !important;' +
-          '}' +
-          '.page p, .page td, .page th, .page li {' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 10pt !important;' +
-            'line-height: 1.38 !important;' +
-          '}' +
-          '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 12pt !important;' +
-            'font-weight: bold !important;' +
-            'text-align: center !important;' +
-          '}' +
-          '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 10pt !important;' +
-            'font-style: italic !important;' +
-          '}' +
-          '.page .section-title, .page .dieu {' +
-            'font-size: 10pt !important;' +
-            'font-weight: bold !important;' +
-          '}' +
-          '@media print {' +
-            '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }' +
-            'html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }' +
-            '.page {' +
-              'width: auto !important;' +
-              'min-height: 0 !important;' +
-              'margin: 0 !important;' +
-              'padding: 0 !important;' +
-              'box-shadow: none !important;' +
-              'border: none !important;' +
-            '}' +
-          '}';
+        fixStyle.innerHTML = VIEWER_FIX_CSS;
         doc.head.appendChild(fixStyle);
       }
     };
@@ -1744,30 +1752,6 @@
     });
   }
 
-  function convertFlexSignToTable(root, doc) {
-    root.querySelectorAll('.ky').forEach(function(ky) {
-      var cols = Array.prototype.slice.call(ky.children);
-      if (cols.length >= 2) {
-        var tbl = doc.createElement('table');
-        tbl.style.width = '100%';
-        tbl.style.border = 'none';
-        tbl.style.marginTop = '20pt';
-        var tr = doc.createElement('tr');
-        cols.forEach(function(col) {
-          var td = doc.createElement('td');
-          td.style.border = 'none';
-          td.style.textAlign = 'center';
-          td.style.verticalAlign = 'top';
-          td.style.width = Math.round(100 / cols.length) + '%';
-          td.innerHTML = col.innerHTML;
-          tr.appendChild(td);
-        });
-        tbl.appendChild(tr);
-        ky.parentNode.replaceChild(tbl, ky);
-      }
-    });
-  }
-
   function buildViewerWordBlob() {
     var doc = getViewerDoc();
     if (!doc) throw new Error('Không truy cập được tài liệu.');
@@ -1775,8 +1759,17 @@
     clone.querySelectorAll('script, .cv-export-bar, .no-print').forEach(function(el) { el.remove(); });
     convertFlexSignToTable(clone, doc);
 
-    var pageEl = clone.querySelector('.page');
-    var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
+    var pages = clone.querySelectorAll('.page');
+    var inner;
+    if (pages.length > 1) {
+      inner = Array.prototype.map.call(pages, function(p, i) {
+        return (i > 0 ? '<br clear="all" style="page-break-before:always">' : '') + p.innerHTML;
+      }).join('');
+    } else if (pages.length === 1) {
+      inner = pages[0].innerHTML;
+    } else {
+      inner = clone.innerHTML;
+    }
     inner = inner.replace(/font-size\s*:\s*[^;"']+;?/gi, '');
 
     var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
@@ -1792,7 +1785,7 @@
       ' .page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-size: 10pt !important; font-style: italic !important; } ' +
       ' .page .section-title, .page .dieu { font-size: 10pt !important; font-weight: bold !important; }'
     );
-    return new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
+    return new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
   }
 
   async function generateViewerPdfBlob() {
@@ -1801,52 +1794,58 @@
     var doc = ctxPdf.doc;
     var srcDoc = getViewerDoc() || doc;
 
-    var srcPage = srcDoc.querySelector('.page') || srcDoc.body;
-    var pageClone = srcPage.cloneNode(true);
-    pageClone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(function(el) { el.remove(); });
-    pageClone.querySelectorAll('[style]').forEach(function(el) {
-      if (el.style.fontSize) el.style.fontSize = '';
-    });
-
-    pageClone.style.width = '210mm';
-    pageClone.style.minHeight = 'auto';
-    pageClone.style.margin = '0';
-    pageClone.style.padding = '0 15mm 0 25mm';
-    pageClone.style.boxSizing = 'border-box';
-    pageClone.style.boxShadow = 'none';
-    pageClone.style.background = '#fff';
-    pageClone.style.fontFamily = '"Times New Roman", Times, serif';
-    pageClone.style.fontSize = '10pt';
-    pageClone.style.lineHeight = '1.38';
-    pageClone.style.color = '#000';
+    var srcPages = srcDoc.querySelectorAll('.page');
+    var wrap = doc.createElement('div');
+    wrap.style.width = '210mm';
+    wrap.style.background = '#fff';
 
     var pdfFix = doc.createElement('style');
     pdfFix.innerHTML =
-      '.page, .page p, .page td, .page th, .page li {' +
+      '.cv-pdf-page, .cv-pdf-page p, .cv-pdf-page td, .cv-pdf-page th, .cv-pdf-page li {' +
         'font-family: "Times New Roman", Times, serif !important;' +
         'font-size: 10pt !important;' +
         'line-height: 1.38 !important;' +
         'color: #000 !important;' +
       '}' +
-      '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
+      '.cv-pdf-page .title, .cv-pdf-page .kunn-title, .cv-pdf-page .quoc-hieu, .cv-pdf-page h3 {' +
         'font-size: 12pt !important;' +
         'font-weight: bold !important;' +
         'text-align: center !important;' +
       '}' +
-      '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
+      '.cv-pdf-page .sub-title, .cv-pdf-page .note, .cv-pdf-page .ghi-chu, .cv-pdf-page .bm-no, .cv-pdf-page .brand-sub {' +
         'font-size: 10pt !important;' +
         'font-style: italic !important;' +
       '}' +
-      '.page .section-title, .page .dieu {' +
+      '.cv-pdf-page .section-title, .cv-pdf-page .dieu {' +
         'font-size: 10pt !important;' +
         'font-weight: bold !important;' +
       '}';
-    pageClone.insertBefore(pdfFix, pageClone.firstChild);
+    wrap.appendChild(pdfFix);
 
-    var wrap = doc.createElement('div');
-    wrap.style.width = '210mm';
-    wrap.style.background = '#fff';
-    wrap.appendChild(pageClone);
+    var list = srcPages.length ? Array.prototype.slice.call(srcPages) : [srcDoc.body];
+    list.forEach(function(srcPage, idx) {
+      var pageClone = srcPage.cloneNode(true);
+      pageClone.classList.add('cv-pdf-page');
+      pageClone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(function(el) { el.remove(); });
+      pageClone.querySelectorAll('[style]').forEach(function(el) {
+        if (el.style.fontSize) el.style.fontSize = '';
+      });
+
+      pageClone.style.width = '210mm';
+      pageClone.style.minHeight = 'auto';
+      pageClone.style.margin = '0';
+      pageClone.style.padding = '0 15mm 0 25mm';
+      pageClone.style.boxSizing = 'border-box';
+      pageClone.style.boxShadow = 'none';
+      pageClone.style.border = 'none';
+      pageClone.style.background = '#fff';
+      pageClone.style.fontFamily = '"Times New Roman", Times, serif';
+      pageClone.style.fontSize = '10pt';
+      pageClone.style.lineHeight = '1.38';
+      pageClone.style.color = '#000';
+      if (idx > 0) pageClone.style.pageBreakBefore = 'always';
+      wrap.appendChild(pageClone);
+    });
 
     return await renderHtml2PdfOnDoc(doc, win, wrap, { margin: [20, 0, 20, 0] });
   }
