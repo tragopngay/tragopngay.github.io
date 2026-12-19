@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>mKPI</title>
 
+  <!-- Quan trọng: làm thanh trên cùng màu trắng -->
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
 
@@ -33,7 +37,6 @@
       border: 0;
     }
 
-    /* Màn hình chờ để không bị trắng trang */
     #loader {
       position: fixed;
       inset: 0;
@@ -79,7 +82,7 @@
 
   <iframe
     id="appFrame"
-    src="hhttps://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/execc"
+    src="https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec"
     allow="clipboard-write; fullscreen">
   </iframe>
 
@@ -91,7 +94,6 @@
       loader.classList.add('hide');
     });
 
-    // Phòng trường hợp iframe không bắn load hoặc bị chậm quá lâu
     setTimeout(() => loader.classList.add('hide'), 8000);
   </script>
 </body>
