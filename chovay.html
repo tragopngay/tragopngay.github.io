@@ -6,6 +6,7 @@
   <title>Tài Chính Số - Quản Lý Hồ Sơ ChoVay</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
   <style>
     :root { --navy: #1e3fae; --navy-dark: #172f86; --orange: #ea8429; --orange-dark: #d6741c; --cream: #fdf3d8; --cream-line: #f1dfae; --brown: #6b3a05;
             --primary: #1e3fae; --success: #ea8429; --warning: #b8610a; --gray: #5f6368; --bg: #f3f5fb; --line: #dfe3ea; }
@@ -100,44 +101,14 @@
     .note { font-size: 12px; color: var(--gray); margin: 0 0 10px; }
 
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 20mm 15mm 20mm 25mm;
-      }
+      @page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       body * { visibility: hidden; }
       #receiptModal, #receiptModal * { visibility: visible; }
-      #receiptModal {
-        position: absolute !important;
-        inset: 0 !important;
-        background: #fff !important;
-        padding: 0 !important;
-        display: block !important;
-      }
-      #receiptModal .modal-content, #receiptBox {
-        max-width: none !important;
-        width: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        font-family: "Times New Roman", Times, serif !important;
-        font-size: 10pt !important;
-        line-height: 1.38 !important;
-        color: #000 !important;
-      }
-      #receiptBox h3 {
-        font-family: "Times New Roman", Times, serif !important;
-        font-size: 12pt !important;
-        font-weight: bold !important;
-      }
-      #receiptBody, #receiptBody * {
-        font-family: "Times New Roman", Times, serif !important;
-        font-size: 10pt !important;
-        line-height: 1.38 !important;
-      }
+      #receiptModal { position: absolute !important; inset: 0 !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      #receiptModal .modal-content, #receiptBox { max-width: none !important; width: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; color: #000 !important; }
+      #receiptBox h3 { font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; font-weight: bold !important; }
+      #receiptBody, #receiptBody * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; }
       #receiptModal button, #receiptModal .no-print { display: none !important; }
     }
 
@@ -191,11 +162,10 @@
     .cfm-row b { text-align: right; word-break: break-word; }
     .cfm-flow { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 14px 0 4px; }
     .cfm-ids { font-size: 12.5px; color: var(--gray); text-align: right; padding: 0 0 2px; word-break: break-word; }
-    .cfm-flow .from, .cfm-flow .to { padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 13.5px; max-width: 100%; word-break: break-word; }
+    .cfm-flow .from, .cfm-flow .to { padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 13.5px; max-width: 100%; word-break: break-word; width: 100%; text-align: center; }
     .cfm-flow .from { background: #e8eaed; color: #3c4043; }
     .cfm-flow .to { background: var(--cream); border: 1.5px solid var(--orange); color: var(--brown); }
     .cfm-flow .arrow { color: var(--orange); font-size: 18px; font-weight: 800; line-height: 1; transform: rotate(90deg); margin: 4px 0; }
-    .cfm-flow .from, .cfm-flow .to { width: 100%; text-align: center; }
     .cfm-note { font-size: 12.5px; color: var(--gray); margin: 10px 0 0; }
     .cfm-actions { display: flex; gap: 8px; margin-top: 18px; }
     .cfm-actions button { flex: 1; min-height: 44px; }
@@ -214,9 +184,7 @@
 
     #transferModal.hidden, #confirmModal.hidden { display: none !important; }
 
-    input:not([type="range"]):not([type="file"]):not([type="hidden"]), select {
-      background: #fff; border: 1.5px solid #d3d8e2; color: #1f2430; border-radius: 10px;
-      box-shadow: 0 1px 2px rgba(16,24,40,.05); -webkit-font-smoothing: antialiased; }
+    input:not([type="range"]):not([type="file"]):not([type="hidden"]), select { background: #fff; border: 1.5px solid #d3d8e2; color: #1f2430; border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.05); -webkit-font-smoothing: antialiased; }
     input:not([type="range"]):not([type="file"]):not([type="hidden"]):hover:not(:disabled), select:hover:not(:disabled) { border-color: #b8c0d0; }
     input:not([type="range"]):not([type="file"]):not([type="hidden"]):focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(234,132,41,.18); }
     input:disabled, select:disabled { background: #fff; color: #2b3140; -webkit-text-fill-color: #2b3140; opacity: 1; border-color: #dfe3ea; box-shadow: none; cursor: default; }
@@ -226,54 +194,13 @@
     .cfm-icon.danger { background: #fde8e6; border-color: #f6b8b2; }
     .cfm-icon.ask { background: var(--cream); border-color: var(--cream-line); }
 
-    /* Khung xem tài liệu toàn màn hình (Iframe an toàn cùng origin HTTPS) */
-    #docViewerModal {
-      position: fixed;
-      inset: 0;
-      z-index: 1300;
-      background: rgba(15,25,70,0.78);
-      display: flex;
-      flex-direction: column;
-      padding: 0;
-    }
-    #docViewerBar {
-      background: #1e3fae;
-      color: #fff;
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex: none;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }
-    #docViewerTitle {
-      font-weight: 800;
-      font-size: 14px;
-      color: #fff;
-    }
-    #docViewerActions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    #docViewerActions button {
-      min-height: 36px;
-      padding: 0 14px;
-      font-size: 13px;
-      border-radius: 8px;
-    }
-    #docViewerFrame {
-      flex: 1;
-      width: 100%;
-      border: none;
-      background: #e8e8e8;
-      display: block;
-    }
-    @media print {
-      #docViewerModal, #docViewerModal * { display: none !important; visibility: hidden !important; }
-    }
+    #docViewerModal { position: fixed; inset: 0; z-index: 1300; background: rgba(15,25,70,0.78); display: flex; flex-direction: column; padding: 0; }
+    #docViewerBar { background: #1e3fae; color: #fff; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex: none; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+    #docViewerTitle { font-weight: 800; font-size: 14px; color: #fff; }
+    #docViewerActions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #docViewerActions button { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
+    #docViewerFrame { flex: 1; width: 100%; border: none; background: #e8e8e8; display: block; }
+    @media print { #docViewerModal, #docViewerModal * { display: none !important; visibility: hidden !important; } }
   </style>
 </head>
 <body>
@@ -462,7 +389,7 @@
     <h3 style="text-align:center; border-bottom:1px solid #eee; padding-bottom:10px;">PHIẾU ĐỀ NGHỊ VAY KIÊM HỢP ĐỒNG</h3>
     <div id="receiptBody" style="font-size:10pt; line-height:1.38;"></div>
     <div class="no-print" style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
-      <button type="button" class="btn-navy" style="flex:1;" onclick="exportReceiptWord()">📝 Xuất Word</button>
+      <button type="button" class="btn-navy" style="flex:1;" onclick="exportReceiptDocx()">📝 Xuất Word (.docx)</button>
       <button type="button" class="btn-primary" style="flex:1;" onclick="exportReceiptPDF()">📄 Tải PDF</button>
       <button type="button" class="btn-zalo" style="flex:1;" onclick="shareReceiptZalo()">📲 Chia sẻ Zalo</button>
       <button type="button" class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ In ấn</button>
@@ -471,12 +398,11 @@
   </div>
 </div>
 
-<!-- KHUNG XEM TÀI LIỆU TOÀN MÀN HÌNH -->
 <div id="docViewerModal" class="hidden">
   <div id="docViewerBar" class="no-print">
     <div id="docViewerTitle">Tài liệu</div>
     <div id="docViewerActions">
-      <button type="button" class="btn-navy" onclick="viewerExportWord()">📝 Xuất Word (.doc)</button>
+      <button type="button" class="btn-navy" onclick="viewerExportDocx()">📝 Xuất Word (.docx)</button>
       <button type="button" class="btn-orange" onclick="viewerExportPDF()">📄 Tải PDF (.pdf)</button>
       <button type="button" class="btn-zalo" onclick="viewerShareZalo()">📲 Chia sẻ Zalo</button>
       <button type="button" class="btn-primary" onclick="viewerPrint()">🖨️ In ấn</button>
@@ -491,10 +417,8 @@
     try {
       var el = document.getElementById('noticeText');
       if (el) el.textContent = 'Lỗi JavaScript: ' + msg + ' (dòng ' + line + ', cột ' + col + ')';
-      var nv = document.getElementById('noticeView');
-      if (nv) nv.classList.remove('hidden');
-      var av = document.getElementById('appView');
-      if (av) av.classList.add('hidden');
+      var nv = document.getElementById('noticeView'); if (nv) nv.classList.remove('hidden');
+      var av = document.getElementById('appView'); if (av) av.classList.add('hidden');
     } catch (e) {}
   };
 
@@ -510,7 +434,7 @@
   let isSigDirty = false;
   let page = 1;
   const expanded = new Set();
-  let docViewerState = { title: '', prefix: '' };
+  let docViewerState = { title: '', prefix: '', template: '' };
 
   const $ = function(id) { return document.getElementById(id); };
   const money = function(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' đ'; };
@@ -538,7 +462,7 @@
     return s;
   }
 
-  // ===== CHỮ KÝ =====
+  /* ===== CHỮ KÝ ===== */
   var canvas = $('sigCanvas');
   var ctx = canvas.getContext('2d');
   var drawing = false;
@@ -589,7 +513,7 @@
     img.src = url;
   }
 
-  // ===== GỌI BACKEND =====
+  /* ===== GỌI BACKEND ===== */
   function callBackend(action, payload) {
     payload = payload || {};
     return new Promise(function(resolve, reject) {
@@ -610,11 +534,11 @@
         else if (action === 'transferCustomer') runner.transferCustomer(payload.token, payload.cccd, payload.newOwner);
         else if (action === 'checkCCCD') runner.checkCCCD(payload.token, payload.cccd);
         else if (action === 'getContract') runner.getContract(payload.token, payload.maHS, payload.template);
+        else if (action === 'getContractDocx') runner.getContractDocx(payload.token, payload.maHS, payload.template);
+        else if (action === 'getContractPdf') runner.getContractPdf(payload.token, payload.maHS, payload.template);
         else reject(new Error('Hành động không hợp lệ.'));
       } else {
-        if (!GAS_API_URL || GAS_API_URL.indexOf('/exec') < 0) {
-          return reject(new Error('Link Web App (/exec) không hợp lệ.'));
-        }
+        if (!GAS_API_URL || GAS_API_URL.indexOf('/exec') < 0) return reject(new Error('Link Web App (/exec) không hợp lệ.'));
         fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -641,9 +565,8 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ===== PHIÊN LÀM VIỆC =====
+  /* ===== PHIÊN ===== */
   var API_PREFIX = 'https://script.google.com/macros/s/';
-
   function takeTokenFromUrl() {
     var hash = location.hash || '';
     var mt = hash.match(/[#&]t=([^&]+)/);
@@ -653,19 +576,15 @@
       var u = decodeURIComponent(mu[1]);
       if (u.indexOf(API_PREFIX) === 0) ssSet('APP_API', u);
     }
-    if (mt || mu) {
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    }
+    if (mt || mu) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
     GAS_API_URL = ssGet('APP_API') || DEFAULT_API_URL;
     return ssGet('APP_TOKEN');
   }
-
   function showNotice(text) {
     $('appView').classList.add('hidden');
     $('noticeView').classList.remove('hidden');
     $('noticeText').textContent = text;
   }
-
   async function goBackToApp() {
     stopQRScanner();
     closeDocViewer();
@@ -689,9 +608,7 @@
       var t = takeTokenFromUrl();
       if (t) loadAppData(t);
       else showNotice('Chưa có phiên làm việc. Hãy quay về hệ thống và bấm menu "Cho Vay" để mở lại.');
-    } catch (e) {
-      showNotice('Lỗi khởi tạo: ' + e.message);
-    }
+    } catch (e) { showNotice('Lỗi khởi tạo: ' + e.message); }
   });
 
   async function loadAppData(token) {
@@ -714,16 +631,13 @@
       showNotice(String(e.message).replace('UNAUTHORIZED: ', '') + ' — Hãy quay về hệ thống và mở lại menu "Cho Vay".');
     }
   }
-
   function applyData(data) {
     currentUser = data.user;
     allRecords = data.records || [];
     updateStats();
     renderTable();
   }
-
   function getToken() { return ssGet('APP_TOKEN'); }
-
   function handleApiError(e) {
     if (String(e.message).indexOf('UNAUTHORIZED') === 0) {
       ssDel('APP_TOKEN');
@@ -733,22 +647,19 @@
     }
   }
 
-  // ===== THỐNG KÊ & BẢNG =====
+  /* ===== THỐNG KÊ & BẢNG ===== */
   function updateStats() {
     $('statCount').textContent = allRecords.length;
-    var disbursed = allRecords
-      .filter(function(r) { return r.trangThai === 'Đã giải ngân'; })
+    var disbursed = allRecords.filter(function(r) { return r.trangThai === 'Đã giải ngân'; })
       .reduce(function(s, r) { return s + (Number(r.soTien) || 0); }, 0);
     $('statDisbursed').textContent = money(disbursed);
     $('statPending').textContent = allRecords.filter(function(r) { return r.trangThai === 'Chờ duyệt'; }).length;
   }
-
   function badgeClass(st) {
     return st === 'Chờ duyệt' ? 'st-wait' :
            st === 'Đã giải ngân' ? 'st-ok' :
            st === 'Từ chối' ? 'st-no' : 'st-done';
   }
-
   function gotoPage(p) { page = p; renderTable(); }
 
   function renderTable() {
@@ -837,7 +748,7 @@
     renderTable();
   }
 
-  // ===== Ô SỐ TIỀN =====
+  /* ===== Ô SỐ TIỀN ===== */
   function dotThousands(digits) { return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function getSoTien() { return Number(String($('fSoTien').value).replace(/\D/g, '')) || 0; }
   function fmtMoneyInput(n) { n = Number(n) || 0; return n > 0 ? dotThousands(String(Math.round(n))) : ''; }
@@ -855,7 +766,7 @@
     calcInstallment();
   }
 
-  // ===== FORM =====
+  /* ===== FORM ===== */
   var FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
 
   function fillForm(r) {
@@ -873,9 +784,7 @@
   }
 
   function resetForm() {
-    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(function(id) {
-      $(id).value = '';
-    });
+    ['fMaHS', 'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien'].forEach(function(id) { $(id).value = ''; });
     $('fIsReloan').value = 'false';
     $('fKyHan').value = '12';
     $('fLaiSuat').value = '1.5';
@@ -928,25 +837,12 @@
   }
 
   function onBtnSua() { if (selectedRecord) setMode('EDIT'); }
-
   function onBtnKhong() {
-    if (formMode === 'EDIT' && selectedRecord) {
-      fillForm(selectedRecord);
-      setMode('VIEW');
-    } else {
-      selectedRecord = null;
-      resetForm();
-      setMode('NEW');
-      renderTable();
-    }
+    if (formMode === 'EDIT' && selectedRecord) { fillForm(selectedRecord); setMode('VIEW'); }
+    else { selectedRecord = null; resetForm(); setMode('NEW'); renderTable(); }
   }
-
   function onBtnThoat() {
-    stopQRScanner();
-    selectedRecord = null;
-    resetForm();
-    setMode('NEW');
-    renderTable();
+    stopQRScanner(); selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
   }
 
   async function onBtnLuu() {
@@ -960,8 +856,7 @@
     var record = {
       maHS: $('fMaHS').value || '',
       isReloan: $('fIsReloan').value === 'true',
-      soCCCD: soCCCD,
-      hoTen: hoTen,
+      soCCCD: soCCCD, hoTen: hoTen,
       ngaySinh: $('fNgaySinh').value.trim(),
       soDienThoai: $('fSDT').value.trim(),
       diaChi: $('fDiaChi').value.trim(),
@@ -986,8 +881,7 @@
         var okNew = await confirmDialog({
           icon: '➕',
           title: 'Tạo khoản vay mới?',
-          okText: 'Tạo mới',
-          cancelText: 'Hủy',
+          okText: 'Tạo mới', cancelText: 'Hủy',
           html: '<p class="cfm-note" style="margin:0 0 6px; color:#3c4043; font-size:13.5px;">' + esc(data.message) + '</p><p class="cfm-note">Bạn có muốn tạo khoản vay mới cho khách hàng này không?</p>'
         });
         if (!okNew) {
@@ -1007,11 +901,8 @@
   async function onBtnXoa() {
     if (!selectedRecord) return;
     var okDel = await confirmDialog({
-      icon: '🗑️',
-      title: 'Xác nhận xóa hồ sơ',
-      danger: true,
-      okText: 'Xóa',
-      cancelText: 'Hủy',
+      icon: '🗑️', title: 'Xác nhận xóa hồ sơ', danger: true,
+      okText: 'Xóa', cancelText: 'Hủy',
       html: loanSummary(selectedRecord) + '<p class="cfm-note">Hồ sơ sẽ bị xóa khỏi hệ thống và <b>không thể khôi phục</b>.</p>'
     });
     if (!okDel) return;
@@ -1037,8 +928,7 @@
     $('fCMND').value = cleanVal(r.cmndCu);
     $('fNgayCap').value = fmtDate(cleanVal(r.ngayCap));
     $('fIsReloan').value = 'true';
-    setMode('NEW');
-    renderTable();
+    setMode('NEW'); renderTable();
     showMsg('Đã chép thông tin khách. Nhập số tiền, kỳ hạn và ký tên cho khoản vay mới.');
   }
 
@@ -1049,8 +939,7 @@
       icon: reject ? '⛔' : '✅',
       title: reject ? 'Xác nhận từ chối hồ sơ' : 'Xác nhận duyệt giải ngân',
       danger: reject,
-      okText: reject ? 'Từ chối' : 'Duyệt',
-      cancelText: 'Hủy',
+      okText: reject ? 'Từ chối' : 'Duyệt', cancelText: 'Hủy',
       html: loanSummary(selectedRecord)
     });
     if (!okApr) return;
@@ -1077,7 +966,7 @@
       '</div>';
   }
 
-  // ===== HỘP THOẠI XÁC NHẬN =====
+  /* ===== HỘP THOẠI XÁC NHẬN ===== */
   function confirmDialog(opts) {
     opts = opts || {};
     var icon = opts.icon || '❓';
@@ -1098,10 +987,7 @@
       $('cfmIcon').classList.toggle('danger', danger);
 
       var onKey = function(e) {
-        if (e.key === 'Escape') {
-          e.preventDefault(); e.stopPropagation();
-          done(false);
-        }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
       };
       function done(v) {
         modal.classList.add('hidden');
@@ -1118,7 +1004,7 @@
     });
   }
 
-  // ===== CHUYỂN KHÁCH HÀNG =====
+  /* ===== CHUYỂN KHÁCH HÀNG ===== */
   var ctvList = null, trfItems = [], trfSelected = '', trfActive = -1;
 
   function sameUserName(a, b) {
@@ -1147,52 +1033,32 @@
 
     try {
       if (!ctvList) ctvList = await callBackend('getUsers', { token: getToken() });
-      var list = ctvList.filter(function(u) {
-        return /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao);
-      });
-      trfItems = list.map(function(u) {
-        return {
-          username: u.username,
-          text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username
-        };
-      });
+      var list = ctvList.filter(function(u) { return /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao); });
+      trfItems = list.map(function(u) { return { username: u.username, text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username }; });
       $('trfInput').disabled = !list.length;
       $('trfInput').placeholder = list.length ? 'Gõ hoặc chọn ID CTV...' : 'Không có CTV nào khác';
       $('btnTrfOk').disabled = !list.length;
       if (list.length) $('trfInput').focus();
-    } catch (e) {
-      closeTransferModal();
-      handleApiError(e);
-    }
+    } catch (e) { closeTransferModal(); handleApiError(e); }
   }
 
   function resolveTransferTarget() {
     if (trfSelected) return trfSelected;
     var v = $('trfInput').value.trim();
-    var hit = trfItems.find(function(it) {
-      return sameUserName(it.username, v) || it.text === v;
-    });
+    var hit = trfItems.find(function(it) { return sameUserName(it.username, v) || it.text === v; });
     return hit ? hit.username : '';
   }
-
   function noDiac(s) {
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
   }
-  function hideTrfList() {
-    $('trfList').classList.add('hidden');
-    $('trfInput').setAttribute('aria-expanded', 'false');
-    trfActive = -1;
-  }
+  function hideTrfList() { $('trfList').classList.add('hidden'); $('trfInput').setAttribute('aria-expanded', 'false'); trfActive = -1; }
   function showTrfList() {
-    var inp = $('trfInput');
-    if (inp.disabled) return;
+    var inp = $('trfInput'); if (inp.disabled) return;
     var picked = trfItems.find(function(it) { return it.username === trfSelected; });
     var q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());
     var rows = trfItems.filter(function(it) { return !q || noDiac(it.text).indexOf(q) >= 0; });
     $('trfList').innerHTML = rows.length
-      ? rows.map(function(it) {
-          return '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>';
-        }).join('')
+      ? rows.map(function(it) { return '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>'; }).join('')
       : '<div class="combo-empty">Không tìm thấy CTV phù hợp</div>';
     trfActive = -1;
     $('trfList').classList.remove('hidden');
@@ -1212,7 +1078,6 @@
     els.forEach(function(el, i) { el.classList.toggle('active', i === trfActive); });
     els[trfActive].scrollIntoView({ block: 'nearest' });
   }
-
   $('trfInput').addEventListener('focus', showTrfList);
   $('trfInput').addEventListener('click', showTrfList);
   $('trfInput').addEventListener('input', function() { trfSelected = ''; showTrfList(); });
@@ -1227,27 +1092,21 @@
     } else if (e.key === 'Escape') hideTrfList();
   });
   $('trfList').addEventListener('mousedown', function(e) {
-    var el = e.target.closest('[data-u]');
-    if (!el) return;
-    e.preventDefault();
-    pickTrf(el.dataset.u);
+    var el = e.target.closest('[data-u]'); if (!el) return;
+    e.preventDefault(); pickTrf(el.dataset.u);
   });
-  document.addEventListener('mousedown', function(e) {
-    if (!e.target.closest('.combo')) hideTrfList();
-  });
+  document.addEventListener('mousedown', function(e) { if (!e.target.closest('.combo')) hideTrfList(); });
 
   function closeTransferModal() {
     $('transferModal').classList.add('hidden');
     $('transferModal').style.display = '';
   }
-
   async function confirmTransfer() {
     var r = selectedRecord;
     var newOwner = resolveTransferTarget();
     if (!r) return;
     if (!newOwner) return alert('Vui lòng chọn CTV nhận khách hàng từ danh sách (gõ ID rồi chọn).');
     var label = $('trfInput').value.trim();
-
     var normId = function(s) { return String(s || '').replace(/^0+/, ''); };
     var loans = allRecords.filter(function(x) { return normId(x.soCCCD) === normId(r.soCCCD); });
     var cur = (ctvList || []).find(function(u) { return sameUserName(u.username, r.nguoiTao); });
@@ -1260,10 +1119,7 @@
     $('transferModal').style.display = 'none';
 
     var ok = await confirmDialog({
-      icon: '🔁',
-      title: 'Xác nhận chuyển khách hàng',
-      okText: 'Đồng ý',
-      cancelText: 'Hủy',
+      icon: '🔁', title: 'Xác nhận chuyển khách hàng', okText: 'Đồng ý', cancelText: 'Hủy',
       html:
         '<div class="cfm-summary">' +
           '<div class="cfm-row"><span>Khách hàng</span><b>' + esc(r.hoTen) + '</b></div>' +
@@ -1274,12 +1130,7 @@
         '<div class="cfm-flow"><div class="from">' + esc(fromLabel) + '</div><div class="arrow">➜</div><div class="to">' + esc(label) + '</div></div>' +
         '<p class="cfm-note">CTV nhận sẽ trở thành người tạo/quản lý của tất cả khoản vay trên.</p>'
     });
-    if (!ok) {
-      $('transferModal').style.display = '';
-      $('transferModal').classList.remove('hidden');
-      $('btnTrfOk').focus();
-      return;
-    }
+    if (!ok) { $('transferModal').style.display = ''; $('transferModal').classList.remove('hidden'); $('btnTrfOk').focus(); return; }
 
     $('btnTrfOk').disabled = true;
     try {
@@ -1288,15 +1139,11 @@
       applyData(data);
       selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
       showMsg('Đã chuyển ' + data.transferred + ' khoản vay của khách ' + r.hoTen + ' sang ' + (data.toLabel || label) + '.');
-    } catch (e) {
-      closeTransferModal();
-      handleApiError(e);
-    } finally {
-      $('btnTrfOk').disabled = false;
-    }
+    } catch (e) { closeTransferModal(); handleApiError(e); }
+    finally { $('btnTrfOk').disabled = false; }
   }
 
-  // ===== KIỂM TRA TRÙNG CCCD =====
+  /* ===== KIỂM TRA TRÙNG CCCD ===== */
   var cccdCheckSeq = 0;
   async function checkDuplicateCCCD() {
     if (formMode !== 'NEW' || $('fIsReloan').value === 'true') return;
@@ -1304,12 +1151,8 @@
     if (!/^\d{9,12}$/.test(cccd)) return;
     var seq = ++cccdCheckSeq;
     var res;
-    try {
-      res = await callBackend('checkCCCD', { token: getToken(), cccd: cccd });
-    } catch (e) {
-      if (String(e.message).indexOf('UNAUTHORIZED') === 0) handleApiError(e);
-      return;
-    }
+    try { res = await callBackend('checkCCCD', { token: getToken(), cccd: cccd }); }
+    catch (e) { if (String(e.message).indexOf('UNAUTHORIZED') === 0) handleApiError(e); return; }
     if (seq !== cccdCheckSeq || formMode !== 'NEW' || $('fCCCD').value.trim() !== cccd) return;
     if (!res || !res.exists) return;
 
@@ -1329,7 +1172,129 @@
   }
   $('fCCCD').addEventListener('change', checkDuplicateCCCD);
 
-  // ===== PHIẾU VAY =====
+  /* ===== QR SCANNER ===== */
+  var qrStream = null, qrRafId = null, qrTrack = null, qrZoomTrack = null;
+
+  async function toggleQRScanner() {
+    var c = $('qrContainer');
+    if (!c.classList.contains('hidden')) { stopQRScanner(); return; }
+    startQRScanner();
+  }
+  async function startQRScanner() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showMsg('Trình duyệt không hỗ trợ camera.', true);
+      }
+      $('qrContainer').classList.remove('hidden');
+      $('qrHint').textContent = 'Đưa CCCD vào khung để quét...';
+      qrStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      var video = $('qrVideo');
+      video.srcObject = qrStream;
+      await video.play();
+      qrTrack = qrStream.getVideoTracks()[0];
+      try {
+        var caps = qrTrack.getCapabilities ? qrTrack.getCapabilities() : {};
+        if (caps.torch) $('btnTorch').classList.remove('hidden');
+        if (caps.zoom) {
+          qrZoomTrack = qrTrack;
+          $('qrZoomWrap').classList.remove('hidden');
+          var zEl = $('qrZoom');
+          zEl.min = caps.zoom.min || 1;
+          zEl.max = caps.zoom.max || 4;
+          zEl.value = caps.zoom.min || 1;
+        }
+      } catch (e) {}
+      startQRLoop();
+    } catch (e) {
+      $('qrContainer').classList.add('hidden');
+      showMsg('Không mở được camera: ' + (e.message || e), true);
+    }
+  }
+  function startQRLoop() {
+    var video = $('qrVideo');
+    var cv = document.createElement('canvas');
+    var cx = cv.getContext('2d', { willReadFrequently: true });
+    var lastTick = 0;
+    function tick(ts) {
+      if (!qrStream) return;
+      if (ts - lastTick > 200 && video.readyState === 4 && video.videoWidth) {
+        lastTick = ts;
+        cv.width = video.videoWidth; cv.height = video.videoHeight;
+        cx.drawImage(video, 0, 0);
+        var img = cx.getImageData(0, 0, cv.width, cv.height);
+        var code = (typeof jsQR !== 'undefined') ? jsQR(img.data, img.width, img.height) : null;
+        if (code && code.data) { handleQRRaw(code.data); stopQRScanner(); return; }
+      }
+      qrRafId = requestAnimationFrame(tick);
+    }
+    qrRafId = requestAnimationFrame(tick);
+  }
+  function stopQRScanner() {
+    if (qrRafId) { cancelAnimationFrame(qrRafId); qrRafId = null; }
+    if (qrStream) { try { qrStream.getTracks().forEach(function(t) { t.stop(); }); } catch (e) {} qrStream = null; }
+    var v = $('qrVideo'); if (v) v.srcObject = null;
+    $('qrContainer').classList.add('hidden');
+    $('btnTorch').classList.add('hidden');
+    $('qrZoomWrap').classList.add('hidden');
+    qrTrack = null; qrZoomTrack = null;
+  }
+  function toggleTorch() {
+    if (!qrTrack) return;
+    try {
+      var cap = qrTrack.getCapabilities ? qrTrack.getCapabilities() : {};
+      if (!cap.torch) return;
+      var cur = qrTrack.getSettings ? qrTrack.getSettings() : {};
+      qrTrack.applyConstraints({ advanced: [{ torch: !(cur.torch || false) }] });
+    } catch (e) {}
+  }
+  function setZoom(v) {
+    if (!qrZoomTrack) return;
+    try { qrZoomTrack.applyConstraints({ advanced: [{ zoom: Number(v) }] }); } catch (e) {}
+  }
+  function onQrFileChosen(input) {
+    var file = input.files && input.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        var cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
+        var d = cx.getImageData(0, 0, c.width, c.height);
+        var code = (typeof jsQR !== 'undefined') ? jsQR(d.data, d.width, d.height) : null;
+        if (code && code.data) handleQRRaw(code.data);
+        else showMsg('Không đọc được mã QR trong ảnh. Hãy thử ảnh khác rõ hơn.', true);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+  function handleQRRaw(raw) {
+    var text = String(raw || '');
+    var parts = text.split('|');
+    try {
+      if (parts.length >= 5 && /^\d{9,12}$/.test(parts[1])) {
+        $('fCCCD').value = parts[1];
+        $('fHoTen').value = parts[2] || '';
+        $('fNgaySinh').value = parts[3] || '';
+        $('fGioiTinh').value = (parts[4] === 'Nam' || parts[4] === 'Nữ') ? parts[4] : '';
+        if (parts[5]) $('fDiaChi').value = parts[5];
+        if (parts[6] && /^\d{2}\/\d{2}\/\d{4}$/.test(parts[6])) $('fNgayCap').value = parts[6];
+      } else if (/^\d{9,12}$/.test(text.trim())) {
+        $('fCCCD').value = text.trim();
+      } else {
+        var m = text.match(/\b\d{9,12}\b/);
+        if (m) $('fCCCD').value = m[0];
+      }
+      showMsg('Đã quét QR.');
+      checkDuplicateCCCD();
+    } catch (e) { showMsg('Không xử lý được dữ liệu QR: ' + e.message, true); }
+  }
+
+  /* ===== PHIẾU VAY ===== */
   function openReceiptModal() {
     var r = selectedRecord; if (!r) return;
     var tong = r.gopHangThang * r.kyHan;
@@ -1344,7 +1309,7 @@
       '<p><b>Số tiền vay:</b> ' + money(r.soTien) + '<br><b>Kỳ hạn:</b> ' + esc(r.kyHan) + ' tháng &nbsp;|&nbsp; <b>Lãi suất:</b> ' + esc(r.laiSuat) + '%/tháng<br>' +
       '<b>Góp hàng tháng:</b> ' + money(r.gopHangThang) + '<br><b>Tổng gốc + lãi:</b> ' + money(tong) + '<br>' +
       '<b>Đáo hạn:</b> ' + esc(fmtDate(r.ngayDaoHan)) + '<br><b>Trạng thái:</b> ' + esc(r.trangThai) + '</p>' +
-      '<div style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">' +
+      '<div class="ky" style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">' +
         '<div style="flex:1;"><b>Bên cho vay</b><br><i>(Ký, ghi rõ họ tên)</i></div>' +
         '<div style="flex:1;"><b>Khách hàng</b><br><i>(Ký, ghi rõ họ tên)</i><br>' +
           (r.chuKy ? '<img src="' + esc(r.chuKy) + '" alt="Chữ ký" style="max-width:180px; margin-top:6px;">' : '') +
@@ -1354,54 +1319,90 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ===== TIỆN ÍCH XUẤT FILE & CHIA SẺ (HIỆN CHROME DOWNLOADS + GIỮ ĐỊNH DẠNG) =====
+  /* ===== TIỆN ÍCH FILE ===== */
   function removeDiac(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .replace(/[^a-zA-Z0-9._-]/g, '_');
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9._-]/g, '_');
   }
-
-  function downloadBlobMain(blob, filename) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.rel = 'noopener';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-    setTimeout(function() {
-      if (a.parentNode) a.parentNode.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 4000);
-  }
-
   function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|Mobile|Zalo/i.test(navigator.userAgent || '') ||
       (window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
   }
-
-  // Luôn tải qua <a download> để Chrome hiển thị file trên phím Tải xuống (không dùng showSaveFilePicker)
-  function saveBlobSmart(blobFactory, filename) {
+  function downloadBlobMain(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) { try { window.open(url, '_blank'); } catch (e2) {} }
+    setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 60000);
+  }
+  function saveBlobSmart(blobFactory, filename, mime, ext) {
     var safeName = removeDiac(filename || 'TaiLieu');
+    if (ext && safeName.slice(-ext.length).toLowerCase() !== ext.toLowerCase()) safeName += ext;
     showMsg('Đang tạo ' + safeName + '...');
-    Promise.resolve(blobFactory()).then(function(blob) {
-      downloadBlobMain(blob, safeName);
-      showMsg('Đã tải ' + safeName + ' — xem tại nút Tải xuống của Chrome.');
-    }).catch(function(e) {
-      showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true);
-    });
+    Promise.resolve().then(function() { return blobFactory(); })
+      .then(function(blob) {
+        if (!blob || !blob.size) throw new Error('File tạo ra bị rỗng.');
+        var typed = new Blob([blob], { type: mime || blob.type || 'application/octet-stream' });
+        downloadBlobMain(typed, safeName);
+        showMsg('Đã tải xuống ' + safeName + ' — xem trong mục Tải xuống của trình duyệt.');
+      })
+      .catch(function(e) { showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true); });
   }
 
+  /* ===== XUẤT TỪ TEMPLATE (MỚI) ===== */
+  function base64ToBlob(b64, mime) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+  function detectKindFromTemplate(t) {
+    t = t || '';
+    if (t.indexOf('BM02') >= 0) return 'totrinh';
+    if (t.indexOf('01B') >= 0) return '01b';
+    return '01a';
+  }
+  async function downloadContractFromTemplate(kind) {
+    if (!selectedRecord) return;
+    var templateName =
+      kind === 'totrinh' ? 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG' :
+      kind === '01b'     ? 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY' :
+                           'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
+    try {
+      showMsg('Đang tạo file Word từ mẫu gốc...');
+      var res = await callBackend('getContractDocx', {
+        token: getToken(), maHS: selectedRecord.maHS, template: templateName
+      });
+      downloadBlobMain(base64ToBlob(res.base64, res.mimeType), res.filename);
+      showMsg('Đã tải xuống ' + res.filename + ' (giống 100% file gốc).');
+    } catch (e) { handleApiError(e); }
+  }
+  async function downloadContractPdfFromTemplate(kind) {
+    if (!selectedRecord) return;
+    var templateName =
+      kind === 'totrinh' ? 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG' :
+      kind === '01b'     ? 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY' :
+                           'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
+    try {
+      showMsg('Đang tạo PDF từ mẫu gốc...');
+      var res = await callBackend('getContractPdf', {
+        token: getToken(), maHS: selectedRecord.maHS, template: templateName
+      });
+      downloadBlobMain(base64ToBlob(res.base64, res.mimeType), res.filename);
+      showMsg('Đã tải xuống ' + res.filename);
+    } catch (e) { handleApiError(e); }
+  }
+
+  /* ===== PHIẾU VAY (legacy) ===== */
   function cleanCssForWord(css) {
-    return String(css || '').replace(/@page[^{]*\{[^}]*\}/gi, '');
+    var out = String(css || '');
+    out = out.replace(/@page[^{]*\{[^}]*\}/gi, '');
+    out = out.replace(/font-size\s*:\s*[^;}]+;?/gi, '');
+    return out;
   }
-
   function buildWordHtml(bodyHtml, filename, extraCss) {
     var cleanExtra = cleanCssForWord(extraCss || '');
+    var cleanBody = String(bodyHtml || '').replace(/font-size\s*:\s*[^;"']+;?/gi, '');
     return (
       '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
       'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
@@ -1409,249 +1410,32 @@
       '<head><meta charset="utf-8"><title>' + esc(filename) + '</title>' +
       '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
       '<style>' +
-      '@page WordSection1 {' +
-        'size: 595.3pt 841.9pt;' +
-        'margin: 42.5pt 42.5pt 42.5pt 56.7pt;' +
-        'mso-page-orientation: portrait;' +
-      '}' +
+      '@page WordSection1 { size: 595.3pt 841.9pt; margin: 56.7pt 42.5pt 56.7pt 70.9pt; mso-page-orientation: portrait; mso-header-margin: 28.35pt; mso-footer-margin: 28.35pt; mso-paper-source: 0; }' +
       'div.WordSection1 { page: WordSection1; margin: 0; padding: 0; }' +
       'html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }' +
-      'body, p, td, th, li {' +
-        'font-family: "Times New Roman", Times, serif;' +
-        'color: #000;' +
-      '}' +
-      '.page {' +
-        'width: auto !important;' +
-        'min-height: 0 !important;' +
-        'margin: 0 !important;' +
-        'padding: 0 !important;' +
-        'border: none !important;' +
-        'box-shadow: none !important;' +
-        'background: #fff !important;' +
-      '}' +
+      'body, p, td, th, li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; color: #000 !important; }' +
+      'h1, h2, h3, .title, .kunn-title, .quoc-hieu { font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }' +
+      '.sub-title, .note, .ghi-chu, .bm-no, .brand-sub { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; font-style: italic !important; }' +
+      '.section-title, .dieu { font-size: 10pt !important; font-weight: bold !important; }' +
+      '.page { width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; background: #fff !important; }' +
       'table { border-collapse: collapse; width: 100%; }' +
       'table.border td, table.border th { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }' +
-      'tr, table, .ky { page-break-inside: avoid; break-inside: avoid; }' +
+      '.center { text-align: center; } .bold { font-weight: bold; }' +
       cleanExtra +
       '</style></head>' +
-      '<body><div class="WordSection1">' + bodyHtml + '</div></body></html>'
+      '<body><div class="WordSection1">' + cleanBody + '</div></body></html>'
     );
   }
-
-  function renderHtml2PdfOnDoc(targetDoc, targetWin, contentEl, opts) {
-    opts = opts || {};
-    var holder = targetDoc.createElement('div');
-    holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;background:#fff;z-index:-1;';
-    holder.appendChild(contentEl);
-    targetDoc.body.appendChild(holder);
-
-    var scale = isMobileDevice() ? 1.5 : 2;
-    var worker = targetWin.html2pdf().set({
-      margin: opts.margin || [12, 10, 12, 12],
-      image: { type: 'jpeg', quality: isMobileDevice() ? 0.92 : 0.98 },
-      html2canvas: { scale: scale, useCORS: true, logging: false, scrollY: 0 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['table', 'tr', '.ky'] }
-    }).from(contentEl).outputPdf('blob');
-
-    return Promise.race([
-      worker,
-      new Promise(function(_, reject) {
-        setTimeout(function() { reject(new Error('Quá thời gian tạo PDF. Hãy thử nút In ấn.')); }, 45000);
-      })
-    ]).finally(function() {
-      if (holder.parentNode) holder.parentNode.removeChild(holder);
-    });
-  }
-
-  function buildReceiptPdfElement() {
-    var clone = $('receiptBox').cloneNode(true);
-    clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
-    clone.style.cssText = 'width:100%;max-width:none;padding:0;margin:0;box-shadow:none;background:#fff;font-family:"Times New Roman",Times,serif;color:#000;';
-    return clone;
-  }
-
-  function exportReceiptWord() {
-    var r = selectedRecord; if (!r) return;
-    var filename = 'PhieuVay_' + (r.maHS || 'export') + '.doc';
-    saveBlobSmart(function() {
-      var clone = $('receiptBox').cloneNode(true);
-      clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
-      var html = buildWordHtml(clone.innerHTML, 'PhieuVay_' + (r.maHS || 'export'), '');
-      return new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
-    }, filename);
-  }
-
-  function exportReceiptPDF() {
-    var r = selectedRecord; if (!r) return;
-    var filename = 'PhieuVay_' + (r.maHS || 'export') + '.pdf';
-    saveBlobSmart(function() {
-      if (typeof html2pdf === 'undefined') return Promise.reject(new Error('Chưa tải được thư viện PDF.'));
-      return renderHtml2PdfOnDoc(document, window, buildReceiptPdfElement(), { margin: [14, 12, 14, 15] });
-    }, filename);
-  }
-
-  async function shareReceiptZalo() {
-    var r = selectedRecord; if (!r) return;
-    if (typeof html2pdf === 'undefined') {
-      showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
-      return;
-    }
-    try {
-      showMsg('Đang chuẩn bị file PDF để chia sẻ Zalo...');
-      var blob = await renderHtml2PdfOnDoc(document, window, buildReceiptPdfElement(), { margin: [14, 12, 14, 15] });
-      await sharePdfBlob(blob, 'PhieuVay_' + (r.maHS || 'export') + '.pdf');
-    } catch (e) {
-      showMsg('Lỗi tạo PDF để chia sẻ: ' + e.message, true);
-    }
-  }
-
-  async function sharePdfBlob(blob, fileName) {
-    var safeName = removeDiac(fileName);
-    if (!/\.pdf$/i.test(safeName)) safeName += '.pdf';
-    var file = new File([blob], safeName, { type: 'application/pdf' });
-
-    if (navigator.share) {
-      var canShareFiles = true;
-      if (typeof navigator.canShare === 'function') {
-        try { canShareFiles = navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; }
-      }
-      if (canShareFiles) {
-        try {
-          await navigator.share({ files: [file], title: safeName, text: 'Tài liệu: ' + safeName });
-          showMsg('Đã mở menu chia sẻ cho ' + safeName + '.');
-          return;
-        } catch (e) {
-          if (e && e.name === 'AbortError') return;
-        }
-      }
-    }
-
-    downloadBlobMain(blob, safeName);
-    if (isMobileDevice()) {
-      showMsg('Đã tải ' + safeName + ' — mở Tệp/Downloads và chọn Chia sẻ → Zalo.', true);
-    } else {
-      window.open('https://chat.zalo.me/', '_blank');
-      showMsg('Đã tải ' + safeName + ' (xem ở nút Tải xuống của Chrome) và mở Zalo Web để kéo thả gửi.');
-    }
-  }
-
-  // ===== KHUNG XEM TÀI LIỆU TOÀN MÀN HÌNH (IFRAME CÙNG ORIGIN) =====
-  function getViewerDoc() {
-    var f = $('docViewerFrame');
-    try { return (f && f.contentDocument) ? f.contentDocument : null; } catch (e) { return null; }
-  }
-  function getViewerWin() {
-    var f = $('docViewerFrame');
-    try { return (f && f.contentWindow) ? f.contentWindow : null; } catch (e) { return null; }
-  }
-
-  function openDocViewer(html, title, prefix) {
-    docViewerState = { title: title || 'Tài liệu', prefix: prefix || 'TaiLieu' };
-    $('docViewerTitle').textContent = docViewerState.title + ' — ' + docViewerState.prefix;
-    $('docViewerModal').classList.remove('hidden');
-
-    var frame = $('docViewerFrame');
-    frame.onload = function() {
-      var doc = getViewerDoc();
-      if (!doc || !doc.head) return;
-      if (!doc.getElementById('cv-font-page-fix')) {
-        var fixStyle = doc.createElement('style');
-        fixStyle.id = 'cv-font-page-fix';
-        fixStyle.innerHTML =
-          '.page {' +
-            'width: 210mm !important;' +
-            'min-height: 297mm !important;' +
-            'padding: 20mm 15mm 20mm 25mm !important;' +
-            'margin: 12px auto !important;' +
-            'box-sizing: border-box !important;' +
-            'background: #fff !important;' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 10pt !important;' +
-            'line-height: 1.38 !important;' +
-            'color: #000 !important;' +
-          '}' +
-          '.page p, .page td, .page th, .page li {' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 10pt !important;' +
-            'line-height: 1.38 !important;' +
-          '}' +
-          '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 12pt !important;' +
-            'font-weight: bold !important;' +
-            'text-align: center !important;' +
-          '}' +
-          '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
-            'font-family: "Times New Roman", Times, serif !important;' +
-            'font-size: 10pt !important;' +
-            'font-style: italic !important;' +
-          '}' +
-          '.page .section-title, .page .dieu {' +
-            'font-size: 10pt !important;' +
-            'font-weight: bold !important;' +
-          '}' +
-          '@media print {' +
-            '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }' +
-            'html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }' +
-            '.page {' +
-              'width: auto !important;' +
-              'min-height: 0 !important;' +
-              'margin: 0 !important;' +
-              'padding: 0 !important;' +
-              'box-shadow: none !important;' +
-              'border: none !important;' +
-            '}' +
-          '}';
-        doc.head.appendChild(fixStyle);
-      }
-    };
-    frame.srcdoc = html;
-  }
-
-  function closeDocViewer() {
-    $('docViewerModal').classList.add('hidden');
-    var frame = $('docViewerFrame');
-    if (frame) frame.srcdoc = '';
-    docViewerState = { title: '', prefix: '' };
-  }
-
-  function viewerPrint() {
-    var win = getViewerWin();
-    if (win) {
-      win.focus();
-      win.print();
-    }
-  }
-
-  function ensureViewerHtml2Pdf() {
-    return new Promise(function(resolve, reject) {
-      var win = getViewerWin();
-      var doc = getViewerDoc();
-      if (!win || !doc) return reject(new Error('Không truy cập được khung xem tài liệu.'));
-      if (typeof win.html2pdf !== 'undefined') return resolve({ win: win, doc: doc });
-      if (typeof window.html2pdf !== 'undefined') return resolve({ win: window, doc: document });
-      var s = doc.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-      s.onload = function() { resolve({ win: win, doc: doc }); };
-      s.onerror = function() { reject(new Error('Không tải được thư viện PDF trong khung xem.')); };
-      doc.head.appendChild(s);
-    });
-  }
-
   function convertFlexSignToTable(root, doc) {
     root.querySelectorAll('.ky').forEach(function(ky) {
       var cols = Array.prototype.slice.call(ky.children);
       if (cols.length >= 2) {
         var tbl = doc.createElement('table');
-        tbl.style.width = '100%';
-        tbl.style.border = 'none';
-        tbl.style.marginTop = '20pt';
+        tbl.style.width = '100%'; tbl.style.border = 'none'; tbl.style.marginTop = '20pt';
         var tr = doc.createElement('tr');
         cols.forEach(function(col) {
           var td = doc.createElement('td');
-          td.style.border = 'none';
-          td.style.textAlign = 'center';
+          td.style.border = 'none'; td.style.textAlign = 'center';
           td.style.verticalAlign = 'top';
           td.style.width = Math.round(100 / cols.length) + '%';
           td.innerHTML = col.innerHTML;
@@ -1662,378 +1446,174 @@
       }
     });
   }
-
-  function buildViewerWordBlob() {
-    var doc = getViewerDoc();
-    if (!doc) throw new Error('Không truy cập được tài liệu.');
-    var clone = doc.body.cloneNode(true);
-    clone.querySelectorAll('script, .cv-export-bar, .no-print').forEach(function(el) { el.remove(); });
-    convertFlexSignToTable(clone, doc);
-
-    var pageEl = clone.querySelector('.page');
-    var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
-    var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
-      .filter(function(s) { return s.id !== 'cv-font-page-fix'; })
-      .map(function(s) { return s.innerHTML; }).join('\n');
-
-    var fullHtml = buildWordHtml(inner, docViewerState.prefix || 'TaiLieu', sourceStyles);
-    return new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
+  function renderHtml2PdfOnDoc(targetDoc, targetWin, contentEl, opts) {
+    opts = opts || {};
+    var holder = targetDoc.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;background:#fff;z-index:-1;';
+    holder.appendChild(contentEl);
+    targetDoc.body.appendChild(holder);
+    var scale = isMobileDevice() ? 1.5 : 2;
+    var worker = targetWin.html2pdf().set({
+      margin: opts.margin || [20, 0, 20, 0],
+      image: { type: 'jpeg', quality: isMobileDevice() ? 0.92 : 0.98 },
+      html2canvas: { scale: scale, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img', '.ky'] }
+    }).from(contentEl).outputPdf('blob');
+    return Promise.race([
+      worker,
+      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('Quá thời gian tạo PDF. Hãy thử nút In ấn.')); }, 45000); })
+    ]).finally(function() { if (holder.parentNode) holder.parentNode.removeChild(holder); });
+  }
+  function buildReceiptPdfElement() {
+    var clone = $('receiptBox').cloneNode(true);
+    clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
+    clone.querySelectorAll('[style]').forEach(function(el) { if (el.style.fontSize) el.style.fontSize = ''; });
+    clone.style.cssText = 'padding:0;max-width:none;width:auto;max-height:none;overflow:visible;box-shadow:none;font-family:"Times New Roman",Times,serif;font-size:10pt;line-height:1.38;color:#000;';
+    var h3 = clone.querySelector('h3');
+    if (h3) h3.style.cssText = 'font-family:"Times New Roman",Times,serif;font-size:12pt;font-weight:bold;text-align:center;';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'width:210mm;box-sizing:border-box;padding:0 15mm 0 25mm;background:#fff;font-family:"Times New Roman",Times,serif;font-size:10pt;line-height:1.38;color:#000;';
+    wrap.appendChild(clone);
+    return wrap;
+  }
+  function exportReceiptWord() {
+    var r = selectedRecord; if (!r) return;
+    var filename = 'PhieuVay_' + (r.maHS || 'export') + '.doc';
+    saveBlobSmart(function() {
+      var clone = $('receiptBox').cloneNode(true);
+      clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
+      convertFlexSignToTable(clone, document);
+      var html = buildWordHtml(clone.innerHTML, 'PhieuVay_' + (r.maHS || 'export'),
+        '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } #receiptBox h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }');
+      return new Blob(['\ufeff', html], { type: 'application/msword' });
+    }, filename, 'application/msword', '.doc');
+  }
+  function exportReceiptPDF() {
+    var r = selectedRecord; if (!r) return;
+    var filename = 'PhieuVay_' + (r.maHS || 'export') + '.pdf';
+    saveBlobSmart(function() {
+      if (typeof html2pdf === 'undefined') return Promise.reject(new Error('Chưa tải được thư viện PDF.'));
+      return renderHtml2PdfOnDoc(document, window, buildReceiptPdfElement(), { margin: [20, 0, 20, 0] });
+    }, filename, 'application/pdf', '.pdf');
+  }
+  async function shareReceiptZalo() {
+    var r = selectedRecord; if (!r) return;
+    if (typeof html2pdf === 'undefined') return showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
+    try {
+      showMsg('Đang chuẩn bị file PDF để chia sẻ Zalo...');
+      var blob = await renderHtml2PdfOnDoc(document, window, buildReceiptPdfElement(), { margin: [20, 0, 20, 0] });
+      await sharePdfBlob(blob, 'PhieuVay_' + (r.maHS || 'export') + '.pdf');
+    } catch (e) { showMsg('Lỗi tạo PDF để chia sẻ: ' + e.message, true); }
+  }
+  async function sharePdfBlob(blob, fileName) {
+    var safeName = removeDiac(fileName);
+    if (safeName.slice(-4).toLowerCase() !== '.pdf') safeName += '.pdf';
+    var file = new File([blob], safeName, { type: 'application/pdf' });
+    if (navigator.share) {
+      var canShareFiles = true;
+      if (typeof navigator.canShare === 'function') {
+        try { canShareFiles = navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; }
+      }
+      if (canShareFiles) {
+        try { await navigator.share({ files: [file], title: safeName, text: 'Tài liệu: ' + safeName }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+    }
+    downloadBlobMain(blob, safeName);
+    if (isMobileDevice()) showMsg('Trình duyệt không chia sẻ file trực tiếp tới Zalo. Đã tải ' + safeName + ' — mở mục Tải xuống và chọn Chia sẻ → Zalo.', true);
+    else { window.open('https://chat.zalo.me/', '_blank'); showMsg('Đã tải ' + safeName + ' và mở Zalo Web. Hãy kéo thả file PDF vào Zalo để gửi.'); }
   }
 
-  async function generateViewerPdfBlob() {
-    var ctxPdf = await ensureViewerHtml2Pdf();
-    var win = ctxPdf.win;
-    var doc = ctxPdf.doc;
-    var srcDoc = getViewerDoc() || doc;
+  /* ===== DOC VIEWER ===== */
+  function getViewerDoc() { var f = $('docViewerFrame'); try { return (f && f.contentDocument) ? f.contentDocument : null; } catch (e) { return null; } }
+  function getViewerWin() { var f = $('docViewerFrame'); try { return (f && f.contentWindow) ? f.contentWindow : null; } catch (e) { return null; } }
 
-    var srcPage = srcDoc.querySelector('.page') || srcDoc.body;
-    var pageClone = srcPage.cloneNode(true);
-    pageClone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(function(el) { el.remove(); });
+  var VIEWER_FIX_CSS =
+    '.page { width: 210mm !important; min-height: 297mm !important; padding: 20mm 15mm 20mm 25mm !important; margin: 12px auto !important; box-sizing: border-box !important; background: #fff !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; color: #000 !important; }' +
+    '.page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; }' +
+    '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 { font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }' +
+    '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; font-style: italic !important; }' +
+    '.page .section-title, .page .dieu { font-size: 10pt !important; font-weight: bold !important; }' +
+    '@media print { @page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; } .page { width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; } }';
 
-    pageClone.style.width = '180mm';
-    pageClone.style.minHeight = 'auto';
-    pageClone.style.margin = '0 auto';
-    pageClone.style.padding = '0';
-    pageClone.style.boxSizing = 'border-box';
-    pageClone.style.boxShadow = 'none';
-    pageClone.style.background = '#fff';
-    pageClone.style.color = '#000';
-
-    var sourceStyles = Array.prototype.slice.call(srcDoc.querySelectorAll('style'))
-      .map(function(s) { return s.innerHTML; }).join('\n');
-    var styleTag = doc.createElement('style');
-    styleTag.innerHTML = cleanCssForWord(sourceStyles) +
-      ' table, tr, .ky { page-break-inside: avoid; break-inside: avoid; }';
-    pageClone.insertBefore(styleTag, pageClone.firstChild);
-
-    return await renderHtml2PdfOnDoc(doc, win, pageClone, { margin: [14, 15, 14, 15] });
+  function openDocViewer(html, title, prefix, template) {
+    docViewerState = { title: title || 'Tài liệu', prefix: prefix || 'TaiLieu', template: template || '' };
+    $('docViewerTitle').textContent = docViewerState.title + ' — ' + docViewerState.prefix;
+    $('docViewerModal').classList.remove('hidden');
+    var frame = $('docViewerFrame');
+    frame.onload = function() {
+      var doc = getViewerDoc(); if (!doc || !doc.head) return;
+      if (!doc.getElementById('cv-font-page-fix')) {
+        var fixStyle = doc.createElement('style');
+        fixStyle.id = 'cv-font-page-fix';
+        fixStyle.innerHTML = VIEWER_FIX_CSS;
+        doc.head.appendChild(fixStyle);
+      }
+    };
+    frame.srcdoc = html;
   }
-
-  function viewerExportWord() {
-    var filename = (docViewerState.prefix || 'TaiLieu') + '.doc';
-    saveBlobSmart(function() { return buildViewerWordBlob(); }, filename);
+  function closeDocViewer() {
+    $('docViewerModal').classList.add('hidden');
+    var frame = $('docViewerFrame'); if (frame) frame.srcdoc = '';
+    docViewerState = { title: '', prefix: '', template: '' };
   }
+  function viewerPrint() { var w = getViewerWin(); if (w) { w.focus(); w.print(); } }
 
+  function viewerExportDocx() {
+    var kind = detectKindFromTemplate(docViewerState.template);
+    downloadContractFromTemplate(kind);
+  }
   function viewerExportPDF() {
-    var filename = (docViewerState.prefix || 'TaiLieu') + '.pdf';
-    saveBlobSmart(function() { return generateViewerPdfBlob(); }, filename);
+    var kind = detectKindFromTemplate(docViewerState.template);
+    downloadContractPdfFromTemplate(kind);
   }
-
   async function viewerShareZalo() {
+    if (!selectedRecord) return;
+    var kind = detectKindFromTemplate(docViewerState.template);
+    var templateName =
+      kind === 'totrinh' ? 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG' :
+      kind === '01b'     ? 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY' :
+                           'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
     try {
       showMsg('Đang tạo PDF để chia sẻ Zalo...');
-      var blob = await generateViewerPdfBlob();
-      await sharePdfBlob(blob, (docViewerState.prefix || 'TaiLieu') + '.pdf');
-    } catch (e) {
-      showMsg('Lỗi tạo PDF để chia sẻ Zalo: ' + e.message, true);
-    }
+      var res = await callBackend('getContractPdf', { token: getToken(), maHS: selectedRecord.maHS, template: templateName });
+      var blob = base64ToBlob(res.base64, res.mimeType);
+      await sharePdfBlob(blob, res.filename);
+    } catch (e) { showMsg('Lỗi tạo PDF để chia sẻ Zalo: ' + e.message, true); }
   }
 
-  // ===== MỞ TÀI LIỆU TỪ APPS SCRIPT =====
-  async function openContractTemplate(templateName, loadingMsg, filePrefix) {
+  /* ===== MỞ HỢP ĐỒNG / TỜ TRÌNH ===== */
+  async function openHopDong() {
     if (!selectedRecord) return;
+    var TPL = 'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
     try {
-      showMsg(loadingMsg);
-      var maHS = selectedRecord.maHS;
-      var html = await callBackend('getContract', {
-        token: getToken(),
-        maHS: maHS,
-        template: templateName
-      });
-      openDocViewer(html, filePrefix || 'Tài liệu', (filePrefix || 'TaiLieu') + '_' + maHS);
-    } catch (e) {
-      handleApiError(e);
-    }
+      showMsg('Đang tải hợp đồng 01A...');
+      var html = await callBackend('getContract', { token: getToken(), maHS: selectedRecord.maHS, template: TPL });
+      openDocViewer(html, 'Hợp đồng tín dụng 01A', 'HDTD01A_' + selectedRecord.maHS, TPL);
+    } catch (e) { handleApiError(e); }
   }
-
-  function openHopDong() {
-    openContractTemplate('BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD', 'Đang tải hợp đồng...', 'HDTD_01A');
-  }
-  function openHopDong01B() {
-    openContractTemplate('BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY', 'Đang tải HĐTD 01B (Xe máy)...', 'HDTD_01B_XeMay');
-  }
-  function openToTrinh() {
-    openContractTemplate('BM02_TO_TRINH_THAM_DINH_TIN_DUNG', 'Đang tải tờ trình...', 'ToTrinh_ThamDinh');
-  }
-
-  // ===== QUÉT QR CCCD =====
-  var scanStream = null, scanRAF = null, scanning = false, qrDetector = null, scanBusy = false, lastJsQR = 0, detectErrors = 0, torchOn = false;
-  var scanCanvas = document.createElement('canvas');
-  var scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
-  var QR_HINT_DEFAULT = 'Đưa mã QR (góc trên bên phải thẻ) vào khung, cách thẻ khoảng 15-20 cm. Máy tự đọc. Thiếu sáng thì bật 🔦, QR nhỏ thì kéo thanh phóng to.';
-
-  function isCCCDText(t) {
-    var p = String(t || '').replace(/^\uFEFF/, '').trim().split('|');
-    return p.length >= 6 && /^\d{9,12}$/.test(p[0].trim());
-  }
-
-  function toggleQRScanner() { if (scanning) stopQRScanner(); else startQRScanner(); }
-
-  async function tuneCamera(track) {
-    var caps = {};
-    try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
-    var adv = {};
-    if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
-    if (caps.zoom) {
-      var z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.5));
-      adv.zoom = z;
-      var sl = $('qrZoom');
-      sl.min = caps.zoom.min; sl.max = caps.zoom.max; sl.step = caps.zoom.step || 0.1; sl.value = z;
-      $('qrZoomWrap').classList.remove('hidden');
-    }
-    if (caps.torch) $('btnTorch').classList.remove('hidden');
-    if (Object.keys(adv).length) {
-      try { await track.applyConstraints({ advanced: [adv] }); } catch (e) {}
-    }
-  }
-
-  function setZoom(v) {
-    var track = scanStream && scanStream.getVideoTracks()[0];
-    if (track) track.applyConstraints({ advanced: [{ zoom: Number(v) }] }).catch(function() {});
-  }
-  function toggleTorch() {
-    var track = scanStream && scanStream.getVideoTracks()[0];
-    if (!track) return;
-    torchOn = !torchOn;
-    track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function() { torchOn = false; });
-  }
-
-  async function startQRScanner() {
-    if (scanning) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      return showMsg('Trình duyệt này không mở được camera. Hãy dùng Chrome hoặc bấm "Chụp / chọn ảnh QR".', true);
-    }
-    $('qrContainer').classList.remove('hidden');
-    $('qrHint').textContent = QR_HINT_DEFAULT;
+  async function openHopDong01B() {
+    if (!selectedRecord) return;
+    var TPL = 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY';
     try {
-      scanStream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
-      });
-      var video = $('qrVideo');
-      video.srcObject = scanStream;
-      await video.play();
-      await tuneCamera(scanStream.getVideoTracks()[0]);
-
-      qrDetector = null; detectErrors = 0;
-      if ('BarcodeDetector' in window) {
-        try { qrDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { qrDetector = null; }
-      }
-      if (!qrDetector && typeof jsQR === 'undefined') throw new Error('Chưa tải được thư viện quét QR.');
-
-      scanning = true; scanBusy = false;
-      scanRAF = requestAnimationFrame(scanLoop);
-    } catch (e) {
-      stopQRScanner();
-      var denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-      showMsg(denied ? 'Chưa được cấp quyền camera. Hãy cho phép camera rồi thử lại.'
-                     : 'Không mở được camera: ' + ((e && e.message) || e), true);
-    }
+      showMsg('Đang tải hợp đồng 01B...');
+      var html = await callBackend('getContract', { token: getToken(), maHS: selectedRecord.maHS, template: TPL });
+      openDocViewer(html, 'Hợp đồng 01B (xe máy)', 'HDTD01B_' + selectedRecord.maHS, TPL);
+    } catch (e) { handleApiError(e); }
   }
-
-  function decodeWithJsQR(source, w, h) {
-    var scale = Math.min(1, 1280 / w);
-    var cw = Math.round(w * scale), ch = Math.round(h * scale);
-    scanCanvas.width = cw; scanCanvas.height = ch;
-    scanCtx.drawImage(source, 0, 0, cw, ch);
-    var img = scanCtx.getImageData(0, 0, cw, ch);
-    var r = jsQR(img.data, cw, ch, { inversionAttempts: 'dontInvert' });
-    return r ? r.data : null;
-  }
-
-  async function scanLoop() {
-    if (!scanning) return;
-    var video = $('qrVideo');
-    if (!scanBusy && video.readyState >= 2 && video.videoWidth) {
-      scanBusy = true;
-      try {
-        var text = null;
-        if (qrDetector) {
-          try {
-            var r = await qrDetector.detect(video);
-            detectErrors = 0;
-            if (r.length) text = r[0].rawValue;
-          } catch (e) {
-            if (++detectErrors > 5 && typeof jsQR !== 'undefined') qrDetector = null;
-          }
-        } else if (performance.now() - lastJsQR > 110) {
-          lastJsQR = performance.now();
-          text = decodeWithJsQR(video, video.videoWidth, video.videoHeight);
-        }
-        if (text && scanning) handleScanned(text);
-      } catch (e) {}
-      scanBusy = false;
-    }
-    if (scanning) scanRAF = requestAnimationFrame(scanLoop);
-  }
-
-  function handleScanned(text) {
-    if (!isCCCDText(text)) {
-      $('qrHint').textContent = 'Đã thấy mã QR nhưng không phải mã trên căn cước. Hãy hướng camera vào QR của thẻ.';
-      return;
-    }
-    if (navigator.vibrate) navigator.vibrate(80);
-    var f = document.querySelector('.qr-frame'); if (f) f.classList.add('ok');
-    applyCCCDData(text);
-    stopQRScanner();
-  }
-
-  function stopQRScanner() {
-    scanning = false;
-    if (scanRAF) cancelAnimationFrame(scanRAF);
-    scanRAF = null;
-    if (scanStream) { scanStream.getTracks().forEach(function(t) { t.stop(); }); scanStream = null; }
-    var v = $('qrVideo'); if (v) v.srcObject = null;
-    torchOn = false;
-    $('btnTorch').classList.add('hidden');
-    $('qrZoomWrap').classList.add('hidden');
-    $('qrContainer').classList.add('hidden');
-    var f = document.querySelector('.qr-frame'); if (f) f.classList.remove('ok');
-  }
-  document.addEventListener('visibilitychange', function() { if (document.hidden) stopQRScanner(); });
-
-  async function loadImageSource(file) {
-    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-    catch (e) {
-      return await new Promise(function(res, rej) {
-        var im = new Image();
-        im.onload = function() { res(im); };
-        im.onerror = function() { rej(new Error('Không mở được ảnh.')); };
-        im.src = URL.createObjectURL(file);
-      });
-    }
-  }
-  function nextTick() { return new Promise(function(r) { setTimeout(r, 0); }); }
-
-  function grayOf(id) {
-    var d = id.data, n = id.width * id.height, g = new Uint8ClampedArray(n);
-    for (var i = 0, j = 0; i < n; i++, j += 4) g[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
-    return g;
-  }
-  function grayToImage(g, w, h) {
-    var out = new ImageData(w, h);
-    for (var i = 0, j = 0; i < g.length; i++, j += 4) {
-      out.data[j] = out.data[j + 1] = out.data[j + 2] = g[i];
-      out.data[j + 3] = 255;
-    }
-    return out;
-  }
-  function stretchGray(g) {
-    var hist = new Uint32Array(256);
-    for (var i = 0; i < g.length; i++) hist[g[i]]++;
-    var n = g.length, lo = 0, hi = 255, c = 0;
-    for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.02) break; }
-    c = 0;
-    for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.02) break; }
-    if (hi - lo < 20) return g;
-    var o = new Uint8ClampedArray(n), k = 255 / (hi - lo);
-    for (var j = 0; j < n; j++) o[j] = (g[j] - lo) * k;
-    return o;
-  }
-  function adaptiveGray(g, w, h) {
-    var r = Math.max(8, Math.round(Math.min(w, h) / 16)), W1 = w + 1;
-    var I = new Float64Array(W1 * (h + 1));
-    for (var y = 0; y < h; y++) {
-      var row = 0;
-      for (var x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; }
-    }
-    var o = new Uint8ClampedArray(w * h);
-    for (var y2 = 0; y2 < h; y2++) {
-      var y0 = Math.max(0, y2 - r), y1 = Math.min(h, y2 + r + 1);
-      for (var x2 = 0; x2 < w; x2++) {
-        var x0 = Math.max(0, x2 - r), x1 = Math.min(w, x2 + r + 1);
-        var area = (x1 - x0) * (y1 - y0);
-        var sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
-        o[y2 * w + x2] = g[y2 * w + x2] * area < sum * 0.92 ? 0 : 255;
-      }
-    }
-    return o;
-  }
-
-  function drawRegion(src, W, H, fx, fy, fw, fh, maxSide) {
-    var sx = fx * W, sy = fy * H, sw = fw * W, sh = fh * H;
-    var s = Math.min(2, maxSide / Math.max(sw, sh));
-    var cw = Math.max(1, Math.round(sw * s)), ch = Math.max(1, Math.round(sh * s));
-    scanCanvas.width = cw; scanCanvas.height = ch;
-    scanCtx.imageSmoothingEnabled = true;
-    scanCtx.imageSmoothingQuality = 'high';
-    scanCtx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
-    return { cw: cw, ch: ch };
-  }
-
-  async function decodeQrFromFile(file) {
-    var src = await loadImageSource(file);
-    var W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
-    var detector = null;
-    if ('BarcodeDetector' in window) {
-      try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
-    }
-    var hasJs = typeof jsQR !== 'undefined';
-    if (!detector && !hasJs) throw new Error('Chưa tải được thư viện quét QR.');
-
-    var regions = [[0, 0, 1, 1, 1600], [0.4, 0, 0.6, 0.6, 1100], [0, 0, 1, 1, 900]];
-    [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]].forEach(function(p) { regions.push([p[0], p[1], 0.6, 0.6, 1100]); });
-    [0, 0.25, 0.5].forEach(function(y) {
-      [0, 0.25, 0.5].forEach(function(x) { regions.push([x, y, 0.5, 0.5, 900]); });
-    });
-
-    for (var idx = 0; idx < regions.length; idx++) {
-      var reg = regions[idx];
-      await nextTick();
-      var rsz = drawRegion(src, W, H, reg[0], reg[1], reg[2], reg[3], reg[4]);
-      if (detector) {
-        try {
-          var rr = await detector.detect(scanCanvas);
-          if (rr.length) return rr[0].rawValue;
-        } catch (e) {}
-      }
-      if (!hasJs) continue;
-      var raw = scanCtx.getImageData(0, 0, rsz.cw, rsz.ch);
-      var g = grayOf(raw);
-      var variants = [
-        function() { return raw; },
-        function() { return grayToImage(stretchGray(g), rsz.cw, rsz.ch); },
-        function() { return grayToImage(adaptiveGray(stretchGray(g), rsz.cw, rsz.ch), rsz.cw, rsz.ch); }
-      ];
-      for (var vi = 0; vi < variants.length; vi++) {
-        var img = variants[vi]();
-        var qr = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
-        if (qr && qr.data) return qr.data;
-      }
-    }
-    throw new Error('Không thấy mã QR trong ảnh.');
-  }
-
-  async function onQrFileChosen(input) {
-    var file = input.files && input.files[0];
-    input.value = '';
-    if (!file) return;
+  async function openToTrinh() {
+    if (!selectedRecord) return;
+    var TPL = 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG';
     try {
-      showMsg('Đang đọc mã QR từ ảnh...');
-      var text = await decodeQrFromFile(file);
-      if (!isCCCDText(text)) return showMsg('Mã QR trong ảnh không phải mã trên căn cước công dân.', true);
-      applyCCCDData(text);
-    } catch (e) {
-      showMsg('Không đọc được QR trong ảnh. Hãy chụp lại gần hơn, đủ sáng, không bị chói và mã QR nằm trọn trong ảnh.', true);
-    }
+      showMsg('Đang tải tờ trình...');
+      var html = await callBackend('getContract', { token: getToken(), maHS: selectedRecord.maHS, template: TPL });
+      openDocViewer(html, 'Tờ trình thẩm định', 'ToTrinh_' + selectedRecord.maHS, TPL);
+    } catch (e) { handleApiError(e); }
   }
 
-  function applyCCCDData(text) {
-    var p = String(text).replace(/^\uFEFF/, '').trim().split('|');
-    if (p.length < 6) return showMsg('Mã QR này không phải mã trên căn cước công dân.', true);
-    $('fCCCD').value = (p[0] || '').trim();
-    $('fHoTen').value = (p[2] || '').trim();
-    var d = (p[3] || '').trim();
-    $('fNgaySinh').value = /^\d{8}$/.test(d) ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d;
-    $('fDiaChi').value = (p[5] || '').trim();
-    $('fCMND').value = (p[1] || '').trim();
-    var gt = (p[4] || '').trim().normalize('NFC');
-    $('fGioiTinh').value = /^nam$/i.test(gt) ? 'Nam' : (/^(nữ|nu)$/i.test(gt) ? 'Nữ' : '');
-    var nc = (p[6] || '').trim();
-    $('fNgayCap').value = /^\d{8}$/.test(nc) ? nc.slice(0, 2) + '/' + nc.slice(2, 4) + '/' + nc.slice(4) : nc;
-    showMsg('Đã đọc thông tin từ QR CCCD.');
-    checkDuplicateCCCD();
-  }
+  /* ===== FALLBACK: Ensure helpers available ===== */
+  window.addEventListener('beforeunload', function() { stopQRScanner(); });
 </script>
 </body>
 </html>
