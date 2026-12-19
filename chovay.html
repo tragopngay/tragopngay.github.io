@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tài Chính Số - Quản Lý Hồ Sơ ChoVay</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     /* 3 màu chủ đạo: XANH NAVY - CAM - KEM */
     :root { --navy: #1e3fae; --navy-dark: #172f86; --orange: #ea8429; --orange-dark: #d6741c; --cream: #fdf3d8; --cream-line: #f1dfae; --brown: #6b3a05;
@@ -103,7 +104,7 @@
       body * { visibility: hidden; }
       #receiptModal, #receiptModal * { visibility: visible; }
       #receiptModal { position: absolute; inset: 0; background: #fff; padding: 0; }
-      #receiptModal button { display: none; }
+      #receiptModal button, #receiptModal .no-print { display: none !important; }
     }
 
     /* ===== TINH CHỈNH ===== */
@@ -381,11 +382,13 @@
 </div>
 
 <div id="receiptModal" class="modal hidden">
-  <div class="modal-content">
+  <div class="modal-content" id="receiptBox">
     <h3 style="text-align:center; border-bottom:1px solid #eee; padding-bottom:10px;">PHIẾU ĐỀ NGHỊ VAY KIÊM HỢP ĐỒNG</h3>
     <div id="receiptBody" style="font-size:13px; line-height:1.7;"></div>
-    <div style="display:flex; gap:8px; margin-top:16px;">
-      <button type="button" class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ In / Lưu PDF</button>
+    <div class="no-print" style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+      <button type="button" class="btn-navy" style="flex:1;" onclick="exportReceiptWord()">📝 Xuất Word</button>
+      <button type="button" class="btn-primary" style="flex:1;" onclick="exportReceiptPDF()">📄 Tải PDF</button>
+      <button type="button" class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ In ấn</button>
       <button type="button" class="btn-gray" style="flex:1;" onclick="closeReceiptModal()">Đóng</button>
     </div>
   </div>
@@ -1042,8 +1045,268 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
+  // ====== XUẤT WORD / PDF / IN CHO PHIẾU VAY ======
+  function exportReceiptWord() {
+    const r = selectedRecord; if (!r) return;
+    const content = $('receiptBox').innerHTML;
+    downloadWordDoc(content, 'PhieuVay_' + (r.maHS || 'export'));
+  }
+
+  function exportReceiptPDF() {
+    const r = selectedRecord; if (!r) return;
+    const el = $('receiptBox').cloneNode(true);
+    el.querySelectorAll('.no-print').forEach(n => n.remove());
+    el.style.maxWidth = '210mm';
+    el.style.padding = '15mm';
+    el.style.boxShadow = 'none';
+    html2pdf().set({
+      margin: 0,
+      filename: 'PhieuVay_' + (r.maHS || 'export') + '.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(el).save();
+  }
+
+  // ====== HÀM DÙNG CHUNG XUẤT WORD (.doc) & PDF ======
+  function removeDiac(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9._-]/g, '_');
+  }
+
+  function downloadWordDoc(bodyHtml, filename) {
+    const styles = Array.from(document.querySelectorAll('style')).map(s => s.innerHTML).join('\n');
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:w="urn:schemas-microsoft-com:office:word"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="utf-8">
+        <title>${esc(filename)}</title>
+        <!--[if gte mso 9]>
+        <xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+          </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+          @page WordSection1 {
+            size: 210mm 297mm;
+            margin: 12mm 14mm 12mm 14mm;
+          }
+          div.WordSection1 { page: WordSection1; }
+          body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.4; color: #000; }
+          table { border-collapse: collapse; width: 100%; }
+          table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; }
+          .page { width: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+          .center { text-align: center; }
+          .bold { font-weight: bold; }
+          ${styles}
+        </style>
+      </head>
+      <body>
+        <div class="WordSection1">
+          ${bodyHtml}
+        </div>
+      </body>
+      </html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+    triggerDownload(blob, removeDiac(filename) + '.doc');
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  // ====== CHÈN THANH CÔNG CỤ XUẤT WORD / PDF / IN VÀO CỬA SỔ TÀI LIỆU ======
+  function injectContractExportToolbar(win, docTitle, filePrefix) {
+    const doc = win.document;
+
+    // 1. CSS cho thanh công cụ nổi
+    const style = doc.createElement('style');
+    style.innerHTML = `
+      .cv-export-bar {
+        position: fixed;
+        top: 10px;
+        right: 16px;
+        z-index: 99999;
+        display: flex;
+        gap: 8px;
+        background: rgba(255,255,255,0.95);
+        padding: 8px 10px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+        border: 1px solid #d0d7e6;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+      }
+      .cv-export-bar button {
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: filter .15s;
+        color: #fff;
+      }
+      .cv-export-bar button:hover { filter: brightness(0.93); }
+      .cv-btn-word { background: #1e3fae; }
+      .cv-btn-pdf  { background: #ea8429; }
+      .cv-btn-print{ background: #137333; }
+      .cv-btn-close{ background: #6b7280; }
+      @media print {
+        .cv-export-bar { display: none !important; }
+      }
+    `;
+    doc.head.appendChild(style);
+
+    // 2. Thanh nút
+    const bar = doc.createElement('div');
+    bar.className = 'cv-export-bar no-print';
+    bar.innerHTML = `
+      <button type="button" class="cv-btn-word" id="cvBtnWord">📝 Xuất Word (.doc)</button>
+      <button type="button" class="cv-btn-pdf" id="cvBtnPdf">📄 Tải PDF (.pdf)</button>
+      <button type="button" class="cv-btn-print" id="cvBtnPrint">🖨️ In ấn</button>
+      <button type="button" class="cv-btn-close" id="cvBtnClose">✖ Đóng</button>
+    `;
+    doc.body.appendChild(bar);
+
+    const safePrefix = removeDiac(filePrefix || docTitle || 'TaiLieu');
+
+    // Nút In
+    doc.getElementById('cvBtnPrint').onclick = () => { win.focus(); win.print(); };
+
+    // Nút Đóng
+    doc.getElementById('cvBtnClose').onclick = () => { win.close(); };
+
+    // Hàm lấy nội dung sạch để xuất Word
+    function getCleanContentForWord() {
+      const clone = doc.body.cloneNode(true);
+      clone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(el => el.remove());
+
+      // Chuyển khối chữ ký flex (div.ky) thành bảng 3 cột để Word hiển thị đẹp không lỗi flex
+      clone.querySelectorAll('.ky').forEach(ky => {
+        const cols = Array.from(ky.children);
+        if (cols.length >= 2) {
+          const tbl = doc.createElement('table');
+          tbl.setAttribute('class', 'border');
+          tbl.style.width = '100%';
+          tbl.style.border = 'none';
+          tbl.style.marginTop = '20px';
+          const tr = doc.createElement('tr');
+          cols.forEach(col => {
+            const td = doc.createElement('td');
+            td.style.border = 'none';
+            td.style.textAlign = 'center';
+            td.style.verticalAlign = 'top';
+            td.style.width = Math.round(100 / cols.length) + '%';
+            td.innerHTML = col.innerHTML;
+            tr.appendChild(td);
+          });
+          tbl.appendChild(tr);
+          ky.parentNode.replaceChild(tbl, ky);
+        }
+      });
+
+      // Bỏ khung giả lập màn hình (.page) để Word tự căn lề theo @page
+      const pageEl = clone.querySelector('.page');
+      return pageEl ? pageEl.innerHTML : clone.innerHTML;
+    }
+
+    // Nút Xuất Word
+    doc.getElementById('cvBtnWord').onclick = () => {
+      const allStyles = Array.from(doc.querySelectorAll('style'))
+        .filter(s => !s.innerHTML.includes('.cv-export-bar'))
+        .map(s => s.innerHTML).join('\n');
+
+      const inner = getCleanContentForWord();
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8">
+          <title>${esc(docTitle)}</title>
+          <!--[if gte mso 9]>
+          <xml>
+            <w:WordDocument>
+              <w:View>Print</w:View>
+              <w:Zoom>100</w:Zoom>
+            </w:WordDocument>
+          </xml>
+          <![endif]-->
+          <style>
+            @page WordSection1 {
+              size: 210mm 297mm;
+              margin: 12mm 14mm 12mm 14mm;
+            }
+            div.WordSection1 { page: WordSection1; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.4; color: #000; }
+            table { border-collapse: collapse; }
+            table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; }
+            .center { text-align: center; }
+            ${allStyles}
+          </style>
+        </head>
+        <body>
+          <div class="WordSection1">
+            ${inner}
+          </div>
+        </body>
+        </html>`;
+
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = doc.createElement('a');
+      a.href = url;
+      a.download = safePrefix + '.doc';
+      doc.body.appendChild(a);
+      a.click();
+      setTimeout(() => { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    };
+
+    // Nút Tải PDF trực tiếp bằng html2pdf
+    doc.getElementById('cvBtnPdf').onclick = () => {
+      if (typeof html2pdf === 'undefined') {
+        alert('Chưa tải được thư viện xuất PDF. Vui lòng dùng nút "In ấn" và chọn "Lưu dưới dạng PDF".');
+        win.focus(); win.print();
+        return;
+      }
+      const clone = doc.querySelector('.page') ? doc.querySelector('.page').cloneNode(true) : doc.body.cloneNode(true);
+      clone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(el => el.remove());
+      clone.style.boxShadow = 'none';
+      clone.style.margin = '0';
+      clone.style.background = '#fff';
+      clone.style.width = '210mm';
+
+      const wrapper = doc.createElement('div');
+      wrapper.style.background = '#fff';
+      wrapper.appendChild(clone);
+
+      html2pdf().set({
+        margin: 0,
+        filename: safePrefix + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      }).from(wrapper).save();
+    };
+  }
+
   // ====== MỞ TÀI LIỆU TỪ APPS SCRIPT ======
-  async function openContractTemplate(templateName, loadingMsg) {
+  async function openContractTemplate(templateName, loadingMsg, filePrefix) {
     if (!selectedRecord) return;
     try {
       showMsg(loadingMsg);
@@ -1053,13 +1316,24 @@
         template: templateName
       });
 
-      const win = window.open('', '_blank', 'width=900,height=750');
+      const win = window.open('', '_blank', 'width=960,height=780');
       if (!win) {
         showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
         return;
       }
+      win.document.open();
       win.document.write(html);
       win.document.close();
+
+      // Đảm bảo html2pdf có trong cửa sổ mới (phòng trường hợp mẫu không có sẵn)
+      if (!win.html2pdf) {
+        const s = win.document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        win.document.head.appendChild(s);
+      }
+
+      // Chèn thanh công cụ Xuất Word / PDF / In
+      injectContractExportToolbar(win, filePrefix || 'TaiLieu', (filePrefix || 'TaiLieu') + '_' + (selectedRecord.maHS || ''));
       win.focus();
     } catch (e) {
       handleApiError(e);
@@ -1067,15 +1341,15 @@
   }
 
   function openHopDong() {
-    openContractTemplate('BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD', 'Đang tải hợp đồng...');
+    openContractTemplate('BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD', 'Đang tải hợp đồng...', 'HDTD_01A');
   }
 
   function openHopDong01B() {
-    openContractTemplate('BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY', 'Đang tải HĐTD 01B (Xe máy)...');
+    openContractTemplate('BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY', 'Đang tải HĐTD 01B (Xe máy)...', 'HDTD_01B_XeMay');
   }
 
   function openToTrinh() {
-    openContractTemplate('BM02_TO_TRINH_THAM_DINH_TIN_DUNG', 'Đang tải tờ trình...');
+    openContractTemplate('BM02_TO_TRINH_THAM_DINH_TIN_DUNG', 'Đang tải tờ trình...', 'ToTrinh_ThamDinh');
   }
 
   // ====== QUÉT QR CCCD ======
