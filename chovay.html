@@ -7,6 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
+    /* 3 màu chủ đạo: XANH NAVY - CAM - KEM */
     :root { --navy: #1e3fae; --navy-dark: #172f86; --orange: #ea8429; --orange-dark: #d6741c; --cream: #fdf3d8; --cream-line: #f1dfae; --brown: #6b3a05;
             --primary: #1e3fae; --success: #ea8429; --warning: #b8610a; --gray: #5f6368; --bg: #f3f5fb; --line: #dfe3ea; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -31,6 +32,7 @@
     .sig-wrap { border: 1.5px dashed #b9bfd0; border-radius: 12px; background: #fafbff; text-align: center; padding: 8px; }
     canvas { width: 100%; max-width: 520px; height: 130px; background: #fff; border-radius: 10px; touch-action: none; cursor: crosshair; border: 1px solid var(--line); }
 
+    /* NÚT BẤM */
     button { padding: 12px 18px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; transition: filter .15s, transform .05s; }
     button:active:not(:disabled) { transform: scale(.98); }
     button:hover:not(:disabled) { filter: brightness(0.96); }
@@ -52,6 +54,7 @@
     .admin-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
     .admin-box .btn-bar { margin-top: 10px; }
 
+    /* DANH SÁCH HỒ SƠ */
     .list-card { padding: 20px; }
     .search-input { padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 15px; }
     .filter-select { padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 15px; }
@@ -105,6 +108,7 @@
       #receiptModal button, #receiptModal .no-print { display: none !important; }
     }
 
+    /* ===== TINH CHỈNH ===== */
     .card { padding: 18px 20px; border-radius: 14px; }
     .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; }
     label { font-size: 12.5px; margin-bottom: 5px; }
@@ -202,11 +206,13 @@
   </div>
   <div id="statusMsg" class="alert hidden"></div>
 
+  <!-- THÔNG BÁO TRẠNG THÁI PHIÊN -->
   <div id="noticeView" class="card login-box" style="text-align:center;">
     <p id="noticeText" style="margin:6px 0 14px;">Đang tải dữ liệu...</p>
     <button type="button" class="btn-primary" onclick="goBackToApp()">⬅ Quay về hệ thống</button>
   </div>
 
+  <!-- ỨNG DỤNG -->
   <div id="appView" class="hidden">
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Tổng hồ sơ</div><div class="stat-val" id="statCount">0</div></div>
@@ -280,6 +286,7 @@
         <div class="sig-wrap"><canvas id="sigCanvas" width="420" height="120"></canvas></div>
       </div>
 
+      <!-- THANH NÚT -->
       <div class="btn-bar">
         <button type="button" id="btnSua" class="btn-navy" onclick="onBtnSua()" disabled>✏️ Sửa</button>
         <button type="button" id="btnXoa" class="btn-cream" onclick="onBtnXoa()" disabled>🗑️ Xóa</button>
@@ -303,6 +310,7 @@
       </div>
     </div>
 
+    <!-- PHẦN 2: DANH SÁCH -->
     <div class="card list-card">
       <div class="grid" style="margin-bottom:4px; grid-template-columns: 1fr;">
         <input type="text" id="searchInput" class="search-input" placeholder="🔍 Tìm CCCD, Họ tên, SĐT hoặc Mã HS..." oninput="page=1;renderTable()">
@@ -341,6 +349,7 @@
   </div>
 </div>
 
+<!-- CHUYỂN KHÁCH HÀNG CHO CTV KHÁC -->
 <div id="transferModal" class="modal hidden">
   <div class="modal-content">
     <h3 style="margin-bottom:8px;">🔁 Chuyển khách hàng cho CTV khác</h3>
@@ -360,6 +369,7 @@
   </div>
 </div>
 
+<!-- HỘP THOẠI XÁC NHẬN DÙNG CHUNG -->
 <div id="confirmModal" class="modal confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cfmTitle">
   <div class="modal-content confirm-box">
     <div class="cfm-icon" id="cfmIcon">❓</div>
@@ -387,11 +397,13 @@
 </div>
 
 <script>
+  // ====== CẤU HÌNH ======
   const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxRKAAm0X7koiMYMG_nQhVecn2Mx7sSSVTuSfVcKoZHY-HsDmYGI6dQIh9KBPBQ7R16/exec';
   let GAS_API_URL = sessionStorage.getItem('APP_API') || DEFAULT_API_URL;
 
+  // ====== TRẠNG THÁI ======
   let currentUser = null, allRecords = [], selectedRecord = null;
-  let formMode = 'NEW';
+  let formMode = 'NEW'; // NEW | VIEW | EDIT
   let isSigDirty = false;
   let page = 1;
   const expanded = new Set();
@@ -399,6 +411,7 @@
   const $ = id => document.getElementById(id);
   const money = n => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   const cleanVal = v => (v == null || String(v).trim().toLowerCase() === 'null' || String(v).trim().toLowerCase() === 'undefined') ? '' : v;
 
   function fmtDate(v) {
@@ -413,6 +426,7 @@
     return s;
   }
 
+  // ====== CHỮ KÝ ======
   const canvas = $('sigCanvas'), ctx = canvas.getContext('2d');
   let drawing = false;
   ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0b57d0';
@@ -441,6 +455,7 @@
     img.src = url;
   }
 
+  // ====== GỌI BACKEND ======
   function callBackend(action, payload = {}) {
     return new Promise((resolve, reject) => {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -460,7 +475,7 @@
         fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) })
           .then(r => r.json())
           .then(res => res.status === 'success' ? resolve(res.data) : reject(new Error(res.message)))
-          .catch(err => reject(new Error('Lỗi kết nối Apps Script: ' + err.message)));
+          .catch(err => reject(new Error('Lỗi kết nối Apps Script (địa chỉ kết thúc bằng "' + String(GAS_API_URL).split('/').pop() + '"): ' + err.message)));
       }
     });
   }
@@ -473,6 +488,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ====== PHIÊN LÀM VIỆC ======
   const API_PREFIX = 'https://script.google.com/macros/s/';
 
   function takeTokenFromUrl() {
@@ -543,6 +559,7 @@
     } else showMsg(e.message, true);
   }
 
+  // ====== THỐNG KÊ & BẢNG ======
   function updateStats() {
     $('statCount').textContent = allRecords.length;
     const disbursed = allRecords.filter(r => r.trangThai === 'Đã giải ngân').reduce((s, r) => s + r.soTien, 0);
@@ -634,6 +651,7 @@
     selectedRecord = rec; fillForm(rec); setMode('VIEW'); renderTable();
   }
 
+  // ====== Ô SỐ TIỀN ======
   const dotThousands = digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   function getSoTien() { return Number(String($('fSoTien').value).replace(/\D/g, '')) || 0; }
   function fmtMoneyInput(n) { n = Number(n) || 0; return n > 0 ? dotThousands(String(Math.round(n))) : ''; }
@@ -648,6 +666,7 @@
     calcInstallment();
   }
 
+  // ====== FORM ======
   const FIELDS = ['fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fSDT', 'fDiaChi', 'fSoTien', 'fKyHan', 'fLaiSuat', 'fTrangThai'];
 
   function fillForm(r) {
@@ -704,6 +723,7 @@
     if (mode === 'NEW') $('btnThoat').disabled = false;
   }
 
+  // ====== NÚT THAO TÁC ======
   function onBtnSua() { if (selectedRecord) setMode('EDIT'); }
 
   function onBtnKhong() {
@@ -812,6 +832,7 @@
   const loanSummary = r => '<div class="cfm-summary">' + cfmRow('Mã hồ sơ', r.maHS) + cfmRow('Khách hàng', r.hoTen) + cfmRow('CCCD', r.soCCCD) +
     cfmRow('Số tiền vay', money(r.soTien)) + cfmRow('Trạng thái', r.trangThai) + '</div>';
 
+  // ====== HỘP THOẠI XÁC NHẬN ======
   function confirmDialog({ icon = '❓', title = 'Xác nhận', html = '', okText = 'Xác nhận', cancelText = 'Hủy', danger = false }) {
     return new Promise(resolve => {
       const modal = $('confirmModal'), ok = $('cfmOk'), cancel = $('cfmCancel');
@@ -835,6 +856,7 @@
     });
   }
 
+  // ====== CHUYỂN KHÁCH HÀNG CHO CTV KHÁC ======
   let ctvList = null, trfItems = [], trfSelected = '', trfActive = -1;
   const sameUserName = (a, b) => {
     a = String(a == null ? '' : a).trim().toLowerCase(); b = String(b == null ? '' : b).trim().toLowerCase();
@@ -934,711 +956,4 @@
     const label = $('trfInput').value.trim();
 
     const normId = s => String(s || '').replace(/^0+/, '');
-    const loans = allRecords.filter(x => normId(x.soCCCD) === normId(r.soCCCD));
-    const cur = (ctvList || []).find(u => sameUserName(u.username, r.nguoiTao));
-    const fromLabel = cur ? (cur.fullName ? cur.username + ' (' + cur.fullName + ')' : cur.username) : (r.nguoiTao || 'Người tạo hiện tại');
-
-    hideTrfList();
-    $('transferModal').classList.add('hidden');
-    $('transferModal').style.display = 'none';
-    const ok = await confirmDialog({
-      icon: '🔁',
-      title: 'Xác nhận chuyển khách hàng',
-      okText: 'Đồng ý',
-      cancelText: 'Hủy',
-      html:
-        '<div class="cfm-summary">' +
-          '<div class="cfm-row"><span>Khách hàng</span><b>' + esc(r.hoTen) + '</b></div>' +
-          '<div class="cfm-row"><span>CCCD</span><b>' + esc(r.soCCCD) + '</b></div>' +
-          '<div class="cfm-row"><span>Số khoản vay</span><b>' + loans.length + ' khoản</b></div>' +
-          '<div class="cfm-ids">' + loans.map(x => esc(x.maHS)).join(', ') + '</div>' +
-        '</div>' +
-        '<div class="cfm-flow"><div class="from">' + esc(fromLabel) + '</div><div class="arrow">➜</div><div class="to">' + esc(label) + '</div></div>' +
-        '<p class="cfm-note">CTV nhận sẽ trở thành người tạo/quản lý của tất cả khoản vay trên.</p>'
-    });
-    if (!ok) {
-      $('transferModal').style.display = '';
-      $('transferModal').classList.remove('hidden');
-      $('btnTrfOk').focus();
-      return;
-    }
-
-    $('btnTrfOk').disabled = true;
-    try {
-      const data = await callBackend('transferCustomer', { token: getToken(), cccd: r.soCCCD, newOwner });
-      closeTransferModal();
-      applyData(data);
-      selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
-      showMsg('Đã chuyển ' + data.transferred + ' khoản vay của khách ' + r.hoTen + ' sang ' + (data.toLabel || label) + '.');
-    } catch (e) { closeTransferModal(); handleApiError(e); }
-    finally { $('btnTrfOk').disabled = false; }
-  }
-
-  let cccdCheckSeq = 0;
-  async function checkDuplicateCCCD() {
-    if (formMode !== 'NEW' || $('fIsReloan').value === 'true') return;
-    const cccd = $('fCCCD').value.trim();
-    if (!/^\d{9,12}$/.test(cccd)) return;
-    const seq = ++cccdCheckSeq;
-    let res;
-    try { res = await callBackend('checkCCCD', { token: getToken(), cccd }); }
-    catch (e) { if (String(e.message).startsWith('UNAUTHORIZED')) handleApiError(e); return; }
-    if (seq !== cccdCheckSeq || formMode !== 'NEW' || $('fCCCD').value.trim() !== cccd) return;
-    if (!res || !res.exists) return;
-
-    if (!res.mine) {
-      stopQRScanner(); resetForm();
-      showMsg('Số CCCD ' + cccd + ' đã tồn tại và khách hàng này hiện do ' + (res.owner || 'nhân viên khác') + ' quản lý. Bạn không có quyền nhập, sửa hoặc xóa thông tin khách hàng này.', true);
-      return;
-    }
-    stopQRScanner();
-    const tail = ' Không cần tạo mới: bấm "✏️ Sửa" để chỉnh thông tin hoặc "🔄 Vay lại" để tạo khoản vay mới.';
-    if (allRecords.some(r => r.maHS === res.maHS)) {
-      selectRecord(res.maHS);
-      showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + ' - ' + (res.hoTen || '') + ').' + tail, true);
-    } else {
-      showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + '). Hãy chọn hồ sơ đó trong danh sách bên dưới.' + tail, true);
-    }
-  }
-  $('fCCCD').addEventListener('change', checkDuplicateCCCD);
-
-  // ====== PHIẾU VAY ======
-  function openReceiptModal() {
-    const r = selectedRecord; if (!r) return;
-    const tong = r.gopHangThang * r.kyHan;
-    $('receiptBody').innerHTML = `
-      <p><b>Mã hồ sơ:</b> ${esc(r.maHS)} &nbsp;|&nbsp; <b>Ngày lập:</b> ${esc(r.ngayTao)}</p>
-      <p><b>Khách hàng:</b> ${esc(r.hoTen)}<br><b>CCCD:</b> ${esc(r.soCCCD)}<br>
-      <b>Ngày sinh:</b> ${esc(fmtDate(r.ngaySinh))} &nbsp;|&nbsp; <b>Giới tính:</b> ${esc(cleanVal(r.gioiTinh))}<br>${cleanVal(r.cmndCu) ? '<b>CMND cũ:</b> ' + esc(r.cmndCu) + '<br>' : ''}${cleanVal(r.ngayCap) ? '<b>Ngày cấp:</b> ' + esc(fmtDate(r.ngayCap)) + '<br>' : ''}<b>SĐT:</b> ${esc(r.soDienThoai)}<br>
-      <b>Địa chỉ:</b> ${esc(r.diaChi)}</p>
-      <p><b>Số tiền vay:</b> ${money(r.soTien)}<br><b>Kỳ hạn:</b> ${esc(r.kyHan)} tháng &nbsp;|&nbsp; <b>Lãi suất:</b> ${esc(r.laiSuat)}%/tháng<br>
-      <b>Góp hàng tháng:</b> ${money(r.gopHangThang)}<br><b>Tổng gốc + lãi:</b> ${money(tong)}<br>
-      <b>Đáo hạn:</b> ${esc(fmtDate(r.ngayDaoHan))}<br><b>Trạng thái:</b> ${esc(r.trangThai)}</p>
-      <div style="display:flex; justify-content:space-between; margin-top:20px; text-align:center;">
-        <div style="flex:1;"><b>Bên cho vay</b><br><i>(Ký, ghi rõ họ tên)</i></div>
-        <div style="flex:1;"><b>Khách hàng</b><br><i>(Ký, ghi rõ họ tên)</i><br>
-          ${r.chuKy ? `<img src="${esc(r.chuKy)}" alt="Chữ ký" style="max-width:180px; margin-top:6px;">` : ''}
-        </div>
-      </div>`;
-    $('receiptModal').classList.remove('hidden');
-  }
-  function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
-
-  // ====== TIỆN ÍCH XUẤT FILE ======
-  function removeDiac(str) {
-    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9._-]/g, '_');
-  }
-
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-  }
-
-  function downloadWordDoc(bodyHtml, filename, extraCss) {
-    const html = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office"
-            xmlns:w="urn:schemas-microsoft-com:office:word"
-            xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta charset="utf-8">
-        <title>${esc(filename)}</title>
-        <!--[if gte mso 9]>
-        <xml>
-          <w:WordDocument>
-            <w:View>Print</w:View>
-            <w:Zoom>100</w:Zoom>
-          </w:WordDocument>
-        </xml>
-        <![endif]-->
-        <style>
-          @page WordSection1 { size: 210mm 297mm; margin: 12mm 14mm 12mm 14mm; }
-          div.WordSection1 { page: WordSection1; }
-          body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.45; color: #000; }
-          table { border-collapse: collapse; width: 100%; }
-          table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
-          .center { text-align: center; }
-          .bold { font-weight: bold; }
-          ${extraCss || ''}
-        </style>
-      </head>
-      <body>
-        <div class="WordSection1">${bodyHtml}</div>
-      </body>
-      </html>`;
-    const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
-    triggerDownload(blob, removeDiac(filename) + '.doc');
-  }
-
-  function convertFlexSignToTable(root) {
-    root.querySelectorAll('.ky').forEach(ky => {
-      const cols = Array.from(ky.children);
-      if (cols.length >= 2) {
-        const tbl = document.createElement('table');
-        tbl.style.width = '100%';
-        tbl.style.border = 'none';
-        tbl.style.marginTop = '24px';
-        const tr = document.createElement('tr');
-        cols.forEach(col => {
-          const td = document.createElement('td');
-          td.style.border = 'none';
-          td.style.textAlign = 'center';
-          td.style.verticalAlign = 'top';
-          td.style.width = Math.round(100 / cols.length) + '%';
-          td.innerHTML = col.innerHTML;
-          tr.appendChild(td);
-        });
-        tbl.appendChild(tr);
-        ky.parentNode.replaceChild(tbl, ky);
-      }
-    });
-  }
-
-  // Xuất phiếu vay (trong modal)
-  function exportReceiptWord() {
-    const r = selectedRecord; if (!r) return;
-    const clone = $('receiptBox').cloneNode(true);
-    clone.querySelectorAll('.no-print').forEach(n => n.remove());
-    downloadWordDoc(
-      clone.innerHTML,
-      'PhieuVay_' + (r.maHS || 'export'),
-      '#receiptBox { font-family: "Times New Roman", Times, serif; font-size: 13pt; line-height: 1.5; }'
-    );
-  }
-
-  function buildReceiptPdfElement() {
-    const clone = $('receiptBox').cloneNode(true);
-    clone.querySelectorAll('.no-print').forEach(n => n.remove());
-    const wrap = document.createElement('div');
-    wrap.style.width = '210mm';
-    wrap.style.padding = '14mm 16mm';
-    wrap.style.background = '#fff';
-    wrap.style.boxSizing = 'border-box';
-    wrap.style.fontFamily = '"Times New Roman", Times, serif';
-    wrap.style.fontSize = '13px';
-    wrap.style.lineHeight = '1.6';
-    wrap.style.color = '#000';
-    wrap.appendChild(clone);
-    return wrap;
-  }
-
-  function exportReceiptPDF() {
-    const r = selectedRecord; if (!r) return;
-    const el = buildReceiptPdfElement();
-    html2pdf().set({
-      margin: 0,
-      filename: removeDiac('PhieuVay_' + (r.maHS || 'export')) + '.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-    }).from(el).save();
-  }
-
-  async function sharePdfBlobToZalo(blob, fileName) {
-    const safeName = removeDiac(fileName) + '.pdf';
-    const file = new File([blob], safeName, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: fileName,
-          text: 'Tài liệu: ' + fileName
-        });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-    triggerDownload(blob, safeName);
-    window.open('https://chat.zalo.me/', '_blank');
-    alert('Đã tải file ' + safeName + ' về máy và mở Zalo Web.\nTrên máy tính, bạn hãy kéo thả file PDF vừa tải vào cửa sổ Zalo để gửi. Trên điện thoại, file sẽ mở bảng chia sẻ Zalo trực tiếp.');
-  }
-
-  async function shareReceiptZalo() {
-    const r = selectedRecord; if (!r) return;
-    const el = buildReceiptPdfElement();
-    const worker = html2pdf().set({
-      margin: 0,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-    }).from(el);
-    const blob = await worker.outputPdf('blob');
-    await sharePdfBlobToZalo(blob, 'PhieuVay_' + (r.maHS || 'export'));
-  }
-
-  // ====== MỞ TÀI LIỆU TỪ APPS SCRIPT + THANH CÔNG CỤ XUẤT WORD/PDF/ZALO/IN ======
-  function waitScriptLoad(win, src) {
-    return new Promise(resolve => {
-      if (win.html2pdf) return resolve(true);
-      const s = win.document.createElement('script');
-      s.src = src;
-      s.onload = () => resolve(true);
-      s.onerror = () => resolve(false);
-      win.document.head.appendChild(s);
-    });
-  }
-
-  function injectContractExportToolbar(win, docTitle, filePrefix) {
-    const doc = win.document;
-    const style = doc.createElement('style');
-    style.innerHTML = `
-      .cv-export-bar {
-        position: fixed; top: 10px; right: 16px; z-index: 99999;
-        display: flex; gap: 8px; flex-wrap: wrap;
-        background: rgba(255,255,255,0.96); padding: 8px 10px; border-radius: 12px;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.22); border: 1px solid #d0d7e6;
-        font-family: 'Segoe UI', system-ui, sans-serif;
-      }
-      .cv-export-bar button {
-        border: none; border-radius: 8px; padding: 8px 14px;
-        font-size: 13px; font-weight: 700; cursor: pointer; color: #fff;
-      }
-      .cv-export-bar button:hover { filter: brightness(0.93); }
-      .cv-btn-word { background: #1e3fae; }
-      .cv-btn-pdf { background: #ea8429; }
-      .cv-btn-zalo { background: #0068ff; }
-      .cv-btn-print { background: #137333; }
-      .cv-btn-close { background: #6b7280; }
-      @media print { .cv-export-bar { display: none !important; } }
-    `;
-    doc.head.appendChild(style);
-
-    const bar = doc.createElement('div');
-    bar.className = 'cv-export-bar no-print';
-    bar.innerHTML = `
-      <button type="button" class="cv-btn-word" id="cvBtnWord">📝 Xuất Word (.doc)</button>
-      <button type="button" class="cv-btn-pdf" id="cvBtnPdf">📄 Tải PDF (.pdf)</button>
-      <button type="button" class="cv-btn-zalo" id="cvBtnZalo">📲 Chia sẻ Zalo</button>
-      <button type="button" class="cv-btn-print" id="cvBtnPrint">🖨️ In ấn</button>
-      <button type="button" class="cv-btn-close" id="cvBtnClose">✖ Đóng</button>
-    `;
-    doc.body.appendChild(bar);
-
-    const safePrefix = removeDiac(filePrefix || docTitle || 'TaiLieu');
-
-    doc.getElementById('cvBtnPrint').onclick = () => { win.focus(); win.print(); };
-    doc.getElementById('cvBtnClose').onclick = () => { win.close(); };
-
-    async function generateContractPdfBlob() {
-      const loaded = await waitScriptLoad(win, 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
-      if (!loaded || typeof win.html2pdf === 'undefined') {
-        throw new Error('Chưa tải được thư viện PDF. Vui lòng kiểm tra mạng hoặc dùng nút In ấn.');
-      }
-      bar.style.display = 'none';
-      const pageEl = doc.querySelector('.page') || doc.body;
-      try {
-        const worker = win.html2pdf().set({
-          margin: 0,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-        }).from(pageEl);
-        const blob = await worker.outputPdf('blob');
-        return blob;
-      } finally {
-        bar.style.display = 'flex';
-      }
-    }
-
-    // Xuất Word: giữ toàn bộ CSS gốc của mẫu (Times New Roman, bảng, căn giữa...)
-    doc.getElementById('cvBtnWord').onclick = () => {
-      const clone = doc.body.cloneNode(true);
-      clone.querySelectorAll('.cv-export-bar, .no-print, script').forEach(el => el.remove());
-      convertFlexSignToTable(clone);
-
-      const pageEl = clone.querySelector('.page');
-      const inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
-
-      const sourceStyles = Array.from(doc.querySelectorAll('style'))
-        .filter(s => !s.innerHTML.includes('.cv-export-bar'))
-        .map(s => s.innerHTML).join('\n');
-
-      const fullHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8">
-          <title>${esc(docTitle)}</title>
-          <!--[if gte mso 9]>
-          <xml>
-            <w:WordDocument>
-              <w:View>Print</w:View>
-              <w:Zoom>100</w:Zoom>
-            </w:WordDocument>
-          </xml>
-          <![endif]-->
-          <style>
-            @page WordSection1 { size: 210mm 297mm; margin: 12mm 14mm 12mm 14mm; }
-            div.WordSection1 { page: WordSection1; }
-            body { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.45; color: #000; }
-            .page { width: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
-            table { border-collapse: collapse; }
-            table.border td, table.border th { border: 1px solid #000; padding: 4px 6px; }
-            .center { text-align: center; }
-            ${sourceStyles}
-          </style>
-        </head>
-        <body>
-          <div class="WordSection1">${inner}</div>
-        </body>
-        </html>`;
-
-      const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = doc.createElement('a');
-      a.href = url;
-      a.download = safePrefix + '.doc';
-      doc.body.appendChild(a);
-      a.click();
-      setTimeout(() => { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-    };
-
-    // Tải PDF trực tiếp trong cửa sổ tài liệu (giữ đúng Times New Roman + khung A4 + viền bảng)
-    doc.getElementById('cvBtnPdf').onclick = async () => {
-      try {
-        const blob = await generateContractPdfBlob();
-        const url = URL.createObjectURL(blob);
-        const a = doc.createElement('a');
-        a.href = url;
-        a.download = safePrefix + '.pdf';
-        doc.body.appendChild(a);
-        a.click();
-        setTimeout(() => { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-      } catch (e) {
-        alert(e.message || 'Lỗi xuất PDF');
-      }
-    };
-
-    // Chia sẻ Zalo
-    doc.getElementById('cvBtnZalo').onclick = async () => {
-      try {
-        const blob = await generateContractPdfBlob();
-        const safeName = safePrefix + '.pdf';
-        const file = new File([blob], safeName, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: docTitle, text: 'Tài liệu: ' + docTitle });
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-        const url = URL.createObjectURL(blob);
-        const a = doc.createElement('a');
-        a.href = url;
-        a.download = safeName;
-        doc.body.appendChild(a);
-        a.click();
-        setTimeout(() => { doc.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-        window.open('https://chat.zalo.me/', '_blank');
-        alert('Đã tải file ' + safeName + ' về máy và mở Zalo Web.\nHãy kéo thả file PDF vừa tải vào cửa sổ Zalo để gửi (hoặc dùng điện thoại để bấm chia sẻ trực tiếp vào Zalo).');
-      } catch (e) {
-        alert(e.message || 'Lỗi chia sẻ Zalo');
-      }
-    };
-  }
-
-  async function openContractTemplate(templateName, loadingMsg, filePrefix) {
-    if (!selectedRecord) return;
-    try {
-      showMsg(loadingMsg);
-      const html = await callBackend('getContract', {
-        token: getToken(),
-        maHS: selectedRecord.maHS,
-        template: templateName
-      });
-
-      const win = window.open('', '_blank', 'width=960,height=780');
-      if (!win) {
-        showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
-        return;
-      }
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-
-      injectContractExportToolbar(win, filePrefix || 'TaiLieu', (filePrefix || 'TaiLieu') + '_' + (selectedRecord.maHS || ''));
-      win.focus();
-    } catch (e) {
-      handleApiError(e);
-    }
-  }
-
-  function openHopDong() {
-    openContractTemplate('BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD', 'Đang tải hợp đồng...', 'HDTD_01A');
-  }
-  function openHopDong01B() {
-    openContractTemplate('BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY', 'Đang tải HĐTD 01B (Xe máy)...', 'HDTD_01B_XeMay');
-  }
-  function openToTrinh() {
-    openContractTemplate('BM02_TO_TRINH_THAM_DINH_TIN_DUNG', 'Đang tải tờ trình...', 'ToTrinh_ThamDinh');
-  }
-
-  // ====== QUÉT QR CCCD ======
-  let scanStream = null, scanRAF = null, scanning = false, qrDetector = null, scanBusy = false, lastJsQR = 0, detectErrors = 0, torchOn = false;
-  const scanCanvas = document.createElement('canvas');
-  const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
-  const QR_HINT_DEFAULT = 'Đưa mã QR (góc trên bên phải thẻ) vào khung, cách thẻ khoảng 15-20 cm. Máy tự đọc, không cần bấm gì. Thiếu sáng thì bật 🔦, QR còn nhỏ thì kéo thanh phóng to.';
-
-  function isCCCDText(t) {
-    const p = String(t || '').replace(/^\uFEFF/, '').trim().split('|');
-    return p.length >= 6 && /^\d{9,12}$/.test(p[0].trim());
-  }
-
-  function toggleQRScanner() { if (scanning) stopQRScanner(); else startQRScanner(); }
-
-  async function tuneCamera(track) {
-    let caps = {};
-    try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { /* bỏ qua */ }
-    const adv = {};
-    if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
-    if (caps.zoom) {
-      const z = Math.min(caps.zoom.max, Math.max(caps.zoom.min, 1.5));
-      adv.zoom = z;
-      const sl = $('qrZoom'); sl.min = caps.zoom.min; sl.max = caps.zoom.max; sl.step = caps.zoom.step || 0.1; sl.value = z;
-      $('qrZoomWrap').classList.remove('hidden');
-    }
-    if (caps.torch) $('btnTorch').classList.remove('hidden');
-    if (Object.keys(adv).length) { try { await track.applyConstraints({ advanced: [adv] }); } catch (e) { /* bỏ qua */ } }
-  }
-
-  function setZoom(v) {
-    const track = scanStream && scanStream.getVideoTracks()[0];
-    if (track) track.applyConstraints({ advanced: [{ zoom: Number(v) }] }).catch(() => {});
-  }
-  function toggleTorch() {
-    const track = scanStream && scanStream.getVideoTracks()[0];
-    if (!track) return;
-    torchOn = !torchOn;
-    track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => { torchOn = false; });
-  }
-
-  async function startQRScanner() {
-    if (scanning) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      return showMsg('Trình duyệt này không mở được camera. Hãy dùng Chrome hoặc bấm "Chụp / chọn ảnh QR".', true);
-    }
-    $('qrContainer').classList.remove('hidden');
-    $('qrHint').textContent = QR_HINT_DEFAULT;
-    try {
-      scanStream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
-      });
-      const video = $('qrVideo');
-      video.srcObject = scanStream;
-      await video.play();
-      await tuneCamera(scanStream.getVideoTracks()[0]);
-
-      qrDetector = null; detectErrors = 0;
-      if ('BarcodeDetector' in window) { try { qrDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { qrDetector = null; } }
-      if (!qrDetector && typeof jsQR === 'undefined') throw new Error('Chưa tải được thư viện quét QR. Kiểm tra mạng rồi tải lại trang.');
-
-      scanning = true; scanBusy = false;
-      scanRAF = requestAnimationFrame(scanLoop);
-    } catch (e) {
-      stopQRScanner();
-      const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-      showMsg(denied ? 'Chưa được cấp quyền camera. Hãy cho phép camera cho trang này rồi thử lại, hoặc bấm "Chụp / chọn ảnh QR".'
-                     : 'Không mở được camera: ' + ((e && e.message) || e), true);
-    }
-  }
-
-  function decodeWithJsQR(source, w, h) {
-    const scale = Math.min(1, 1280 / w);
-    const cw = Math.round(w * scale), ch = Math.round(h * scale);
-    scanCanvas.width = cw; scanCanvas.height = ch;
-    scanCtx.drawImage(source, 0, 0, cw, ch);
-    const img = scanCtx.getImageData(0, 0, cw, ch);
-    const r = jsQR(img.data, cw, ch, { inversionAttempts: 'dontInvert' });
-    return r ? r.data : null;
-  }
-
-  async function scanLoop() {
-    if (!scanning) return;
-    const video = $('qrVideo');
-    if (!scanBusy && video.readyState >= 2 && video.videoWidth) {
-      scanBusy = true;
-      try {
-        let text = null;
-        if (qrDetector) {
-          try {
-            const r = await qrDetector.detect(video);
-            detectErrors = 0;
-            if (r.length) text = r[0].rawValue;
-          } catch (e) {
-            if (++detectErrors > 5 && typeof jsQR !== 'undefined') qrDetector = null;
-          }
-        } else if (performance.now() - lastJsQR > 110) {
-          lastJsQR = performance.now();
-          text = decodeWithJsQR(video, video.videoWidth, video.videoHeight);
-        }
-        if (text && scanning) handleScanned(text);
-      } catch (e) { /* bỏ qua */ }
-      scanBusy = false;
-    }
-    if (scanning) scanRAF = requestAnimationFrame(scanLoop);
-  }
-
-  function handleScanned(text) {
-    if (!isCCCDText(text)) { $('qrHint').textContent = 'Đã thấy một mã QR nhưng không phải mã trên căn cước. Hãy hướng camera vào QR của thẻ.'; return; }
-    if (navigator.vibrate) navigator.vibrate(80);
-    const f = document.querySelector('.qr-frame'); if (f) f.classList.add('ok');
-    applyCCCDData(text);
-    stopQRScanner();
-  }
-
-  function stopQRScanner() {
-    scanning = false;
-    if (scanRAF) cancelAnimationFrame(scanRAF);
-    scanRAF = null;
-    if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
-    const v = $('qrVideo'); if (v) v.srcObject = null;
-    torchOn = false;
-    $('btnTorch').classList.add('hidden'); $('qrZoomWrap').classList.add('hidden');
-    $('qrContainer').classList.add('hidden');
-    const f = document.querySelector('.qr-frame'); if (f) f.classList.remove('ok');
-  }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopQRScanner(); });
-
-  async function loadImageSource(file) {
-    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-    catch (e) {
-      return await new Promise((res, rej) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = () => rej(new Error('Không mở được ảnh.'));
-        im.src = URL.createObjectURL(file);
-      });
-    }
-  }
-  const nextTick = () => new Promise(r => setTimeout(r, 0));
-
-  function grayOf(id) {
-    const d = id.data, n = id.width * id.height, g = new Uint8ClampedArray(n);
-    for (let i = 0, j = 0; i < n; i++, j += 4) g[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
-    return g;
-  }
-  function grayToImage(g, w, h) {
-    const out = new ImageData(w, h);
-    for (let i = 0, j = 0; i < g.length; i++, j += 4) { out.data[j] = out.data[j + 1] = out.data[j + 2] = g[i]; out.data[j + 3] = 255; }
-    return out;
-  }
-  function stretchGray(g) {
-    const hist = new Uint32Array(256); for (let i = 0; i < g.length; i++) hist[g[i]]++;
-    const n = g.length; let lo = 0, hi = 255, c = 0;
-    for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.02) break; }
-    c = 0;
-    for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.02) break; }
-    if (hi - lo < 20) return g;
-    const o = new Uint8ClampedArray(n), k = 255 / (hi - lo);
-    for (let i = 0; i < n; i++) o[i] = (g[i] - lo) * k;
-    return o;
-  }
-  function adaptiveGray(g, w, h) {
-    const r = Math.max(8, Math.round(Math.min(w, h) / 16)), W1 = w + 1;
-    const I = new Float64Array(W1 * (h + 1));
-    for (let y = 0; y < h; y++) {
-      let row = 0;
-      for (let x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; }
-    }
-    const o = new Uint8ClampedArray(w * h);
-    for (let y = 0; y < h; y++) {
-      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
-      for (let x = 0; x < w; x++) {
-        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
-        const area = (x1 - x0) * (y1 - y0);
-        const sum = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
-        o[y * w + x] = g[y * w + x] * area < sum * 0.92 ? 0 : 255;
-      }
-    }
-    return o;
-  }
-
-  function drawRegion(src, W, H, fx, fy, fw, fh, maxSide) {
-    const sx = fx * W, sy = fy * H, sw = fw * W, sh = fh * H;
-    const s = Math.min(2, maxSide / Math.max(sw, sh));
-    const cw = Math.max(1, Math.round(sw * s)), ch = Math.max(1, Math.round(sh * s));
-    scanCanvas.width = cw; scanCanvas.height = ch;
-    scanCtx.imageSmoothingEnabled = true; scanCtx.imageSmoothingQuality = 'high';
-    scanCtx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
-    return { cw, ch };
-  }
-
-  async function decodeQrFromFile(file) {
-    const src = await loadImageSource(file);
-    const W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
-    let detector = null;
-    if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; } }
-    const hasJs = typeof jsQR !== 'undefined';
-    if (!detector && !hasJs) throw new Error('Chưa tải được thư viện quét QR.');
-
-    const regions = [[0, 0, 1, 1, 1600], [0.4, 0, 0.6, 0.6, 1100], [0, 0, 1, 1, 900]];
-    [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]].forEach(p => regions.push([p[0], p[1], 0.6, 0.6, 1100]));
-    [0, 0.25, 0.5].forEach(y => [0, 0.25, 0.5].forEach(x => regions.push([x, y, 0.5, 0.5, 900])));
-
-    for (const [fx, fy, fw, fh, maxSide] of regions) {
-      await nextTick();
-      const { cw, ch } = drawRegion(src, W, H, fx, fy, fw, fh, maxSide);
-      if (detector) {
-        try { const r = await detector.detect(scanCanvas); if (r.length) return r[0].rawValue; } catch (e) { /* bỏ qua */ }
-      }
-      if (!hasJs) continue;
-      const raw = scanCtx.getImageData(0, 0, cw, ch);
-      const g = grayOf(raw);
-      const variants = [
-        () => raw,
-        () => grayToImage(stretchGray(g), cw, ch),
-        () => grayToImage(adaptiveGray(stretchGray(g), cw, ch), cw, ch)
-      ];
-      for (const make of variants) {
-        const img = make();
-        const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
-        if (r && r.data) return r.data;
-      }
-    }
-    throw new Error('Không thấy mã QR trong ảnh.');
-  }
-
-  async function onQrFileChosen(input) {
-    const file = input.files && input.files[0];
-    input.value = '';
-    if (!file) return;
-    try {
-      showMsg('Đang đọc mã QR từ ảnh...');
-      const text = await decodeQrFromFile(file);
-      if (!isCCCDText(text)) return showMsg('Mã QR trong ảnh không phải mã trên căn cước công dân.', true);
-      applyCCCDData(text);
-    } catch (e) {
-      showMsg('Không đọc được QR trong ảnh. Hãy chụp lại gần hơn, đủ sáng, không bị chói và mã QR nằm trọn trong ảnh.', true);
-    }
-  }
-
-  function applyCCCDData(text) {
-    const p = String(text).replace(/^\uFEFF/, '').trim().split('|');
-    if (p.length < 6) return showMsg('Mã QR này không phải mã trên căn cước công dân.', true);
-    $('fCCCD').value = (p[0] || '').trim();
-    $('fHoTen').value = (p[2] || '').trim();
-    const d = (p[3] || '').trim();
-    $('fNgaySinh').value = /^\d{8}$/.test(d) ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d;
-    $('fDiaChi').value = (p[5] || '').trim();
-    $('fCMND').value = (p[1] || '').trim();
-    const gt = (p[4] || '').trim().normalize('NFC');
-    $('fGioiTinh').value = /^nam$/i.test(gt) ? 'Nam' : (/^(nữ|nu)$/i.test(gt) ? 'Nữ' : '');
-    const nc = (p[6] || '').trim();
-    $('fNgayCap').value = /^\d{8}$/.test(nc) ? nc.slice(0, 2) + '/' + nc.slice(2, 4) + '/' + nc.slice(4) : nc;
-    showMsg('Đã đọc thông tin từ QR CCCD.');
-    checkDuplicateCCCD();
-  }
-</script>
-</body>
-</html>
+    const loans = allRecords.filter(x => normId(x.soCCCD) === normId(r.so
