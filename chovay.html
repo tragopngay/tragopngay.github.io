@@ -106,7 +106,7 @@
       #receiptModal button { display: none; }
     }
 
-    /* ===== TINH CHỈNH: gọn hơn, nét hơn ===== */
+    /* ===== TINH CHỈNH ===== */
     .card { padding: 18px 20px; border-radius: 14px; }
     .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; }
     label { font-size: 12.5px; margin-bottom: 5px; }
@@ -138,7 +138,6 @@
     .admin-title { margin: 0; font-size: 14px; }
     .admin-box .btn-bar { margin: 0; padding: 0; border-top: 0; }
     .admin-box .btn-bar button { min-width: 0; min-height: 36px; padding: 0 16px; font-size: 13.5px; }
-    /* Tên người dùng ở đầu trang: cam đậm */
     .hd-name { display: inline-flex; align-items: center; gap: 8px; padding: 3px 16px 3px 4px; margin-right: 6px; vertical-align: middle;
                border-radius: 999px; background: linear-gradient(180deg, #fff6ea 0%, #ffe1c3 100%); border: 1px solid #f5c595;
                box-shadow: 0 2px 6px rgba(0,0,0,.28), inset 0 1px 0 #fff;
@@ -148,7 +147,6 @@
               box-shadow: 0 2px 4px rgba(150,70,0,.5), inset 0 1px 0 rgba(255,255,255,.55); }
     .hd-ico svg { width: 15px; height: 15px; display: block; }
 
-    /* Hộp thoại xác nhận (thay cho confirm() của trình duyệt) */
     .confirm-modal { z-index: 1100; }
     .confirm-box { max-width: 420px; text-align: center; padding: 26px 22px 20px; overflow: visible; }
     .cfm-icon { width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 50%; background: var(--cream); border: 2px solid var(--cream-line); display: flex; align-items: center; justify-content: center; font-size: 28px; }
@@ -168,7 +166,6 @@
     .cfm-actions { display: flex; gap: 8px; margin-top: 18px; }
     .cfm-actions button { flex: 1; min-height: 44px; }
 
-    /* Ô chọn CTV: gõ để tìm + danh sách sổ xuống (nền kem, chữ cam) */
     #transferModal .modal-content { overflow: visible; }
     .combo { position: relative; }
     .combo-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1000; max-height: 250px; overflow-y: auto; background: #fff3e2; border: 1.5px solid var(--orange); border-radius: 12px; padding: 6px; box-shadow: 0 8px 22px rgba(107,58,5,.18); }
@@ -181,10 +178,8 @@
       .admin-box .btn-bar button { flex: 1 1 40%; }
     }
 
-    /* ===== Giữ hộp xác nhận như cũ; chỉ ẩn hẳn bảng chọn CTV phía sau ===== */
     #transferModal.hidden, #confirmModal.hidden { display: none !important; }
 
-    /* ===== Ô nhập liệu: nền trắng, viền xám nhẹ, chữ rõ nét (kể cả khi đang khóa) ===== */
     input:not([type="range"]):not([type="file"]):not([type="hidden"]), select {
       background: #fff; border: 1.5px solid #d3d8e2; color: #1f2430; border-radius: 10px;
       box-shadow: 0 1px 2px rgba(16,24,40,.05); -webkit-font-smoothing: antialiased; }
@@ -299,6 +294,7 @@
         <button type="button" id="btnVayLai" class="btn-outline hidden" onclick="onBtnVayLai()">🔄 Vay lại</button>
         <button type="button" id="btnInPhieu" class="btn-navy hidden" onclick="openReceiptModal()">📄 Xuất phiếu</button>
         <button type="button" id="btnHopDong" class="btn-navy hidden" onclick="openHopDong()">📜 Hợp đồng</button>
+        <button type="button" id="btnHopDong01B" class="btn-navy hidden" onclick="openHopDong01B()">📜 HĐTD 01B</button>
         <button type="button" id="btnToTrinh" class="btn-navy hidden" onclick="openToTrinh()">📋 Tờ trình</button>
         <button type="button" id="btnChuyen" class="btn-outline hidden" onclick="openTransferModal()">🔁 Chuyển KH</button>
       </div>
@@ -533,7 +529,6 @@
       applyData(data);
       $('noticeView').classList.add('hidden'); $('appView').classList.remove('hidden'); $('statusMsg').classList.add('hidden');
       const isAdmin = currentUser.role === 'admin';
-      // Hiển thị: Họ tên (ID_CTV - vai trò). VD: Huỳnh Văn Thắng (000922862 - CTV)
       const roleText = currentUser.roleLabel || (isAdmin ? 'ADMIN' : 'Nhân viên');
       $('subHeader').innerHTML = '<b class="hd-name"><span class="hd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>' + esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
@@ -651,7 +646,7 @@
     selectedRecord = rec; fillForm(rec); setMode('VIEW'); renderTable();
   }
 
-  // ====== Ô SỐ TIỀN: tự chèn dấu chấm phân cách hàng nghìn ======
+  // ====== Ô SỐ TIỀN ======
   const dotThousands = digits => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   function getSoTien() { return Number(String($('fSoTien').value).replace(/\D/g, '')) || 0; }
   function fmtMoneyInput(n) { n = Number(n) || 0; return n > 0 ? dotThousands(String(Math.round(n))) : ''; }
@@ -660,7 +655,7 @@
     const digitsBefore = el.value.slice(0, caret).replace(/\D/g, '').length;
     const digits = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
     el.value = dotThousands(digits);
-    let p = 0, c = 0;                       // giữ con trỏ đúng chỗ sau khi thêm dấu chấm
+    let p = 0, c = 0;
     while (p < el.value.length && c < digitsBefore) { if (/\d/.test(el.value[p])) c++; p++; }
     try { el.setSelectionRange(p, p); } catch (e) { /* bỏ qua */ }
     calcInstallment();
@@ -710,6 +705,7 @@
     $('btnVayLai').classList.toggle('hidden', mode !== 'VIEW');
     $('btnInPhieu').classList.toggle('hidden', mode !== 'VIEW');
     $('btnHopDong').classList.toggle('hidden', mode !== 'VIEW');
+    $('btnHopDong01B').classList.toggle('hidden', mode !== 'VIEW');
     $('btnToTrinh').classList.toggle('hidden', mode !== 'VIEW');
     $('btnChuyen').classList.toggle('hidden', mode !== 'VIEW');
 
@@ -831,7 +827,7 @@
   const loanSummary = r => '<div class="cfm-summary">' + cfmRow('Mã hồ sơ', r.maHS) + cfmRow('Khách hàng', r.hoTen) + cfmRow('CCCD', r.soCCCD) +
     cfmRow('Số tiền vay', money(r.soTien)) + cfmRow('Trạng thái', r.trangThai) + '</div>';
 
-  // ====== HỘP THOẠI XÁC NHẬN (trả về Promise<true/false>) ======
+  // ====== HỘP THOẠI XÁC NHẬN ======
   function confirmDialog({ icon = '❓', title = 'Xác nhận', html = '', okText = 'Xác nhận', cancelText = 'Hủy', danger = false }) {
     return new Promise(resolve => {
       const modal = $('confirmModal'), ok = $('cfmOk'), cancel = $('cfmCancel');
@@ -848,7 +844,7 @@
       }
       ok.onclick = () => done(true);
       cancel.onclick = () => done(false);
-      modal.onclick = e => { if (e.target === modal) done(false); };   // bấm ra ngoài = hủy
+      modal.onclick = e => { if (e.target === modal) done(false); };
       document.addEventListener('keydown', onKey, true);
       modal.classList.remove('hidden');
       ok.focus();
@@ -881,9 +877,7 @@
 
     try {
       if (!ctvList) ctvList = await callBackend('getUsers', { token: getToken() });
-      // Chỉ lấy tài khoản có username là ID_CTV (toàn chữ số), bỏ người đang quản lý khách này
       const list = ctvList.filter(u => /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao));
-      // VD: 000922862 (Huỳnh Văn Thắng _PGD Số 04)
       trfItems = list.map(u => ({ username: u.username, text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username }));
       $('trfInput').disabled = !list.length;
       $('trfInput').placeholder = list.length ? 'Gõ hoặc chọn ID CTV...' : 'Không có CTV nào khác';
@@ -892,7 +886,6 @@
     } catch (e) { closeTransferModal(); handleApiError(e); }
   }
 
-  // Đổi nội dung ô nhập về username: chấp nhận chọn từ danh sách hoặc gõ đúng ID
   function resolveTransferTarget() {
     if (trfSelected) return trfSelected;
     const v = $('trfInput').value.trim();
@@ -900,14 +893,13 @@
     return hit ? hit.username : '';
   }
 
-  // --- Danh sách sổ xuống: gõ để lọc (không phân biệt hoa thường, bỏ dấu) ---
   const noDiac = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
   function hideTrfList() { $('trfList').classList.add('hidden'); $('trfInput').setAttribute('aria-expanded', 'false'); trfActive = -1; }
   function showTrfList() {
     const inp = $('trfInput');
     if (inp.disabled) return;
     const picked = trfItems.find(it => it.username === trfSelected);
-    const q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());   // đã chọn rồi thì hiện lại đủ danh sách
+    const q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());
     const rows = trfItems.filter(it => !q || noDiac(it.text).includes(q));
     $('trfList').innerHTML = rows.length
       ? rows.map(it => '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>').join('')
@@ -965,7 +957,7 @@
 
     hideTrfList();
     $('transferModal').classList.add('hidden');
-    $('transferModal').style.display = 'none';           // ẩn hẳn bảng chọn CTV, chỉ hiện bảng xác nhận
+    $('transferModal').style.display = 'none';
     const ok = await confirmDialog({
       icon: '🔁',
       title: 'Xác nhận chuyển khách hàng',
@@ -981,7 +973,7 @@
         '<div class="cfm-flow"><div class="from">' + esc(fromLabel) + '</div><div class="arrow">➜</div><div class="to">' + esc(label) + '</div></div>' +
         '<p class="cfm-note">CTV nhận sẽ trở thành người tạo/quản lý của tất cả khoản vay trên.</p>'
     });
-    if (!ok) {                                           // Hủy -> quay lại form chọn CTV
+    if (!ok) {
       $('transferModal').style.display = '';
       $('transferModal').classList.remove('hidden');
       $('btnTrfOk').focus();
@@ -999,7 +991,7 @@
     finally { $('btnTrfOk').disabled = false; }
   }
 
-  // ====== KIỂM TRA TRÙNG CCCD (khi nhập mới) ======
+  // ====== KIỂM TRA TRÙNG CCCD ======
   let cccdCheckSeq = 0;
   async function checkDuplicateCCCD() {
     if (formMode !== 'NEW' || $('fIsReloan').value === 'true') return;
@@ -1009,7 +1001,6 @@
     let res;
     try { res = await callBackend('checkCCCD', { token: getToken(), cccd }); }
     catch (e) { if (String(e.message).startsWith('UNAUTHORIZED')) handleApiError(e); return; }
-    // bỏ qua kết quả cũ nếu người dùng đã đổi ô CCCD hoặc đổi chế độ trong lúc chờ
     if (seq !== cccdCheckSeq || formMode !== 'NEW' || $('fCCCD').value.trim() !== cccd) return;
     if (!res || !res.exists) return;
 
@@ -1021,7 +1012,7 @@
     stopQRScanner();
     const tail = ' Không cần tạo mới: bấm "✏️ Sửa" để chỉnh thông tin hoặc "🔄 Vay lại" để tạo khoản vay mới.';
     if (allRecords.some(r => r.maHS === res.maHS)) {
-      selectRecord(res.maHS);   // nạp hồ sơ vào form ở chế độ xem (có nút Sửa, Vay lại)
+      selectRecord(res.maHS);
       showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + ' - ' + (res.hoTen || '') + ').' + tail, true);
     } else {
       showMsg('Số CCCD ' + cccd + ' đã tồn tại (hồ sơ ' + res.maHS + '). Hãy chọn hồ sơ đó trong danh sách bên dưới.' + tail, true);
@@ -1051,15 +1042,15 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ====== HỢP ĐỒNG TÍN DỤNG (lấy mẫu từ Apps Script) ======
-  async function openHopDong() {
+  // ====== MỞ TÀI LIỆU TỪ APPS SCRIPT ======
+  async function openContractTemplate(templateName, loadingMsg) {
     if (!selectedRecord) return;
     try {
-      showMsg('Đang tải hợp đồng...');
+      showMsg(loadingMsg);
       const html = await callBackend('getContract', {
         token: getToken(),
         maHS: selectedRecord.maHS,
-        template: 'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD'   // đổi tên mẫu ở đây khi có nhiều mẫu
+        template: templateName
       });
 
       const win = window.open('', '_blank', 'width=900,height=750');
@@ -1070,35 +1061,21 @@
       win.document.write(html);
       win.document.close();
       win.focus();
-      // Tự động mở hộp thoại in sau 0.6 giây (có thể bỏ nếu không muốn)
-      // setTimeout(() => { try { win.print(); } catch(e){} }, 600);
     } catch (e) {
       handleApiError(e);
     }
   }
 
-  // ====== TỜ TRÌNH THẨM ĐỊNH TÍN DỤNG ======
-  async function openToTrinh() {
-    if (!selectedRecord) return;
-    try {
-      showMsg('Đang tải tờ trình...');
-      const html = await callBackend('getContract', {
-        token: getToken(),
-        maHS: selectedRecord.maHS,
-        template: 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG'
-      });
+  function openHopDong() {
+    openContractTemplate('BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD', 'Đang tải hợp đồng...');
+  }
 
-      const win = window.open('', '_blank', 'width=900,height=750');
-      if (!win) {
-        showMsg('Trình duyệt chặn cửa sổ mới. Hãy cho phép popup rồi thử lại.', true);
-        return;
-      }
-      win.document.write(html);
-      win.document.close();
-      win.focus();
-    } catch (e) {
-      handleApiError(e);
-    }
+  function openHopDong01B() {
+    openContractTemplate('BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY', 'Đang tải HĐTD 01B (Xe máy)...');
+  }
+
+  function openToTrinh() {
+    openContractTemplate('BM02_TO_TRINH_THAM_DINH_TIN_DUNG', 'Đang tải tờ trình...');
   }
 
   // ====== QUÉT QR CCCD ======
@@ -1116,7 +1093,7 @@
 
   async function tuneCamera(track) {
     let caps = {};
-    try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { /* không hỗ trợ */ }
+    try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) { /* bỏ qua */ }
     const adv = {};
     if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
     if (caps.zoom) {
@@ -1201,7 +1178,7 @@
           text = decodeWithJsQR(video, video.videoWidth, video.videoHeight);
         }
         if (text && scanning) handleScanned(text);
-      } catch (e) { /* khung hình lỗi, bỏ qua */ }
+      } catch (e) { /* bỏ qua */ }
       scanBusy = false;
     }
     if (scanning) scanRAF = requestAnimationFrame(scanLoop);
@@ -1228,7 +1205,6 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopQRScanner(); });
 
-  // ===== ĐỌC QR TỪ ẢNH (nhiều chiến lược: cắt vùng + tăng tương phản + nhị phân hóa) =====
   async function loadImageSource(file) {
     try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
     catch (e) {
@@ -1301,7 +1277,6 @@
     const hasJs = typeof jsQR !== 'undefined';
     if (!detector && !hasJs) throw new Error('Chưa tải được thư viện quét QR.');
 
-    // [x, y, rộng, cao, cạnh dài tối đa] - tính theo tỉ lệ ảnh
     const regions = [[0, 0, 1, 1, 1600], [0.4, 0, 0.6, 0.6, 1100], [0, 0, 1, 1, 900]];
     [[0, 0], [0.4, 0], [0, 0.4], [0.4, 0.4]].forEach(p => regions.push([p[0], p[1], 0.6, 0.6, 1100]));
     [0, 0.25, 0.5].forEach(y => [0, 0.25, 0.5].forEach(x => regions.push([x, y, 0.5, 0.5, 900])));
