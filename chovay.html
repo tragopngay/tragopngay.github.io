@@ -6,6 +6,7 @@
   <title>Tài Chính Số - Quản Lý Hồ Sơ ChoVay</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
   <style>
     :root { --navy: #1e3fae; --navy-dark: #172f86; --orange: #ea8429; --orange-dark: #d6741c; --cream: #fdf3d8; --cream-line: #f1dfae; --brown: #6b3a05;
             --primary: #1e3fae; --success: #ea8429; --warning: #b8610a; --gray: #5f6368; --bg: #f3f5fb; --line: #dfe3ea; }
@@ -462,7 +463,7 @@
     <h3 style="text-align:center; border-bottom:1px solid #eee; padding-bottom:10px;">PHIẾU ĐỀ NGHỊ VAY KIÊM HỢP ĐỒNG</h3>
     <div id="receiptBody" style="font-size:10pt; line-height:1.38;"></div>
     <div class="no-print" style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
-      <button type="button" class="btn-navy" style="flex:1;" onclick="exportReceiptWord()">📝 Xuất Word</button>
+      <button type="button" class="btn-navy" style="flex:1;" onclick="exportReceiptDocx()">📝 Xuất Word (.docx)</button>
       <button type="button" class="btn-primary" style="flex:1;" onclick="exportReceiptPDF()">📄 Tải PDF</button>
       <button type="button" class="btn-zalo" style="flex:1;" onclick="shareReceiptZalo()">📲 Chia sẻ Zalo</button>
       <button type="button" class="btn-primary" style="flex:1;" onclick="window.print()">🖨️ In ấn</button>
@@ -476,7 +477,7 @@
   <div id="docViewerBar" class="no-print">
     <div id="docViewerTitle">Tài liệu</div>
     <div id="docViewerActions">
-      <button type="button" class="btn-navy" onclick="viewerExportWord()">📝 Xuất Word (.doc)</button>
+      <button type="button" class="btn-navy" onclick="viewerExportDocx()">📝 Xuất Word (.docx)</button>
       <button type="button" class="btn-orange" onclick="viewerExportPDF()">📄 Tải PDF (.pdf)</button>
       <button type="button" class="btn-zalo" onclick="viewerShareZalo()">📲 Chia sẻ Zalo</button>
       <button type="button" class="btn-primary" onclick="viewerPrint()">🖨️ In ấn</button>
@@ -1872,6 +1873,384 @@
     } catch (e) {
       showMsg('Lỗi tạo PDF để chia sẻ Zalo: ' + e.message, true);
     }
+  }
+
+  // =====================================================================
+  // ===== XUẤT WORD (.docx) THẬT =====
+  // Duyệt DOM đang hiển thị (dùng getComputedStyle) rồi dựng file .docx
+  // bằng thư viện docx: đoạn văn, bảng, căn lề, đậm/nghiêng, ảnh chữ ký...
+  // =====================================================================
+  var DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+  async function buildDocxBlob(win, roots, titleText) {
+    var D = window.docx;
+    if (!D) throw new Error('Chưa tải được thư viện Word (.docx).');
+    var FONT = 'Times New Roman';
+    var CONTENT_TW = 9639;               // 210mm - 25mm - 15mm
+    var pendingBreak = false;
+    var gcs = function(el) { return win.getComputedStyle(el); };
+    var pxv = function(v) { return parseFloat(v) || 0; };
+    var tw = function(px) { return Math.round(pxv(px) * 15); };
+
+    function rgb(c) {
+      var m = String(c || '').match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/);
+      if (!m) return null;
+      if (m[4] !== undefined && parseFloat(m[4]) === 0) return null;
+      return [+m[1], +m[2], +m[3]];
+    }
+    function hex(a) {
+      return a.map(function(n) { return ('0' + n.toString(16)).slice(-2); }).join('').toUpperCase();
+    }
+
+    function isBlockEl(el) {
+      if (el.tagName === 'BR' || el.tagName === 'IMG') return false;
+      var d = gcs(el).display;
+      return d !== 'inline' && d !== 'inline-block' && d !== 'inline-flex' && d !== 'contents' && d !== 'none';
+    }
+    function skipEl(el) {
+      return /^(SCRIPT|STYLE|NOSCRIPT|LINK|META)$/.test(el.tagName) ||
+        (el.classList && (el.classList.contains('no-print') || el.classList.contains('cv-export-bar')));
+    }
+    function hasUnderline(el) {
+      for (var i = 0, n = el; n && i < 6; i++, n = n.parentElement) {
+        var td = gcs(n).textDecorationLine || '';
+        if (td.indexOf('underline') >= 0) return true;
+        if (isBlockEl(n)) break;
+      }
+      return false;
+    }
+
+    function imageRun(img, ctx) {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h) return null;
+        var rect = img.getBoundingClientRect();
+        var rw = rect.width || Math.min(w, 300), rh = rect.height || (rw * h / w);
+        if (ctx && ctx.availPx && rw > ctx.availPx) { rh = rh * ctx.availPx / rw; rw = ctx.availPx; }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0);
+        var bin = atob(c.toDataURL('image/png').split(',')[1]);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new D.ImageRun({
+          data: bytes, type: 'png',
+          transformation: { width: Math.max(1, Math.round(rw)), height: Math.max(1, Math.round(rh)) }
+        });
+      } catch (e) { return null; }
+    }
+
+    // ---- Gom nội dung inline thành các "mô tả" run ----
+    function collectInline(node, buf, ctx) {
+      if (node.nodeType === 3) {
+        var t = node.nodeValue.replace(/[ \t\r\n]+/g, ' ');
+        if (!t) return;
+        var p = node.parentElement;
+        if (!p) return;
+        var cs = gcs(p);
+        var o = { text: t, font: FONT, size: Math.max(2, Math.round(pxv(cs.fontSize) * 0.75 * 2)) };
+        if (parseInt(cs.fontWeight, 10) >= 600 || cs.fontWeight === 'bold') o.bold = true;
+        if (cs.fontStyle === 'italic' || cs.fontStyle === 'oblique') o.italics = true;
+        if (hasUnderline(p)) o.underline = { type: D.UnderlineType.SINGLE };
+        if (cs.textTransform === 'uppercase') o.allCaps = true;
+        var col = rgb(cs.color);
+        if (col && !(col[0] < 60 && col[1] < 60 && col[2] < 60)) o.color = hex(col);
+        buf.push({ kind: 't', o: o });
+        return;
+      }
+      if (node.nodeType !== 1 || skipEl(node)) return;
+      var cs2 = gcs(node);
+      if (cs2.display === 'none') return;
+      if (node.tagName === 'BR') { buf.push({ kind: 'br' }); return; }
+      if (node.tagName === 'IMG') { var r = imageRun(node, ctx); if (r) buf.push({ kind: 'img', run: r }); return; }
+      Array.prototype.forEach.call(node.childNodes, function(c) { collectInline(c, buf, ctx); });
+    }
+
+    function alignOf(cs) {
+      var a = cs.textAlign;
+      if (a === 'center') return D.AlignmentType.CENTER;
+      if (a === 'right' || a === 'end') return D.AlignmentType.RIGHT;
+      if (a === 'justify') return D.AlignmentType.JUSTIFIED;
+      return D.AlignmentType.LEFT;
+    }
+
+    function makeParagraph(descs, cs, ctx, o) {
+      o = o || {};
+      var items = descs.slice();
+      while (items.length && items[0].kind === 't') {
+        items[0].o.text = items[0].o.text.replace(/^ +/, '');
+        if (!items[0].o.text) items.shift(); else break;
+      }
+      while (items.length && items[items.length - 1].kind === 't') {
+        var last = items[items.length - 1];
+        last.o.text = last.o.text.replace(/ +$/, '');
+        if (!last.o.text) items.pop(); else break;
+      }
+      if (!items.length) return null;
+
+      var fs = pxv(cs.fontSize) || 13.33;
+      var kids = [];
+      if (o.marker) kids.push(new D.TextRun({ text: o.marker, font: FONT, size: Math.round(fs * 1.5) }));
+      items.forEach(function(d) {
+        if (d.kind === 't') kids.push(new D.TextRun(d.o));
+        else if (d.kind === 'br') kids.push(new D.TextRun({ break: 1 }));
+        else if (d.kind === 'img') kids.push(d.run);
+      });
+
+      var lh = parseFloat(cs.lineHeight);
+      var ratio = isNaN(lh) ? 1.15 : lh / fs;
+      ratio = Math.min(2, Math.max(1, ratio));
+
+      var left = ctx.indent + (o.own ? tw(cs.marginLeft) + tw(cs.paddingLeft) : 0);
+      var indent = { left: left };
+      if (o.marker) { indent.left = left + 360; indent.hanging = 360; }
+      else if (o.own) {
+        var ti = tw(cs.textIndent);
+        if (ti > 0) indent.firstLine = ti; else if (ti < 0) indent.hanging = -ti;
+      }
+
+      var opts = {
+        children: kids,
+        alignment: alignOf(cs),
+        spacing: {
+          before: o.own ? tw(cs.marginTop) + tw(cs.paddingTop) : 0,
+          after: o.own ? tw(cs.marginBottom) + tw(cs.paddingBottom) : 0,
+          line: Math.round(240 * ratio), lineRule: 'auto'
+        },
+        indent: indent
+      };
+      if (o.own && pxv(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== 'none') {
+        opts.border = { bottom: { style: D.BorderStyle.SINGLE, size: Math.max(2, Math.round(pxv(cs.borderBottomWidth) * 6)), space: 1, color: hex(rgb(cs.borderBottomColor) || [0, 0, 0]) } };
+      }
+      if (ctx.top && pendingBreak) { opts.pageBreakBefore = true; pendingBreak = false; }
+      return new D.Paragraph(opts);
+    }
+
+    function spacer(out, ctx, withBreak) {
+      var o = { children: [new D.TextRun({ text: '', size: 2 })], spacing: { before: 0, after: 0, line: 40, lineRule: 'exact' } };
+      if (withBreak && pendingBreak) { o.pageBreakBefore = true; pendingBreak = false; }
+      out.push(new D.Paragraph(o));
+    }
+
+    // ---- Bảng ----
+    function sideBorder(cs, side) {
+      var w = pxv(cs['border' + side + 'Width']), st = cs['border' + side + 'Style'];
+      if (!w || st === 'none' || st === 'hidden') return { style: D.BorderStyle.NONE, size: 0, color: 'auto' };
+      var bs = st === 'dashed' ? D.BorderStyle.DASHED : st === 'dotted' ? D.BorderStyle.DOTTED : st === 'double' ? D.BorderStyle.DOUBLE : D.BorderStyle.SINGLE;
+      return { style: bs, size: Math.max(2, Math.round(w * 6)), color: hex(rgb(cs['border' + side + 'Color']) || [0, 0, 0]) };
+    }
+
+    function gridWidths(tbl, cols, total) {
+      var rows = Array.prototype.slice.call(tbl.rows), best = null;
+      rows.forEach(function(r) {
+        if (best) return;
+        var cells = Array.prototype.slice.call(r.cells);
+        if (cells.length === cols && cells.every(function(c) { return (c.colSpan || 1) === 1; })) best = cells;
+      });
+      var ws = [];
+      if (best) {
+        var px = best.map(function(c) { return c.getBoundingClientRect().width || 0; });
+        var sum = px.reduce(function(a, b) { return a + b; }, 0);
+        if (sum > 0) ws = px.map(function(p) { return Math.max(200, Math.round(total * p / sum)); });
+      }
+      if (ws.length !== cols) { ws = []; for (var i = 0; i < cols; i++) ws.push(Math.round(total / cols)); }
+      return ws;
+    }
+
+    function finishCell(blocks) {
+      if (!blocks.length || !(blocks[blocks.length - 1] instanceof D.Paragraph)) blocks.push(new D.Paragraph({ children: [] }));
+      return blocks;
+    }
+
+    function tableBlocks(tbl, ctx, out) {
+      var rows = Array.prototype.slice.call(tbl.rows);
+      if (!rows.length) return;
+      if (ctx.top) spacer(out, ctx, true);
+      var cols = 0;
+      rows.forEach(function(r) {
+        var c = 0;
+        Array.prototype.forEach.call(r.cells, function(cell) { c += cell.colSpan || 1; });
+        cols = Math.max(cols, c);
+      });
+      var ratio = ctx.availPx > 0 ? Math.min(1, tbl.getBoundingClientRect().width / ctx.availPx) : 1;
+      var total = Math.max(1000, Math.round((ctx.avail - ctx.indent) * (ratio > 0 ? ratio : 1)));
+      var cw = gridWidths(tbl, cols, total);
+      var occ = []; for (var k = 0; k < cols; k++) occ.push(0);
+
+      var trs = rows.map(function(r) {
+        var col = 0, cells = [];
+        Array.prototype.forEach.call(r.cells, function(cell) {
+          while (col < cols && occ[col] > 0) col++;
+          var span = Math.max(1, cell.colSpan || 1), rs = Math.max(1, cell.rowSpan || 1);
+          var w = 0; for (var i = col; i < Math.min(cols, col + span); i++) w += cw[i];
+          if (rs > 1) for (var j = col; j < Math.min(cols, col + span); j++) occ[j] = rs;
+          col += span;
+
+          var cs = gcs(cell);
+          var cellCtx = {
+            indent: 0, avail: Math.max(500, w - 160),
+            availPx: Math.max(10, cell.clientWidth - pxv(cs.paddingLeft) - pxv(cs.paddingRight)), top: false
+          };
+          var blocks = [];
+          processChildren(cell, cellCtx, blocks, cs);
+          var copts = {
+            children: finishCell(blocks),
+            width: { size: w, type: D.WidthType.DXA },
+            borders: { top: sideBorder(cs, 'Top'), bottom: sideBorder(cs, 'Bottom'), left: sideBorder(cs, 'Left'), right: sideBorder(cs, 'Right') },
+            margins: { marginUnitType: D.WidthType.DXA, top: 40, bottom: 40, left: 80, right: 80 },
+            verticalAlign: cs.verticalAlign === 'middle' ? D.VerticalAlign.CENTER : cs.verticalAlign === 'bottom' ? D.VerticalAlign.BOTTOM : D.VerticalAlign.TOP
+          };
+          if (span > 1) copts.columnSpan = span;
+          if (rs > 1) copts.rowSpan = rs;
+          var bg = rgb(cs.backgroundColor);
+          if (bg && !(bg[0] > 250 && bg[1] > 250 && bg[2] > 250)) copts.shading = { type: D.ShadingType.CLEAR, color: 'auto', fill: hex(bg) };
+          cells.push(new D.TableCell(copts));
+        });
+        for (var q = 0; q < cols; q++) if (occ[q] > 0) occ[q]--;
+        return new D.TableRow({ children: cells, cantSplit: true });
+      });
+
+      out.push(new D.Table({
+        rows: trs, columnWidths: cw,
+        width: { size: total, type: D.WidthType.DXA },
+        layout: D.TableLayoutType.FIXED,
+        borders: D.TableBorders.NONE,
+        indent: ctx.indent ? { size: ctx.indent, type: D.WidthType.DXA } : undefined
+      }));
+      if (ctx.top) spacer(out, ctx, false);
+    }
+
+    // Khối flex (ví dụ vùng ký tên) -> bảng không viền, các cột đều nhau
+    function flexTable(el, ctx, out) {
+      var kids = Array.prototype.filter.call(el.children, function(c) { return !skipEl(c) && gcs(c).display !== 'none'; });
+      if (ctx.top) spacer(out, ctx, true);
+      var n = kids.length, total = Math.max(1000, ctx.avail - ctx.indent), w = Math.round(total / n);
+      var none = { style: D.BorderStyle.NONE, size: 0, color: 'auto' };
+      var cells = kids.map(function(k) {
+        var cellCtx = { indent: 0, avail: w - 160, availPx: Math.max(10, k.getBoundingClientRect().width || ctx.availPx / n), top: false };
+        var blocks = [];
+        processBlock(k, cellCtx, blocks);
+        return new D.TableCell({
+          children: finishCell(blocks), width: { size: w, type: D.WidthType.DXA },
+          borders: { top: none, bottom: none, left: none, right: none },
+          margins: { marginUnitType: D.WidthType.DXA, top: 40, bottom: 40, left: 80, right: 80 },
+          verticalAlign: D.VerticalAlign.TOP
+        });
+      });
+      var cw = []; for (var i = 0; i < n; i++) cw.push(w);
+      out.push(new D.Table({
+        rows: [new D.TableRow({ children: cells, cantSplit: true })],
+        columnWidths: cw, width: { size: w * n, type: D.WidthType.DXA },
+        layout: D.TableLayoutType.FIXED, borders: D.TableBorders.NONE
+      }));
+      if (ctx.top) spacer(out, ctx, false);
+    }
+
+    // ---- Duyệt khối ----
+    function processChildren(container, ctx, out, anonCs) {
+      var buf = [];
+      var flush = function() {
+        var p = makeParagraph(buf, anonCs, ctx, { own: false });
+        if (p) out.push(p);
+        buf = [];
+      };
+      Array.prototype.forEach.call(container.childNodes, function(n) {
+        if (n.nodeType === 1 && !skipEl(n) && isBlockEl(n)) { flush(); processBlock(n, ctx, out); }
+        else collectInline(n, buf, ctx);
+      });
+      flush();
+    }
+
+    function processBlock(el, ctx, out, marker) {
+      if (skipEl(el)) return;
+      var cs = gcs(el);
+      if (cs.display === 'none') return;
+      var tag = el.tagName;
+
+      if (ctx.top && out.length && (cs.breakBefore === 'page' || cs.pageBreakBefore === 'always')) pendingBreak = true;
+
+      if (tag === 'HR') {
+        out.push(new D.Paragraph({ children: [], spacing: { before: 60, after: 60 },
+          border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, space: 1, color: '000000' } } }));
+        return;
+      }
+      if (tag === 'TABLE') { tableBlocks(el, ctx, out); }
+      else if (cs.display.indexOf('flex') === 0 && el.children.length >= 2) { flexTable(el, ctx, out); }
+      else if (tag === 'UL' || tag === 'OL') {
+        var n = 0;
+        var lctx = { indent: ctx.indent + 360, avail: ctx.avail, availPx: ctx.availPx, top: ctx.top };
+        Array.prototype.forEach.call(el.children, function(li) {
+          if (li.tagName === 'LI') { n++; processBlock(li, lctx, out, tag === 'OL' ? n + '. ' : '• '); }
+          else processBlock(li, lctx, out);
+        });
+      } else {
+        var ml = tw(cs.marginLeft) + tw(cs.paddingLeft);
+        var hasBlock = Array.prototype.some.call(el.children, function(c) { return !skipEl(c) && isBlockEl(c); });
+        if (!hasBlock) {
+          var buf = [];
+          Array.prototype.forEach.call(el.childNodes, function(nd) { collectInline(nd, buf, ctx); });
+          var p = makeParagraph(buf, cs, ctx, { own: true, marker: marker });
+          if (p) out.push(p);
+        } else {
+          var cctx = {
+            indent: ctx.indent + ml, avail: ctx.avail,
+            availPx: ctx.availPx - pxv(cs.marginLeft) - pxv(cs.paddingLeft), top: ctx.top
+          };
+          processChildren(el, cctx, out, cs);
+        }
+      }
+      if (ctx.top && (cs.breakAfter === 'page' || cs.pageBreakAfter === 'always')) pendingBreak = true;
+    }
+
+    // ---- Dựng tài liệu ----
+    var children = [];
+    if (titleText) {
+      children.push(new D.Paragraph({
+        alignment: D.AlignmentType.CENTER,
+        spacing: { before: 0, after: 200, line: 331, lineRule: 'auto' },
+        children: [new D.TextRun({ text: titleText, bold: true, font: FONT, size: 24 })]
+      }));
+    }
+    roots.forEach(function(root, i) {
+      if (i > 0) pendingBreak = true;
+      var rcs = gcs(root);
+      var ctx = {
+        indent: 0, avail: CONTENT_TW, top: true,
+        availPx: Math.max(100, root.clientWidth - pxv(rcs.paddingLeft) - pxv(rcs.paddingRight))
+      };
+      processChildren(root, ctx, children, rcs);
+    });
+    if (!children.length) children.push(new D.Paragraph({ children: [] }));
+
+    var docx = new D.Document({
+      creator: 'Tai Chinh So',
+      title: titleText || 'Tai lieu',
+      styles: { default: { document: { run: { font: FONT, size: 20 }, paragraph: { spacing: { line: 331 } } } } },
+      sections: [{
+        properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1417, right: 850 } } },
+        children: children
+      }]
+    });
+    return D.Packer.toBlob(docx);
+  }
+
+  function exportReceiptDocx() {
+    var r = selectedRecord; if (!r) return;
+    if (!window.docx) { showMsg('Chưa tải được thư viện .docx, đang xuất bản .doc thay thế.', true); return exportReceiptWord(); }
+    saveBlobSmart(function() {
+      return buildDocxBlob(window, [$('receiptBody')], 'PHIẾU ĐỀ NGHỊ VAY KIÊM HỢP ĐỒNG');
+    }, 'PhieuVay_' + (r.maHS || 'export') + '.docx', DOCX_MIME, '.docx');
+  }
+
+  function viewerExportDocx() {
+    if (!window.docx) { showMsg('Chưa tải được thư viện .docx, đang xuất bản .doc thay thế.', true); return viewerExportWord(); }
+    saveBlobSmart(function() {
+      var doc = getViewerDoc(), win = getViewerWin();
+      if (!doc || !win) throw new Error('Không truy cập được tài liệu đang xem.');
+      var pages = doc.querySelectorAll('.page');
+      var roots = pages.length ? Array.prototype.slice.call(pages) : [doc.body];
+      return buildDocxBlob(win, roots, null);
+    }, (docViewerState.prefix || 'TaiLieu') + '.docx', DOCX_MIME, '.docx');
   }
 
   // ===== MỞ TÀI LIỆU TỪ APPS SCRIPT =====
