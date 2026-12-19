@@ -1349,7 +1349,7 @@
       .catch(function(e) { showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true); });
   }
 
-  /* ===== XUẤT TỪ TEMPLATE (MỚI) ===== */
+  /* ===== XUẤT TỪ TEMPLATE (có log chẩn đoán) ===== */
   function base64ToBlob(b64, mime) {
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -1357,40 +1357,59 @@
     return new Blob([bytes], { type: mime });
   }
   function detectKindFromTemplate(t) {
-    t = t || '';
+    t = String(t || '');
     if (t.indexOf('BM02') >= 0) return 'totrinh';
-    if (t.indexOf('01B') >= 0) return '01b';
+    if (t.indexOf('01B') >= 0 || t.indexOf('XE_MAY') >= 0) return '01b';
     return '01a';
   }
+  function templateNameForKind(kind) {
+    if (kind === 'totrinh') return 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG';
+    if (kind === '01b')     return 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY';
+    return 'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
+  }
+
   async function downloadContractFromTemplate(kind) {
-    if (!selectedRecord) return;
-    var templateName =
-      kind === 'totrinh' ? 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG' :
-      kind === '01b'     ? 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY' :
-                           'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
+    if (!selectedRecord) {
+      console.error('[export] Không có selectedRecord');
+      return showMsg('Chưa chọn hồ sơ nào để xuất.', true);
+    }
+    var templateName = templateNameForKind(kind);
+    console.log('[export] Bắt đầu xuất Word:', { kind: kind, templateName: templateName, maHS: selectedRecord.maHS, api: GAS_API_URL });
     try {
       showMsg('Đang tạo file Word từ mẫu gốc...');
       var res = await callBackend('getContractDocx', {
         token: getToken(), maHS: selectedRecord.maHS, template: templateName
       });
+      console.log('[export] Backend trả về Word:', res ? { filename: res.filename, base64Len: res.base64 ? res.base64.length : 0, mimeType: res.mimeType } : res);
+      if (!res || !res.base64) throw new Error('Backend không trả về file Word (kiểm tra Script Properties CV_TPL_01A/01B/02 và placeholder {{...}} trong template).');
       downloadBlobMain(base64ToBlob(res.base64, res.mimeType), res.filename);
       showMsg('Đã tải xuống ' + res.filename + ' (giống 100% file gốc).');
-    } catch (e) { handleApiError(e); }
+    } catch (e) {
+      console.error('[export] LỖI Word:', e);
+      handleApiError(e);
+    }
   }
+
   async function downloadContractPdfFromTemplate(kind) {
-    if (!selectedRecord) return;
-    var templateName =
-      kind === 'totrinh' ? 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG' :
-      kind === '01b'     ? 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY' :
-                           'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
+    if (!selectedRecord) {
+      console.error('[export] Không có selectedRecord');
+      return showMsg('Chưa chọn hồ sơ nào để xuất.', true);
+    }
+    var templateName = templateNameForKind(kind);
+    console.log('[export] Bắt đầu xuất PDF:', { kind: kind, templateName: templateName, maHS: selectedRecord.maHS });
     try {
       showMsg('Đang tạo PDF từ mẫu gốc...');
       var res = await callBackend('getContractPdf', {
         token: getToken(), maHS: selectedRecord.maHS, template: templateName
       });
+      console.log('[export] Backend trả về PDF:', res ? { filename: res.filename, base64Len: res.base64 ? res.base64.length : 0 } : res);
+      if (!res || !res.base64) throw new Error('Backend không trả về file PDF.');
       downloadBlobMain(base64ToBlob(res.base64, res.mimeType), res.filename);
       showMsg('Đã tải xuống ' + res.filename);
-    } catch (e) { handleApiError(e); }
+    } catch (e) {
+      console.error('[export] LỖI PDF:', e);
+      handleApiError(e);
+    }
   }
 
   /* ===== PHIẾU VAY (legacy) ===== */
@@ -1506,23 +1525,22 @@
       await sharePdfBlob(blob, 'PhieuVay_' + (r.maHS || 'export') + '.pdf');
     } catch (e) { showMsg('Lỗi tạo PDF để chia sẻ: ' + e.message, true); }
   }
+
+  /* *** sharePdfBlob: mobile → share menu, desktop → tải xuống + thông báo *** */
   async function sharePdfBlob(blob, fileName) {
     var safeName = removeDiac(fileName);
     if (safeName.slice(-4).toLowerCase() !== '.pdf') safeName += '.pdf';
     var file = new File([blob], safeName, { type: 'application/pdf' });
-    if (navigator.share) {
-      var canShareFiles = true;
-      if (typeof navigator.canShare === 'function') {
-        try { canShareFiles = navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; }
-      }
-      if (canShareFiles) {
-        try { await navigator.share({ files: [file], title: safeName, text: 'Tài liệu: ' + safeName }); return; }
-        catch (e) { if (e && e.name === 'AbortError') return; }
-      }
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: safeName });
+        showMsg('Đã mở menu chia sẻ.');
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     downloadBlobMain(blob, safeName);
-    if (isMobileDevice()) showMsg('Trình duyệt không chia sẻ file trực tiếp tới Zalo. Đã tải ' + safeName + ' — mở mục Tải xuống và chọn Chia sẻ → Zalo.', true);
-    else { window.open('https://chat.zalo.me/', '_blank'); showMsg('Đã tải ' + safeName + ' và mở Zalo Web. Hãy kéo thả file PDF vào Zalo để gửi.'); }
+    showMsg('Đã tải ' + safeName + ' — mở Zalo và gửi file từ mục Tải xuống.');
   }
 
   /* ===== DOC VIEWER ===== */
@@ -1571,16 +1589,14 @@
   async function viewerShareZalo() {
     if (!selectedRecord) return;
     var kind = detectKindFromTemplate(docViewerState.template);
-    var templateName =
-      kind === 'totrinh' ? 'BM02_TO_TRINH_THAM_DINH_TIN_DUNG' :
-      kind === '01b'     ? 'BM01B_DNVV_KIEM_HDTD_KUNN_HDTC_XE_MAY' :
-                           'BM01A_DNVV_KIEM_HDTD_KUNN_Khong_TSBD';
+    var templateName = templateNameForKind(kind);
     try {
       showMsg('Đang tạo PDF để chia sẻ Zalo...');
       var res = await callBackend('getContractPdf', { token: getToken(), maHS: selectedRecord.maHS, template: templateName });
+      if (!res || !res.base64) throw new Error('Backend không trả về PDF.');
       var blob = base64ToBlob(res.base64, res.mimeType);
       await sharePdfBlob(blob, res.filename);
-    } catch (e) { showMsg('Lỗi tạo PDF để chia sẻ Zalo: ' + e.message, true); }
+    } catch (e) { console.error('[export] LỖI share:', e); showMsg('Lỗi tạo PDF để chia sẻ Zalo: ' + e.message, true); }
   }
 
   /* ===== MỞ HỢP ĐỒNG / TỜ TRÌNH ===== */
@@ -1612,7 +1628,6 @@
     } catch (e) { handleApiError(e); }
   }
 
-  /* ===== FALLBACK: Ensure helpers available ===== */
   window.addEventListener('beforeunload', function() { stopQRScanner(); });
 </script>
 </body>
