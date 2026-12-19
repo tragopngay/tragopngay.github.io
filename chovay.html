@@ -98,10 +98,47 @@
     .qr-frame.ok { border-color: #34a853; }
     .qr-controls { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 6px 0; flex-wrap: wrap; }
     .note { font-size: 12px; color: var(--gray); margin: 0 0 10px; }
+
+    /* IN PHIẾU VAY: A4, lề 2/2/2.5/1.5cm, Times New Roman 10pt */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm 15mm 20mm 25mm; /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
+      }
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       body * { visibility: hidden; }
       #receiptModal, #receiptModal * { visibility: visible; }
-      #receiptModal { position: absolute; inset: 0; background: #fff; padding: 0; }
+      #receiptModal {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #receiptModal .modal-content, #receiptBox {
+        max-width: none !important;
+        width: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        font-family: "Times New Roman", Times, serif !important;
+        font-size: 10pt !important;
+        line-height: 1.38 !important;
+        color: #000 !important;
+      }
+      #receiptBox h3 {
+        font-family: "Times New Roman", Times, serif !important;
+        font-size: 12pt !important;
+        font-weight: bold !important;
+      }
+      #receiptBody, #receiptBody * {
+        font-family: "Times New Roman", Times, serif !important;
+        font-size: 10pt !important;
+        line-height: 1.38 !important;
+      }
       #receiptModal button, #receiptModal .no-print { display: none !important; }
     }
 
@@ -375,7 +412,7 @@
 <div id="receiptModal" class="modal hidden">
   <div class="modal-content" id="receiptBox">
     <h3 style="text-align:center; border-bottom:1px solid #eee; padding-bottom:10px;">PHIẾU ĐỀ NGHỊ VAY KIÊM HỢP ĐỒNG</h3>
-    <div id="receiptBody" style="font-size:13px; line-height:1.7;"></div>
+    <div id="receiptBody" style="font-size:10pt; line-height:1.38;"></div>
     <div class="no-print" style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
       <button type="button" class="btn-navy" style="flex:1;" onclick="exportReceiptWord()">📝 Xuất Word</button>
       <button type="button" class="btn-primary" style="flex:1;" onclick="exportReceiptPDF()">📄 Tải PDF</button>
@@ -1248,7 +1285,7 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ===== TIỆN ÍCH XUẤT FILE & CHUẨN HÓA WORD/PDF/PRINT =====
+  // ===== TIỆN ÍCH XUẤT FILE =====
   function removeDiac(str) {
     return String(str || '')
       .normalize('NFD')
@@ -1271,30 +1308,27 @@
     }, 1000);
   }
 
-  // Đổi px -> pt và bỏ @page cũ để Word không bị co chữ 10pt và sai lề trang
-  function normalizeWordCss(css) {
-    var out = String(css || '')
-      .replace(/@page[^{]*\{[^}]*\}/gi, '')
-      .replace(/(\d+(?:\.\d+)?)px/g, '$1pt');
-    out = out
-      .replace(/font-size\s*:\s*12(\.5)?pt/gi, 'font-size: 13pt')
-      .replace(/font-size\s*:\s*12\.8pt/gi, 'font-size: 13pt')
-      .replace(/font-size\s*:\s*11(\.5)?pt/gi, 'font-size: 12pt');
+  function cleanCssForWord(css) {
+    var out = String(css || '');
+    out = out.replace(/@page[^{]*\{[^}]*\}/gi, '');
+    out = out.replace(/font-size\s*:\s*[^;}]+;?/gi, '');
     return out;
   }
 
+  // Word: A4 portrait, Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm; Times New Roman 10pt (title 12pt)
   function buildWordHtml(bodyHtml, filename, extraCss) {
-    var cleanExtra = normalizeWordCss(extraCss || '');
+    var cleanExtra = cleanCssForWord(extraCss || '');
+    var cleanBody = String(bodyHtml || '').replace(/font-size\s*:\s*[^;"']+;?/gi, '');
     return (
       '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
       'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
       'xmlns="http://www.w3.org/TR/REC-html40">' +
       '<head><meta charset="utf-8"><title>' + esc(filename) + '</title>' +
-      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
       '<style>' +
       '@page WordSection1 {' +
-        'size: 595.3pt 841.9pt;' +                       /* A4: 210mm x 297mm */
-        'margin: 56.7pt 42.5pt 56.7pt 70.9pt;' +         /* Trên 2cm, Phải 1.5cm, Dưới 2cm, Trái 2.5cm */
+        'size: 595.3pt 841.9pt;' +                           /* A4: 210mm x 297mm */
+        'margin: 56.7pt 42.5pt 56.7pt 70.9pt;' +             /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
         'mso-page-orientation: portrait;' +
         'mso-header-margin: 28.35pt;' +
         'mso-footer-margin: 28.35pt;' +
@@ -1302,16 +1336,42 @@
       '}' +
       'div.WordSection1 { page: WordSection1; margin: 0; padding: 0; }' +
       'html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }' +
-      'body, p, td, th, li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt; line-height: 1.4; color: #000; }' +
-      'h1, h2, h3, .title { font-family: "Times New Roman", Times, serif !important; font-size: 14pt; font-weight: bold; text-align: center; }' +
-      '.sub-title, .note { font-size: 12pt; font-style: italic; }' +
-      '.page { width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; }' +
+      'body, p, td, th, li {' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 10pt !important;' +
+        'line-height: 1.38 !important;' +
+        'color: #000 !important;' +
+      '}' +
+      'h1, h2, h3, .title, .kunn-title, .quoc-hieu {' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 12pt !important;' +
+        'font-weight: bold !important;' +
+        'text-align: center !important;' +
+      '}' +
+      '.sub-title, .note, .ghi-chu, .bm-no, .brand-sub {' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 10pt !important;' +
+        'font-style: italic !important;' +
+      '}' +
+      '.section-title, .dieu {' +
+        'font-size: 10pt !important;' +
+        'font-weight: bold !important;' +
+      '}' +
+      '.page {' +
+        'width: auto !important;' +
+        'min-height: 0 !important;' +
+        'margin: 0 !important;' +
+        'padding: 0 !important;' +
+        'border: none !important;' +
+        'box-shadow: none !important;' +
+        'background: #fff !important;' +
+      '}' +
       'table { border-collapse: collapse; width: 100%; }' +
       'table.border td, table.border th { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }' +
       '.center { text-align: center; } .bold { font-weight: bold; }' +
       cleanExtra +
       '</style></head>' +
-      '<body><div class="WordSection1">' + bodyHtml + '</div></body></html>'
+      '<body><div class="WordSection1">' + cleanBody + '</div></body></html>'
     );
   }
 
@@ -1321,27 +1381,45 @@
     triggerDownload(blob, removeDiac(filename) + '.doc');
   }
 
+  // Phiếu vay: bản PDF có lề Top/Bottom 20mm (qua html2pdf margin), Left 25mm / Right 15mm (qua padding)
   function buildReceiptPdfElement() {
     var clone = $('receiptBox').cloneNode(true);
     clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
-    var wrap = document.createElement('div');
-    wrap.style.width = '210mm';
-    wrap.style.minHeight = '297mm';
-    wrap.style.padding = '20mm 15mm 20mm 25mm'; /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
-    wrap.style.boxSizing = 'border-box';
-    wrap.style.background = '#fff';
-    wrap.style.fontFamily = '"Times New Roman", Times, serif';
-    wrap.style.fontSize = '13pt';
-    wrap.style.lineHeight = '1.45';
-    wrap.style.color = '#000';
+    clone.querySelectorAll('[style]').forEach(function(el) {
+      if (el.style.fontSize) el.style.fontSize = '';
+    });
+
     clone.style.padding = '0';
     clone.style.maxWidth = 'none';
     clone.style.boxShadow = 'none';
     clone.style.fontFamily = '"Times New Roman", Times, serif';
-    clone.style.fontSize = '13pt';
-    clone.querySelectorAll('p, div, span').forEach(function(el) {
-      el.style.fontFamily = '"Times New Roman", Times, serif';
-    });
+    clone.style.fontSize = '10pt';
+    clone.style.lineHeight = '1.38';
+    clone.style.color = '#000';
+
+    var h3 = clone.querySelector('h3');
+    if (h3) {
+      h3.style.fontFamily = '"Times New Roman", Times, serif';
+      h3.style.fontSize = '12pt';
+      h3.style.fontWeight = 'bold';
+      h3.style.textAlign = 'center';
+    }
+    var rb = clone.querySelector('#receiptBody');
+    if (rb) {
+      rb.style.fontFamily = '"Times New Roman", Times, serif';
+      rb.style.fontSize = '10pt';
+      rb.style.lineHeight = '1.38';
+    }
+
+    var wrap = document.createElement('div');
+    wrap.style.width = '210mm';
+    wrap.style.boxSizing = 'border-box';
+    wrap.style.padding = '0 15mm 0 25mm'; /* Left 25mm, Right 15mm; Top/Bottom do html2pdf margin [20,0,20,0] */
+    wrap.style.background = '#fff';
+    wrap.style.fontFamily = '"Times New Roman", Times, serif';
+    wrap.style.fontSize = '10pt';
+    wrap.style.lineHeight = '1.38';
+    wrap.style.color = '#000';
     wrap.appendChild(clone);
     return wrap;
   }
@@ -1353,7 +1431,7 @@
     downloadWordDoc(
       clone.innerHTML,
       'PhieuVay_' + (r.maHS || 'export'),
-      '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 13pt; line-height: 1.45; }'
+      '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } #receiptBox h3 { font-size: 12pt !important; font-weight: bold !important; }'
     );
   }
 
@@ -1366,7 +1444,7 @@
     var el = buildReceiptPdfElement();
     try {
       await html2pdf().set({
-        margin: 0,
+        margin: [20, 0, 20, 0], /* Top 20mm, Bottom 20mm; Left/Right 0 để padding bên trong đảm nhiệm */
         filename: removeDiac('PhieuVay_' + (r.maHS || 'export')) + '.pdf',
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
@@ -1387,7 +1465,7 @@
     try {
       var el = buildReceiptPdfElement();
       var blob = await html2pdf().set({
-        margin: 0,
+        margin: [20, 0, 20, 0],
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
@@ -1420,19 +1498,53 @@
   function injectContractExportToolbar(win, docTitle, filePrefix) {
     var doc = win.document;
 
-    // 1. Chuẩn hóa phông Times New Roman 13pt và lề A4 chuẩn cho cả màn hình, PDF và In ấn
+    // 1. Chuẩn hóa hiển thị trên màn hình + Print: A4, lề 2/2/2.5/1.5cm, Times New Roman 10pt, tiêu đề 12pt
     var fixStyle = doc.createElement('style');
     fixStyle.id = 'cv-font-page-fix';
     fixStyle.innerHTML =
-      '.page { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; line-height: 1.42 !important; } ' +
-      '.page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; } ' +
-      '.page .quoc-hieu { font-size: 13.5pt !important; } ' +
-      '.page .title { font-size: 14pt !important; } ' +
-      '.page .sub-title, .page .note, .page .ghi-chu { font-size: 12pt !important; } ' +
-      '.page .section-title, .page .dieu, .page .kunn-title { font-size: 13.5pt !important; } ' +
-      '@media print { ' +
-        '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; } ' +
-        '.page { width: auto !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; } ' +
+      '.page {' +
+        'width: 210mm !important;' +
+        'min-height: 297mm !important;' +
+        'padding: 20mm 15mm 20mm 25mm !important;' + /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
+        'margin: 12px auto !important;' +
+        'box-sizing: border-box !important;' +
+        'background: #fff !important;' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 10pt !important;' +
+        'line-height: 1.38 !important;' +
+        'color: #000 !important;' +
+      '}' +
+      '.page p, .page td, .page th, .page li {' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 10pt !important;' +
+        'line-height: 1.38 !important;' +
+      '}' +
+      '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 12pt !important;' +
+        'font-weight: bold !important;' +
+        'text-align: center !important;' +
+      '}' +
+      '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
+        'font-family: "Times New Roman", Times, serif !important;' +
+        'font-size: 10pt !important;' +
+        'font-style: italic !important;' +
+      '}' +
+      '.page .section-title, .page .dieu {' +
+        'font-size: 10pt !important;' +
+        'font-weight: bold !important;' +
+      '}' +
+      '@media print {' +
+        '@page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }' +
+        'html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }' +
+        '.page {' +
+          'width: auto !important;' +
+          'min-height: 0 !important;' +
+          'margin: 0 !important;' +
+          'padding: 0 !important;' +
+          'box-shadow: none !important;' +
+          'border: none !important;' +
+        '}' +
       '}';
     doc.head.appendChild(fixStyle);
 
@@ -1471,7 +1583,7 @@
           var tbl = doc.createElement('table');
           tbl.style.width = '100%';
           tbl.style.border = 'none';
-          tbl.style.marginTop = '24pt';
+          tbl.style.marginTop = '20pt';
           var tr = doc.createElement('tr');
           cols.forEach(function(col) {
             var td = doc.createElement('td');
@@ -1498,21 +1610,44 @@
           try {
             var srcPage = doc.querySelector('.page') || doc.body;
             var pageClone = srcPage.cloneNode(true);
+            pageClone.querySelectorAll('.cv-export-bar, .no-print, script, style#cv-font-page-fix, style#cv-export-toolbar-style').forEach(function(el) { el.remove(); });
+            pageClone.querySelectorAll('[style]').forEach(function(el) {
+              if (el.style.fontSize) el.style.fontSize = '';
+            });
+
             pageClone.style.width = '210mm';
-            pageClone.style.minHeight = '297mm';
+            pageClone.style.minHeight = 'auto';
             pageClone.style.margin = '0';
-            pageClone.style.padding = '20mm 15mm 20mm 25mm'; /* Top 2cm, Right 1.5cm, Bottom 2cm, Left 2.5cm */
+            pageClone.style.padding = '0 15mm 0 25mm'; /* Left 25mm, Right 15mm; Top/Bottom = html2pdf margin [20,0,20,0] */
             pageClone.style.boxSizing = 'border-box';
             pageClone.style.boxShadow = 'none';
             pageClone.style.background = '#fff';
+            pageClone.style.fontFamily = '"Times New Roman", Times, serif';
+            pageClone.style.fontSize = '10pt';
+            pageClone.style.lineHeight = '1.38';
+            pageClone.style.color = '#000';
 
-            // Đảm bảo font Times New Roman 13pt trong bản clone PDF
             var pdfFix = doc.createElement('style');
             pdfFix.innerHTML =
-              '.page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; line-height: 1.42 !important; } ' +
-              '.page .title { font-size: 14pt !important; } ' +
-              '.page .sub-title, .page .note { font-size: 12pt !important; } ' +
-              '.page .quoc-hieu, .page .section-title, .page .dieu, .page .kunn-title { font-size: 13.5pt !important; }';
+              '.page, .page p, .page td, .page th, .page li {' +
+                'font-family: "Times New Roman", Times, serif !important;' +
+                'font-size: 10pt !important;' +
+                'line-height: 1.38 !important;' +
+                'color: #000 !important;' +
+              '}' +
+              '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 {' +
+                'font-size: 12pt !important;' +
+                'font-weight: bold !important;' +
+                'text-align: center !important;' +
+              '}' +
+              '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub {' +
+                'font-size: 10pt !important;' +
+                'font-style: italic !important;' +
+              '}' +
+              '.page .section-title, .page .dieu {' +
+                'font-size: 10pt !important;' +
+                'font-weight: bold !important;' +
+              '}';
             pageClone.insertBefore(pdfFix, pageClone.firstChild);
 
             var wrap = doc.createElement('div');
@@ -1522,7 +1657,7 @@
 
             Promise.resolve(
               win.html2pdf().set({
-                margin: 0,
+                margin: [20, 0, 20, 0], /* Top 20mm, Bottom 20mm */
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2, useCORS: true, logging: false },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
@@ -1556,24 +1691,23 @@
 
       var pageEl = clone.querySelector('.page');
       var inner = pageEl ? pageEl.innerHTML : clone.innerHTML;
+      inner = inner.replace(/font-size\s*:\s*[^;"']+;?/gi, '');
 
       var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
         .filter(function(s) {
           return s.id !== 'cv-font-page-fix' &&
-                 s.innerHTML.indexOf('.cv-export-bar') < 0 &&
-                 s.innerHTML.indexOf('.page { font-family: "Times New Roman"') < 0;
+                 s.innerHTML.indexOf('.cv-export-bar') < 0;
         })
         .map(function(s) { return s.innerHTML; }).join('\n');
 
-      var cleanStyles = normalizeWordCss(sourceStyles);
       var fullHtml = buildWordHtml(
         inner,
         docTitle,
-        cleanStyles +
-        ' .page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 13pt !important; line-height: 1.42 !important; } ' +
-        ' .page .title { font-size: 14pt !important; } ' +
-        ' .page .sub-title, .page .note { font-size: 12pt !important; } ' +
-        ' .page .quoc-hieu, .page .section-title, .page .dieu, .page .kunn-title { font-size: 13.5pt !important; }'
+        sourceStyles +
+        ' .page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } ' +
+        ' .page .title, .page .kunn-title, .page .quoc-hieu, .page h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; } ' +
+        ' .page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-size: 10pt !important; font-style: italic !important; } ' +
+        ' .page .section-title, .page .dieu { font-size: 10pt !important; font-weight: bold !important; }'
       );
 
       var blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
