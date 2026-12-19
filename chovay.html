@@ -1948,7 +1948,16 @@
         var p = node.parentElement;
         if (!p) return;
         var cs = gcs(p);
-        var o = { text: t, font: FONT, size: Math.max(2, Math.round(pxv(cs.fontSize) * 0.75 * 2)) };
+        var fsPx = pxv(cs.fontSize), va = null;
+        for (var an = p, dd = 0; an && dd < 6; an = an.parentElement, dd++) {
+          var v = gcs(an).verticalAlign;
+          if (v === 'sub' || v === 'super') { va = v; continue; }
+          if (va) { fsPx = pxv(gcs(an).fontSize); break; }
+          if (isBlockEl(an)) break;
+        }
+        var o = { text: t, font: FONT, size: Math.max(2, Math.round(fsPx * 0.75 * 2)) };
+        if (va === 'sub') o.subScript = true;
+        if (va === 'super') o.superScript = true;
         if (parseInt(cs.fontWeight, 10) >= 600 || cs.fontWeight === 'bold') o.bold = true;
         if (cs.fontStyle === 'italic' || cs.fontStyle === 'oblique') o.italics = true;
         if (hasUnderline(p)) o.underline = { type: D.UnderlineType.SINGLE };
