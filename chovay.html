@@ -32,10 +32,8 @@
     input:disabled, select:disabled, textarea:disabled { background: #f3f4f6; color: #4b5563; -webkit-text-fill-color: #4b5563; opacity: 1; border-color: #dfe3ea; box-shadow: none; cursor: not-allowed; }
     input[type="checkbox"] { width: auto; padding: 0; box-shadow: none; }
 
-    /* Khung viền đỏ mảnh cho khu vực 1 -> 5 */
     .frame-red { border: 1.5px solid var(--red-frame) !important; border-radius: 12px; }
 
-    /* Thanh Tab Tài sản 1 / 2 / 3 (6, 7, 8) */
     .header-tools-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .asset-tabs { display: inline-flex; align-items: center; gap: 6px; background: #f0f3fb; padding: 4px; border-radius: 12px; border: 1.5px solid #cfd8f0; }
     .asset-tab { min-height: 36px; padding: 0 14px; border-radius: 9px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font-size: 13.5px; font-weight: 800; cursor: pointer; transition: all .15s; white-space: nowrap; }
@@ -43,7 +41,6 @@
     .asset-tab.active { background: var(--navy); color: #fff; box-shadow: 0 2px 6px rgba(30,63,174,.32); }
     .asset-tab .tab-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); margin-left: 6px; vertical-align: middle; }
 
-    /* Khối giao diện nhập liệu theo mẫu Ngân hàng */
     .loan-sections { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start; margin-top: 10px; }
     @media (max-width: 1120px) { .loan-sections { grid-template-columns: 1fr; } }
     .sec-box { border: 1.5px solid #cfd6e6; border-radius: 12px; background: #fff; overflow: hidden; margin-bottom: 12px; }
@@ -226,7 +223,6 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <h3 id="formTitle" style="margin:0;">Hồ Sơ Vay Mới</h3>
         <div class="header-tools-right">
-          <!-- 3 TAB TÀI SẢN 1, 2, 3 (6, 7, 8) -->
           <div class="asset-tabs" role="tablist" aria-label="Chọn tài sản bảo đảm">
             <button type="button" class="asset-tab active" id="tabAsset1" data-asset-tab="1" onclick="switchAssetTab(1)">Tài sản 1</button>
             <button type="button" class="asset-tab" id="tabAsset2" data-asset-tab="2" onclick="switchAssetTab(2)">Tài sản 2</button>
@@ -251,11 +247,8 @@
       <input type="hidden" id="fMaHS">
       <input type="hidden" id="fIsReloan" value="false">
 
-      <!-- BỐ CỤC NHẬP HỒ SƠ MỚI THEO MẪU NGÂN HÀNG -->
       <div class="loan-sections">
-        <!-- CỘT TRÁI -->
         <div>
-          <!-- KHU VỰC 1: NHẬP THÔNG TIN KHÁCH HÀNG & KHOẢN VAY (CÓ KHUNG ĐỎ) -->
           <div class="sec-box frame-red" id="box1Customer">
             <div class="sec-banner">NHẬP THÔNG TIN KHÁCH HÀNG & KHOẢN VAY</div>
             <div class="sec-body">
@@ -361,9 +354,7 @@
             </div>
           </div>
 
-          <!-- KHU VỰC 2 & 3 -->
           <div class="two-col-inside">
-            <!-- KHU VỰC 2: NGƯỜI ĐẠI DIỆN VAY VỐN (CÓ KHUNG ĐỎ) -->
             <div class="sub-card frame-red" id="box2Borrower">
               <div class="sec-banner sub">Người đại diện vay vốn</div>
               <div class="sec-body">
@@ -393,7 +384,6 @@
               </div>
             </div>
 
-            <!-- KHU VỰC 3: NGƯỜI ĐỒNG TRẢ NỢ / NGƯỜI THỪA KẾ (CÓ KHUNG ĐỎ) -->
             <div class="sub-card frame-red" id="box3CoBorrower">
               <div class="sec-banner sub">Người đồng trả nợ / Người thừa kế</div>
               <div class="sec-body">
@@ -414,7 +404,6 @@
             </div>
           </div>
 
-          <!-- KHU VỰC 4: PHƯƠNG THỨC GIẢI NGÂN (CÓ KHUNG ĐỎ) -->
           <div class="sec-box frame-red" id="box4Disbursement" style="margin-top:12px;">
             <div class="sec-body">
               <div class="note-line">Lưu ý: Bắt buộc phải chọn phương thức giải ngân là tiền mặt hoặc chuyển khoản</div>
@@ -446,12 +435,10 @@
           </div>
         </div>
 
-        <!-- CỘT PHẢI: KHU VỰC 5 - TÀI SẢN BẢO ĐẢM (CÓ KHUNG ĐỎ) + 3 TAB TÀI SẢN -->
         <div>
           <div class="sec-box frame-red" id="box5Asset">
             <div class="sec-banner" id="assetBannerTitle">NHẬP THÔNG TIN XE GẮN MÁY - Ô TÔ / TÀI SẢN BẢO ĐẢM (TÀI SẢN 1)</div>
 
-            <!-- PANE TÀI SẢN 1 -->
             <div class="asset-pane" data-asset="1" id="assetPane1">
               <div class="sec-body">
                 <div class="grid" style="grid-template-columns: 1.2fr 0.8fr 0.8fr;">
@@ -540,7 +527,6 @@
                 <div class="form-group"><label>Thông tin khác</label><textarea class="ts-field" data-field="ThongTinKhac" placeholder="Ghi chú thêm về tài sản, thẩm định..."></textarea></div>
               </div>
             </div>
-            <!-- PANE TÀI SẢN 2 & 3 SẼ ĐƯỢC TẠO TỰ ĐỘNG CÙNG CẤU TRÚC -->
           </div>
         </div>
       </div>
@@ -664,7 +650,6 @@
   </div>
 </div>
 
-<!-- KHUNG XEM TÀI LIỆU TOÀN MÀN HÌNH -->
 <div id="docViewerModal" class="hidden">
   <div id="docViewerBar" class="no-print">
     <div id="docViewerTitle">Tài liệu</div>
@@ -747,7 +732,6 @@
 
   function dotThousands(digits) { return String(digits).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 
-  // ===== CHUYỂN SỐ THÀNH CHỮ TIẾNG VIỆT =====
   function numberToVietnameseWords(num) {
     num = Math.round(Number(num) || 0);
     if (num === 0) return 'Không đồng';
@@ -812,7 +796,6 @@
     if (!tm.checked && !ck.checked) tm.checked = true;
   }
 
-  // ===== TẠO 3 PANE TÀI SẢN & CHUYỂN TAB =====
   function initAssetPanes() {
     var container = $('box5Asset');
     var pane1 = $('assetPane1');
@@ -839,16 +822,11 @@
     setDefaultAssetPane(3);
     switchAssetTab(1);
 
-    // Cập nhật chấm cam trên tab khi người dùng nhập liệu
     container.addEventListener('input', function(e) {
-      if (e.target && e.target.classList && e.target.classList.contains('ts-field')) {
-        updateAssetTabLabels();
-      }
+      if (e.target && e.target.classList && e.target.classList.contains('ts-field')) updateAssetTabLabels();
     });
     container.addEventListener('change', function(e) {
-      if (e.target && e.target.classList && e.target.classList.contains('ts-field')) {
-        updateAssetTabLabels();
-      }
+      if (e.target && e.target.classList && e.target.classList.contains('ts-field')) updateAssetTabLabels();
     });
   }
 
@@ -881,9 +859,7 @@
       pane.classList.toggle('hidden', Number(pane.dataset.asset) !== idx);
     });
     var banner = $('assetBannerTitle');
-    if (banner) {
-      banner.textContent = 'NHẬP THÔNG TIN XE GẮN MÁY - Ô TÔ / TÀI SẢN BẢO ĐẢM (TÀI SẢN ' + idx + ')';
-    }
+    if (banner) banner.textContent = 'NHẬP THÔNG TIN XE GẮN MÁY - Ô TÔ / TÀI SẢN BẢO ĐẢM (TÀI SẢN ' + idx + ')';
     updateAssetTabLabels();
   }
 
@@ -950,33 +926,17 @@
       assetsList = ext.assets;
     } else if (ext.ts_ChuTaiSan || ext.ts_BienSo || ext.ts_NhanHieu || ext.ts_CCCD || ext.ts_BangSo) {
       assetsList = [{
-        ChuTaiSan: ext.ts_ChuTaiSan || '',
-        NgaySinh: ext.ts_NgaySinh || '',
-        CCCD: ext.ts_CCCD || '',
-        NgayCap: ext.ts_NgayCap || '',
-        NoiCap: ext.ts_NoiCap || '',
-        DiaChi: ext.ts_DiaChi || '',
-        SoSeri: ext.ts_SoSeri || '',
-        BaoHiem: ext.ts_BaoHiem || '',
-        GiayToKhac: ext.ts_GiayToKhac || '',
-        ThoiDiemThamDinh: ext.ts_ThoiDiemThamDinh || '',
-        LoaiXe: ext.ts_LoaiXe || 'Hai bánh',
-        BienSo: ext.ts_BienSo || '',
-        NhanHieu: ext.ts_NhanHieu || '',
-        DungTich: ext.ts_DungTich || '',
-        SoMay: ext.ts_SoMay || '',
-        SoKhung: ext.ts_SoKhung || '',
-        MauSon: ext.ts_MauSon || '',
-        XuatXu: ext.ts_XuatXu || 'Lắp ráp tại Việt Nam',
-        NgayDKLanDau: ext.ts_NgayDKLanDau || '',
-        HienTrang: ext.ts_HienTrang || 'Đang hoạt động',
-        ChatLuong: ext.ts_ChatLuong || '80%',
-        GiaTriThamDinh: ext.ts_GiaTriThamDinh || 'Thị trường',
-        BangSo: ext.ts_BangSo || '',
-        BangChu: ext.ts_BangChu || '',
-        NhanXet: ext.ts_NhanXet || 'Tài sản đảm bảo nợ vay',
-        KienNghi: ext.ts_KienNghi || 'Cho vay',
-        ThongTinKhac: ext.ts_ThongTinKhac || ''
+        ChuTaiSan: ext.ts_ChuTaiSan || '', NgaySinh: ext.ts_NgaySinh || '', CCCD: ext.ts_CCCD || '',
+        NgayCap: ext.ts_NgayCap || '', NoiCap: ext.ts_NoiCap || '', DiaChi: ext.ts_DiaChi || '',
+        SoSeri: ext.ts_SoSeri || '', BaoHiem: ext.ts_BaoHiem || '', GiayToKhac: ext.ts_GiayToKhac || '',
+        ThoiDiemThamDinh: ext.ts_ThoiDiemThamDinh || '', LoaiXe: ext.ts_LoaiXe || 'Hai bánh',
+        BienSo: ext.ts_BienSo || '', NhanHieu: ext.ts_NhanHieu || '', DungTich: ext.ts_DungTich || '',
+        SoMay: ext.ts_SoMay || '', SoKhung: ext.ts_SoKhung || '', MauSon: ext.ts_MauSon || '',
+        XuatXu: ext.ts_XuatXu || 'Lắp ráp tại Việt Nam', NgayDKLanDau: ext.ts_NgayDKLanDau || '',
+        HienTrang: ext.ts_HienTrang || 'Đang hoạt động', ChatLuong: ext.ts_ChatLuong || '80%',
+        GiaTriThamDinh: ext.ts_GiaTriThamDinh || 'Thị trường', BangSo: ext.ts_BangSo || '',
+        BangChu: ext.ts_BangChu || '', NhanXet: ext.ts_NhanXet || 'Tài sản đảm bảo nợ vay',
+        KienNghi: ext.ts_KienNghi || 'Cho vay', ThongTinKhac: ext.ts_ThongTinKhac || ''
       }];
     }
     for (var i = 1; i <= 3; i++) {
@@ -992,7 +952,6 @@
     switchAssetTab(1);
   }
 
-  // ===== CHỮ KÝ =====
   var canvas = $('sigCanvas');
   var ctx = canvas.getContext('2d');
   var drawing = false;
@@ -1043,13 +1002,9 @@
     img.src = url;
   }
 
-  // ===== QUÉT MÃ QR CCCD & CHỌN ẢNH QR =====
   var qrStream = null, qrScanTimer = null, qrTrack = null, qrScanning = false;
 
-  function toggleQRScanner() {
-    if (qrScanning) stopQRScanner();
-    else startQRScanner();
-  }
+  function toggleQRScanner() { if (qrScanning) stopQRScanner(); else startQRScanner(); }
 
   async function startQRScanner() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1059,8 +1014,7 @@
     $('qrHint').textContent = 'Đang mở camera...';
     try {
       qrStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
       });
       var video = $('qrVideo');
       video.srcObject = qrStream;
@@ -1075,7 +1029,6 @@
       $('qrHint').textContent = 'Đưa mã QR trên CCCD vào khung hình...';
       var barcodeCanvas = document.createElement('canvas');
       var bctx = barcodeCanvas.getContext('2d', { willReadFrequently: true });
-
       function tick() {
         if (!qrScanning) return;
         if (video.readyState === video.HAVE_ENOUGH_DATA) {
@@ -1106,10 +1059,7 @@
   function stopQRScanner() {
     qrScanning = false;
     if (qrScanTimer) { cancelAnimationFrame(qrScanTimer); qrScanTimer = null; }
-    if (qrStream) {
-      qrStream.getTracks().forEach(function(t) { t.stop(); });
-      qrStream = null;
-    }
+    if (qrStream) { qrStream.getTracks().forEach(function(t) { t.stop(); }); qrStream = null; }
     $('qrVideo').srcObject = null;
     $('qrContainer').classList.add('hidden');
     var frame = document.querySelector('#qrReaderBox .qr-frame');
@@ -1121,16 +1071,12 @@
     try {
       var cur = qrTrack.getSettings ? qrTrack.getSettings() : {};
       await qrTrack.applyConstraints({ advanced: [{ torch: !cur.torch }] });
-    } catch (e) {
-      showMsg('Không bật được đèn flash.', true);
-    }
+    } catch (e) { showMsg('Không bật được đèn flash.', true); }
   }
 
   async function setZoom(val) {
     if (!qrTrack) return;
-    try {
-      await qrTrack.applyConstraints({ advanced: [{ zoom: Number(val) }] });
-    } catch (e) {}
+    try { await qrTrack.applyConstraints({ advanced: [{ zoom: Number(val) }] }); } catch (e) {}
   }
 
   function onQrFileChosen(input) {
@@ -1148,15 +1094,10 @@
         var g = c.getContext('2d');
         g.drawImage(img, 0, 0, c.width, c.height);
         var data = g.getImageData(0, 0, c.width, c.height);
-        if (typeof jsQR === 'undefined') {
-          return showMsg('Chưa tải được thư viện đọc QR.', true);
-        }
+        if (typeof jsQR === 'undefined') return showMsg('Chưa tải được thư viện đọc QR.', true);
         var code = jsQR(data.data, data.width, data.height);
-        if (code && code.data) {
-          handleQRResult(code.data);
-        } else {
-          showMsg('Không tìm thấy mã QR trong ảnh. Hãy chọn ảnh rõ nét hơn.', true);
-        }
+        if (code && code.data) handleQRResult(code.data);
+        else showMsg('Không tìm thấy mã QR trong ảnh. Hãy chọn ảnh rõ nét hơn.', true);
       };
       img.src = ev.target.result;
     };
@@ -1168,7 +1109,6 @@
     var text = String(raw || '').trim();
     if (!text) return;
     var cccd = '', cmnd = '', hoTen = '', ngaySinh = '', gioiTinh = '', diaChi = '', ngayCap = '', noiCap = '';
-
     try {
       if (text.charAt(0) === '{') {
         var j = JSON.parse(text);
@@ -1183,13 +1123,8 @@
       } else if (text.indexOf('|') >= 0) {
         var parts = text.split('|');
         if (parts.length >= 6) {
-          cccd = parts[2] || parts[0] || '';
-          cmnd = parts[3] || '';
-          hoTen = parts[4] || '';
-          ngaySinh = parts[5] || '';
-          gioiTinh = parts[6] || '';
-          diaChi = parts[7] || '';
-          ngayCap = parts[8] || '';
+          cccd = parts[2] || parts[0] || ''; cmnd = parts[3] || ''; hoTen = parts[4] || '';
+          ngaySinh = parts[5] || ''; gioiTinh = parts[6] || ''; diaChi = parts[7] || ''; ngayCap = parts[8] || '';
         }
       } else if (/^\d{9,12}$/.test(text)) {
         cccd = text;
@@ -1210,25 +1145,18 @@
       var gt = /nữ|nu|female/i.test(gioiTinh) ? 'Nữ' : (/nam|male/i.test(gioiTinh) ? 'Nam' : '');
       if (gt) $('fGioiTinh').value = gt;
     }
-    if (diaChi) {
-      $('fDiaChi').value = diaChi;
-      if (!$('fDiaChiHT').value) $('fDiaChiHT').value = diaChi;
-    }
+    if (diaChi) { $('fDiaChi').value = diaChi; if (!$('fDiaChiHT').value) $('fDiaChiHT').value = diaChi; }
     if (ngayCap) $('fNgayCap').value = ngayCap;
     if (noiCap) $('fNoiCap').value = noiCap;
 
-    // Điền sang tab tài sản đang mở nếu đang trống
     var curPane = getAssetPane(currentAssetTab);
     if (curPane) {
       var setIfEmpty = function(field, val) {
         var inp = curPane.querySelector('[data-field="' + field + '"]');
         if (inp && !inp.value && val) inp.value = val;
       };
-      setIfEmpty('ChuTaiSan', hoTen);
-      setIfEmpty('CCCD', cccd);
-      setIfEmpty('NgaySinh', ngaySinh);
-      setIfEmpty('DiaChi', diaChi);
-      setIfEmpty('NgayCap', ngayCap);
+      setIfEmpty('ChuTaiSan', hoTen); setIfEmpty('CCCD', cccd); setIfEmpty('NgaySinh', ngaySinh);
+      setIfEmpty('DiaChi', diaChi); setIfEmpty('NgayCap', ngayCap);
       updateAssetTabLabels();
     }
 
@@ -1236,7 +1164,6 @@
     if (cccd) checkDuplicateCCCD();
   }
 
-  // ===== GỌI BACKEND =====
   function callBackend(action, payload) {
     payload = payload || {};
     return new Promise(function(resolve, reject) {
@@ -1244,11 +1171,7 @@
         var runner = google.script.run
           .withSuccessHandler(resolve)
           .withFailureHandler(function(err) { reject(new Error(err.message)); });
-        if (action === 'registerAccount') runner.registerAccount(payload);
-        else if (action === 'getAuthChallenge') runner.getAuthChallenge(payload.username);
-        else if (action === 'registerBiometric') runner.registerBiometric(payload.username, payload.password, payload.credentialId, payload.publicKey);
-        else if (action === 'verifyLogin') runner.verifyLogin(payload);
-        else if (action === 'getLoans') runner.getLoans(payload.token);
+        if (action === 'getLoans') runner.getLoans(payload.token);
         else if (action === 'saveLoan') runner.saveLoan(payload.token, payload.record);
         else if (action === 'approveLoan') runner.approveLoan(payload.token, payload.maHS, payload.newStatus);
         else if (action === 'deleteLoan') runner.deleteLoan(payload.token, payload.maHS);
@@ -1259,9 +1182,7 @@
         else if (action === 'getContract') runner.getContract(payload.token, payload.maHS, payload.template);
         else reject(new Error('Hành động không hợp lệ.'));
       } else {
-        if (!GAS_API_URL || GAS_API_URL.indexOf('/exec') < 0) {
-          return reject(new Error('Link Web App (/exec) không hợp lệ.'));
-        }
+        if (!GAS_API_URL || GAS_API_URL.indexOf('/exec') < 0) return reject(new Error('Link Web App (/exec) không hợp lệ.'));
         fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1288,7 +1209,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ===== PHIÊN LÀM VIỆC =====
   var API_PREFIX = 'https://script.google.com/macros/s/';
 
   function takeTokenFromUrl() {
@@ -1300,9 +1220,7 @@
       var u = decodeURIComponent(mu[1]);
       if (u.indexOf(API_PREFIX) === 0) ssSet('APP_API', u);
     }
-    if (mt || mu) {
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    }
+    if (mt || mu) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
     GAS_API_URL = ssGet('APP_API') || DEFAULT_API_URL;
     return ssGet('APP_TOKEN');
   }
@@ -1382,7 +1300,6 @@
     }
   }
 
-  // ===== THỐNG KÊ & BẢNG =====
   function updateStats() {
     $('statCount').textContent = allRecords.length;
     var disbursed = allRecords
@@ -1486,7 +1403,6 @@
     renderTable();
   }
 
-  // ===== Ô SỐ TIỀN =====
   function getSoTien() { return Number(String($('fSoTien').value).replace(/\D/g, '')) || 0; }
   function fmtMoneyInput(n) { n = Number(n) || 0; return n > 0 ? dotThousands(String(Math.round(n))) : ''; }
   function onMoneyInput(el) {
@@ -1503,7 +1419,6 @@
     calcInstallment();
   }
 
-  // ===== DANH SÁCH TRƯỜNG FORM =====
   var FIELDS = [
     'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fNoiCap', 'fSDT', 'fDiaChi', 'fDiaChiHT', 'fHonNhan',
     'fSoTien', 'fKyHan', 'fLaiSuat', 'fLaiQH', 'fNgayVay', 'fNgayDenHan', 'fNhanVienTD', 'fNganhNghe', 'fDiaDiemSXKD',
@@ -1574,7 +1489,6 @@
     $('fNganHang').value = g('nganHang', 'Ngân hàng TMCP Kiên Long');
     $('fLapBangKe').checked = g('lapBangKe', true) !== false;
 
-    // Nạp 3 tab tài sản
     fillAssetPanes(ext);
 
     $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
@@ -1701,6 +1615,7 @@
     renderTable();
   }
 
+  /* ===================== NÚT LƯU (HOÀN CHỈNH) ===================== */
   async function onBtnLuu() {
     var soCCCD = $('fCCCD').value.trim();
     var hoTen = $('fHoTen').value.trim();
@@ -1794,6 +1709,16 @@
       chuKy: isSigDirty ? canvas.toDataURL('image/png') : '',
       extraData: JSON.stringify(extraData)
     };
+
+    // DEBUG: in ra console F12 để kiểm tra gửi đủ 119 trường
+    try {
+      var basicKeys = Object.keys(record).length;
+      var extraKeys = Object.keys(extraData).length;
+      var assetCount = 0;
+      assets.forEach(function(a) { assetCount += Object.keys(a).filter(function(k){ return a[k]; }).length; });
+      console.log('[SAVE] Trường cơ bản:', basicKeys, '| ExtraData:', extraKeys, '| Trường tài sản có giá trị:', assetCount, '| Tổng:', basicKeys + extraKeys);
+      console.log('[SAVE] Payload gửi đi:', JSON.parse(JSON.stringify(record)));
+    } catch (logErr) {}
 
     var normId = function(s) { return String(s || '').replace(/^0+/, ''); };
     if (!record.maHS && !record.isReloan && allRecords.some(function(r) { return normId(r.soCCCD) === normId(soCCCD); })) {
@@ -1898,7 +1823,6 @@
       '</div>';
   }
 
-  // ===== HỘP THOẠI XÁC NHẬN =====
   function confirmDialog(opts) {
     opts = opts || {};
     var icon = opts.icon || '❓';
@@ -1918,9 +1842,7 @@
       ok.classList.toggle('danger', danger);
       $('cfmIcon').classList.toggle('danger', danger);
 
-      var onKey = function(e) {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
-      };
+      var onKey = function(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } };
       function done(v) {
         modal.classList.add('hidden');
         ok.onclick = cancel.onclick = modal.onclick = null;
@@ -1936,7 +1858,6 @@
     });
   }
 
-  // ===== CHUYỂN KHÁCH HÀNG =====
   var ctvList = null, trfItems = [], trfSelected = '', trfActive = -1;
 
   function sameUserName(a, b) {
@@ -1969,27 +1890,19 @@
         return /^\d+$/.test(u.username) && !sameUserName(u.username, r.nguoiTao);
       });
       trfItems = list.map(function(u) {
-        return {
-          username: u.username,
-          text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username
-        };
+        return { username: u.username, text: u.fullName ? u.username + ' (' + u.fullName + ')' : u.username };
       });
       $('trfInput').disabled = !list.length;
       $('trfInput').placeholder = list.length ? 'Gõ hoặc chọn ID CTV...' : 'Không có CTV nào khác';
       $('btnTrfOk').disabled = !list.length;
       if (list.length) $('trfInput').focus();
-    } catch (e) {
-      closeTransferModal();
-      handleApiError(e);
-    }
+    } catch (e) { closeTransferModal(); handleApiError(e); }
   }
 
   function resolveTransferTarget() {
     if (trfSelected) return trfSelected;
     var v = $('trfInput').value.trim();
-    var hit = trfItems.find(function(it) {
-      return sameUserName(it.username, v) || it.text === v;
-    });
+    var hit = trfItems.find(function(it) { return sameUserName(it.username, v) || it.text === v; });
     return hit ? hit.username : '';
   }
 
@@ -2008,9 +1921,7 @@
     var q = (picked && inp.value === picked.text) ? '' : noDiac(inp.value.trim());
     var rows = trfItems.filter(function(it) { return !q || noDiac(it.text).indexOf(q) >= 0; });
     $('trfList').innerHTML = rows.length
-      ? rows.map(function(it) {
-          return '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>';
-        }).join('')
+      ? rows.map(function(it) { return '<div class="combo-item" role="option" data-u="' + esc(it.username) + '">' + esc(it.text) + '</div>'; }).join('')
       : '<div class="combo-empty">Không tìm thấy CTV phù hợp</div>';
     trfActive = -1;
     $('trfList').classList.remove('hidden');
@@ -2069,9 +1980,7 @@
     var normId = function(s) { return String(s || '').replace(/^0+/, ''); };
     var loans = allRecords.filter(function(x) { return normId(x.soCCCD) === normId(r.soCCCD); });
     var cur = (ctvList || []).find(function(u) { return sameUserName(u.username, r.nguoiTao); });
-    var fromLabel = cur
-      ? (cur.fullName ? cur.username + ' (' + cur.fullName + ')' : cur.username)
-      : (r.nguoiTao || 'Người tạo hiện tại');
+    var fromLabel = cur ? (cur.fullName ? cur.username + ' (' + cur.fullName + ')' : cur.username) : (r.nguoiTao || 'Người tạo hiện tại');
 
     hideTrfList();
     $('transferModal').classList.add('hidden');
@@ -2106,15 +2015,10 @@
       applyData(data);
       selectedRecord = null; resetForm(); setMode('NEW'); renderTable();
       showMsg('Đã chuyển ' + data.transferred + ' khoản vay của khách ' + r.hoTen + ' sang ' + (data.toLabel || label) + '.');
-    } catch (e) {
-      closeTransferModal();
-      handleApiError(e);
-    } finally {
-      $('btnTrfOk').disabled = false;
-    }
+    } catch (e) { closeTransferModal(); handleApiError(e); }
+    finally { $('btnTrfOk').disabled = false; }
   }
 
-  // ===== KIỂM TRA TRÙNG CCCD =====
   var cccdCheckSeq = 0;
   async function checkDuplicateCCCD() {
     if (formMode !== 'NEW' || $('fIsReloan').value === 'true') return;
@@ -2147,7 +2051,6 @@
   }
   $('fCCCD').addEventListener('change', checkDuplicateCCCD);
 
-  // ===== HIỂN THỊ TÀI SẢN TRONG PHIẾU & HỢP ĐỒNG =====
   function buildAssetSummaryLines(ext) {
     var assets = Array.isArray(ext.assets) && ext.assets.length ? ext.assets : [];
     if (!assets.length && (ext.ts_BienSo || ext.ts_NhanHieu || ext.ts_ChuTaiSan)) {
@@ -2170,7 +2073,6 @@
     return lines.join('<br>');
   }
 
-  // ===== PHIẾU VAY =====
   function openReceiptModal() {
     var r = selectedRecord; if (!r) return;
     var ext = {};
@@ -2202,153 +2104,70 @@
   }
   function closeReceiptModal() { $('receiptModal').classList.add('hidden'); }
 
-  // ===== TIỆN ÍCH XUẤT FILE & CHIA SẺ =====
   function removeDiac(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .replace(/[^a-zA-Z0-9._-]/g, '_');
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9._-]/g, '_');
   }
-
   function isMobileDevice() {
-    return /Android|iPhone|iPad|iPod|Mobile|Zalo/i.test(navigator.userAgent || '') ||
-      (window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+    return /Android|iPhone|iPad|iPod|Mobile|Zalo/i.test(navigator.userAgent || '') || (window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
   }
-
   function downloadBlobMain(blob, filename) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.rel = 'noopener';
-    a.style.display = 'none';
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
     document.body.appendChild(a);
-    try { a.click(); } catch (e) {
-      try { window.open(url, '_blank'); } catch (e2) {}
-    }
+    try { a.click(); } catch (e) { try { window.open(url, '_blank'); } catch (e2) {} }
     setTimeout(function() {
       if (a.parentNode) a.parentNode.removeChild(a);
       URL.revokeObjectURL(url);
     }, 60000);
   }
-
   function saveBlobSmart(blobFactory, filename, mime, ext) {
     var safeName = removeDiac(filename || 'TaiLieu');
     if (ext && safeName.slice(-ext.length).toLowerCase() !== ext.toLowerCase()) safeName += ext;
-
     showMsg('Đang tạo ' + safeName + '...');
-    Promise.resolve()
-      .then(function() { return blobFactory(); })
+    Promise.resolve().then(function() { return blobFactory(); })
       .then(function(blob) {
         if (!blob || !blob.size) throw new Error('File tạo ra bị rỗng.');
         var typed = new Blob([blob], { type: mime || blob.type || 'application/octet-stream' });
         downloadBlobMain(typed, safeName);
         showMsg('Đã tải xuống ' + safeName + ' — xem trong mục Tải xuống của trình duyệt.');
       })
-      .catch(function(e) {
-        showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true);
-      });
+      .catch(function(e) { showMsg(e && e.message ? e.message : 'Lỗi xuất file.', true); });
   }
-
   function cleanCssForWord(css) {
     var out = String(css || '');
     out = out.replace(/@page[^{]*\{[^}]*\}/gi, '');
     out = out.replace(/font-size\s*:\s*[^;}]+;?/gi, '');
     return out;
   }
-
   function buildWordHtml(bodyHtml, filename, extraCss) {
     var cleanExtra = cleanCssForWord(extraCss || '');
     var cleanBody = String(bodyHtml || '').replace(/font-size\s*:\s*[^;"']+;?/gi, '');
-    return (
-      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-      'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
-      'xmlns="http://www.w3.org/TR/REC-html40">' +
-      '<head><meta charset="utf-8"><title>' + esc(filename) + '</title>' +
-      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
-      '<style>' +
-      '@page WordSection1 {' +
-        'size: 595.3pt 841.9pt;' +
-        'margin: 56.7pt 42.5pt 56.7pt 70.9pt;' +
-        'mso-page-orientation: portrait;' +
-        'mso-header-margin: 28.35pt;' +
-        'mso-footer-margin: 28.35pt;' +
-        'mso-paper-source: 0;' +
-      '}' +
-      'div.WordSection1 { page: WordSection1; margin: 0; padding: 0; }' +
-      'html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }' +
-      'body, p, td, th, li {' +
-        'font-family: "Times New Roman", Times, serif !important;' +
-        'font-size: 10pt !important;' +
-        'line-height: 1.38 !important;' +
-        'color: #000 !important;' +
-      '}' +
-      'h1, h2, h3, .title, .kunn-title, .quoc-hieu {' +
-        'font-family: "Times New Roman", Times, serif !important;' +
-        'font-size: 12pt !important;' +
-        'font-weight: bold !important;' +
-        'text-align: center !important;' +
-      '}' +
-      '.sub-title, .note, .ghi-chu, .bm-no, .brand-sub {' +
-        'font-family: "Times New Roman", Times, serif !important;' +
-        'font-size: 10pt !important;' +
-        'font-style: italic !important;' +
-      '}' +
-      '.section-title, .dieu {' +
-        'font-size: 10pt !important;' +
-        'font-weight: bold !important;' +
-      '}' +
-      '.page {' +
-        'width: auto !important;' +
-        'min-height: 0 !important;' +
-        'margin: 0 !important;' +
-        'padding: 0 !important;' +
-        'border: none !important;' +
-        'box-shadow: none !important;' +
-        'background: #fff !important;' +
-      '}' +
-      'table { border-collapse: collapse; width: 100%; }' +
-      'table.border td, table.border th { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }' +
-      '.center { text-align: center; } .bold { font-weight: bold; }' +
-      cleanExtra +
-      '</style></head>' +
-      '<body><div class="WordSection1">' + cleanBody + '</div></body></html>'
-    );
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(filename) + '</title><style>@page WordSection1{size:595.3pt 841.9pt;margin:56.7pt 42.5pt 56.7pt 70.9pt;}div.WordSection1{page:WordSection1;}body,p,td,th,li{font-family:"Times New Roman",serif;font-size:10pt;line-height:1.38;}table{border-collapse:collapse;width:100%;}table.border td,table.border th{border:1px solid #000;padding:4pt 6pt;vertical-align:top;}' + cleanExtra + '</style></head><body><div class="WordSection1">' + cleanBody + '</div></body></html>';
   }
-
   function convertFlexSignToTable(root, doc) {
     root.querySelectorAll('.ky').forEach(function(ky) {
       var cols = Array.prototype.slice.call(ky.children);
       if (cols.length >= 2) {
         var tbl = doc.createElement('table');
-        tbl.style.width = '100%';
-        tbl.style.border = 'none';
-        tbl.style.marginTop = '20pt';
+        tbl.style.width = '100%'; tbl.style.border = 'none'; tbl.style.marginTop = '20pt';
         var tr = doc.createElement('tr');
         cols.forEach(function(col) {
           var td = doc.createElement('td');
-          td.style.border = 'none';
-          td.style.textAlign = 'center';
-          td.style.verticalAlign = 'top';
-          td.style.width = Math.round(100 / cols.length) + '%';
-          td.innerHTML = col.innerHTML;
+          td.style.border = 'none'; td.style.textAlign = 'center'; td.style.verticalAlign = 'top';
+          td.style.width = Math.round(100 / cols.length) + '%'; td.innerHTML = col.innerHTML;
           tr.appendChild(td);
         });
-        tbl.appendChild(tr);
-        ky.parentNode.replaceChild(tbl, ky);
+        tbl.appendChild(tr); ky.parentNode.replaceChild(tbl, ky);
       }
     });
   }
-
   function renderHtml2PdfOnDoc(targetDoc, targetWin, contentEl, opts) {
     opts = opts || {};
     var holder = targetDoc.createElement('div');
     holder.style.cssText = 'position:fixed;left:-9999px;top:0;width:210mm;background:#fff;z-index:-1;';
     holder.appendChild(contentEl);
     targetDoc.body.appendChild(holder);
-
     var scale = isMobileDevice() ? 1.5 : 2;
     var pdfFn = (typeof targetWin.html2pdf !== 'undefined') ? targetWin.html2pdf : html2pdf;
     var worker = pdfFn().set({
@@ -2358,66 +2177,24 @@
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'img', '.ky'] }
     }).from(contentEl).outputPdf('blob');
-
     return Promise.race([
       worker,
-      new Promise(function(_, reject) {
-        setTimeout(function() { reject(new Error('Quá thời gian tạo PDF. Hãy thử nút In ấn.')); }, 45000);
-      })
-    ]).finally(function() {
-      if (holder.parentNode) holder.parentNode.removeChild(holder);
-    });
+      new Promise(function(_, reject) { setTimeout(function() { reject(new Error('Quá thời gian tạo PDF.')); }, 45000); })
+    ]).finally(function() { if (holder.parentNode) holder.parentNode.removeChild(holder); });
   }
-
   function buildReceiptPdfElement() {
     var clone = $('receiptBox').cloneNode(true);
     clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
-    clone.querySelectorAll('[style]').forEach(function(el) {
-      if (el.style.fontSize) el.style.fontSize = '';
-    });
-    clone.style.padding = '0';
-    clone.style.maxWidth = 'none';
-    clone.style.width = 'auto';
-    clone.style.maxHeight = 'none';
-    clone.style.overflow = 'visible';
-    clone.style.boxShadow = 'none';
-    clone.style.fontFamily = '"Times New Roman", Times, serif';
-    clone.style.fontSize = '10pt';
-    clone.style.lineHeight = '1.38';
-    clone.style.color = '#000';
-
-    var h3 = clone.querySelector('h3');
-    if (h3) {
-      h3.style.fontFamily = '"Times New Roman", Times, serif';
-      h3.style.fontSize = '12pt';
-      h3.style.fontWeight = 'bold';
-      h3.style.textAlign = 'center';
-    }
-    var rb = clone.querySelector('#receiptBody');
-    if (rb) {
-      rb.style.fontFamily = '"Times New Roman", Times, serif';
-      rb.style.fontSize = '10pt';
-      rb.style.lineHeight = '1.38';
-    }
-    clone.querySelectorAll('#receiptBody *').forEach(function(el) {
-      el.style.fontFamily = '"Times New Roman", Times, serif';
-    });
-
+    clone.querySelectorAll('[style]').forEach(function(el) { if (el.style.fontSize) el.style.fontSize = ''; });
+    clone.style.padding = '0'; clone.style.maxWidth = 'none'; clone.style.width = 'auto';
+    clone.style.maxHeight = 'none'; clone.style.overflow = 'visible'; clone.style.boxShadow = 'none';
+    clone.style.fontFamily = '"Times New Roman", Times, serif'; clone.style.fontSize = '10pt'; clone.style.lineHeight = '1.38'; clone.style.color = '#000';
     var wrap = document.createElement('div');
-    wrap.style.width = '210mm';
-    wrap.style.boxSizing = 'border-box';
-    wrap.style.padding = '0 15mm 0 25mm';
-    wrap.style.background = '#fff';
-    wrap.style.fontFamily = '"Times New Roman", Times, serif';
-    wrap.style.fontSize = '10pt';
-    wrap.style.lineHeight = '1.38';
-    wrap.style.color = '#000';
-    wrap.appendChild(clone);
-    return wrap;
+    wrap.style.width = '210mm'; wrap.style.boxSizing = 'border-box'; wrap.style.padding = '0 15mm 0 25mm';
+    wrap.style.background = '#fff'; wrap.style.fontFamily = '"Times New Roman", Times, serif'; wrap.style.fontSize = '10pt'; wrap.style.lineHeight = '1.38'; wrap.style.color = '#000';
+    wrap.appendChild(clone); return wrap;
   }
-
   function exportReceiptDocx() { exportReceiptWord(); }
-
   function exportReceiptWord() {
     var r = selectedRecord; if (!r) return;
     var filename = 'PhieuVay_' + (r.maHS || 'export') + '.doc';
@@ -2425,210 +2202,125 @@
       var clone = $('receiptBox').cloneNode(true);
       clone.querySelectorAll('.no-print').forEach(function(n) { n.remove(); });
       convertFlexSignToTable(clone, document);
-      var html = buildWordHtml(
-        clone.innerHTML,
-        'PhieuVay_' + (r.maHS || 'export'),
-        '#receiptBox, #receiptBox * { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } #receiptBox h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }'
-      );
+      var html = buildWordHtml(clone.innerHTML, 'PhieuVay_' + (r.maHS || 'export'), '#receiptBox, #receiptBox * { font-family:"Times New Roman",serif !important; font-size:10pt !important; line-height:1.38 !important; }');
       return new Blob(['\ufeff', html], { type: 'application/msword' });
     }, filename, 'application/msword', '.doc');
   }
-
   function exportReceiptPDF() {
     var r = selectedRecord; if (!r) return;
     var filename = 'PhieuVay_' + (r.maHS || 'export') + '.pdf';
     saveBlobSmart(function() {
-      if (typeof html2pdf === 'undefined') {
-        return Promise.reject(new Error('Chưa tải được thư viện PDF.'));
-      }
+      if (typeof html2pdf === 'undefined') return Promise.reject(new Error('Chưa tải được thư viện PDF.'));
       return renderHtml2PdfOnDoc(document, window, buildReceiptPdfElement(), { margin: [20, 0, 20, 0] });
     }, filename, 'application/pdf', '.pdf');
   }
-
   async function shareReceiptZalo() {
     var r = selectedRecord; if (!r) return;
-    if (typeof html2pdf === 'undefined') {
-      showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
-      return;
-    }
+    if (typeof html2pdf === 'undefined') return showMsg('Chưa tải được thư viện PDF. Vui lòng dùng nút In ấn.', true);
     try {
       showMsg('Đang chuẩn bị file PDF để chia sẻ Zalo...');
       var blob = await renderHtml2PdfOnDoc(document, window, buildReceiptPdfElement(), { margin: [20, 0, 20, 0] });
       await sharePdfBlob(blob, 'PhieuVay_' + (r.maHS || 'export') + '.pdf');
-    } catch (e) {
-      showMsg('Lỗi tạo PDF để chia sẻ: ' + e.message, true);
-    }
+    } catch (e) { showMsg('Lỗi tạo PDF để chia sẻ: ' + e.message, true); }
   }
-
   async function sharePdfBlob(blob, fileName) {
     var safeName = removeDiac(fileName);
     if (safeName.slice(-4).toLowerCase() !== '.pdf') safeName += '.pdf';
     var file = new File([blob], safeName, { type: 'application/pdf' });
-
     if (navigator.share) {
       var canShareFiles = true;
-      if (typeof navigator.canShare === 'function') {
-        try { canShareFiles = navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; }
-      }
+      if (typeof navigator.canShare === 'function') { try { canShareFiles = navigator.canShare({ files: [file] }); } catch (e) { canShareFiles = false; } }
       if (canShareFiles) {
-        try {
-          await navigator.share({ files: [file], title: safeName, text: 'Tài liệu: ' + safeName });
-          showMsg('Đã mở menu chia sẻ cho ' + safeName + '.');
-          return;
-        } catch (e) {
-          if (e && e.name === 'AbortError') return;
-        }
+        try { await navigator.share({ files: [file], title: safeName, text: 'Tài liệu: ' + safeName }); showMsg('Đã mở menu chia sẻ cho ' + safeName + '.'); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
       }
     }
-
     downloadBlobMain(blob, safeName);
-    if (isMobileDevice()) {
-      showMsg('Trình duyệt không chia sẻ file trực tiếp tới Zalo. Đã tải ' + safeName + ' — mở mục Tải xuống và chọn Chia sẻ → Zalo.', true);
-    } else {
-      window.open('https://chat.zalo.me/', '_blank');
-      showMsg('Đã tải ' + safeName + ' và mở Zalo Web. Hãy kéo thả file PDF vào Zalo để gửi.');
-    }
+    if (isMobileDevice()) showMsg('Trình duyệt không chia sẻ file trực tiếp tới Zalo. Đã tải ' + safeName + '.', true);
+    else { window.open('https://chat.zalo.me/', '_blank'); showMsg('Đã tải ' + safeName + ' và mở Zalo Web.'); }
   }
 
-  // ===== KHUNG XEM TÀI LIỆU TOÀN MÀN HÌNH =====
-  function getViewerDoc() {
-    var f = $('docViewerFrame');
-    try { return (f && f.contentDocument) ? f.contentDocument : null; } catch (e) { return null; }
-  }
-  function getViewerWin() {
-    var f = $('docViewerFrame');
-    try { return (f && f.contentWindow) ? f.contentWindow : null; } catch (e) { return null; }
-  }
+  function getViewerDoc() { var f = $('docViewerFrame'); try { return (f && f.contentDocument) ? f.contentDocument : null; } catch (e) { return null; } }
+  function getViewerWin() { var f = $('docViewerFrame'); try { return (f && f.contentWindow) ? f.contentWindow : null; } catch (e) { return null; } }
 
   var VIEWER_FIX_CSS =
-    '.page { width: 210mm !important; min-height: 297mm !important; padding: 20mm 15mm 20mm 25mm !important; margin: 12px auto !important; box-sizing: border-box !important; background: #fff !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; color: #000 !important; }' +
-    '.page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; }' +
-    '.page .title, .page .kunn-title, .page .quoc-hieu, .page h3 { font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; font-weight: bold !important; text-align: center !important; }' +
-    '.page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; font-style: italic !important; }' +
-    '.page .section-title, .page .dieu { font-size: 10pt !important; font-weight: bold !important; }' +
-    '@media print { @page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; } .page { width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; } }';
+    '.page { width: 210mm !important; min-height: 297mm !important; padding: 20mm 15mm 20mm 25mm !important; margin: 12px auto !important; box-sizing: border-box !important; background: #fff !important; font-family: "Times New Roman", serif !important; font-size: 10pt !important; line-height: 1.38 !important; color: #000 !important; }' +
+    '.page p, .page td, .page th, .page li { font-family: "Times New Roman", serif !important; font-size: 10pt !important; line-height: 1.38 !important; }';
 
   function openDocViewer(html, title, prefix) {
     docViewerState = { title: title || 'Tài liệu', prefix: prefix || 'TaiLieu' };
     $('docViewerTitle').textContent = docViewerState.title + ' — ' + docViewerState.prefix;
     $('docViewerModal').classList.remove('hidden');
-
     var frame = $('docViewerFrame');
     frame.onload = function() {
-      var doc = getViewerDoc();
-      if (!doc || !doc.head) return;
+      var doc = getViewerDoc(); if (!doc || !doc.head) return;
       if (!doc.getElementById('cv-font-page-fix')) {
         var fixStyle = doc.createElement('style');
-        fixStyle.id = 'cv-font-page-fix';
-        fixStyle.innerHTML = VIEWER_FIX_CSS;
+        fixStyle.id = 'cv-font-page-fix'; fixStyle.innerHTML = VIEWER_FIX_CSS;
         doc.head.appendChild(fixStyle);
       }
     };
     frame.srcdoc = html;
   }
-
   function closeDocViewer() {
     $('docViewerModal').classList.add('hidden');
-    var frame = $('docViewerFrame');
-    if (frame) frame.srcdoc = '';
+    var frame = $('docViewerFrame'); if (frame) frame.srcdoc = '';
     docViewerState = { title: '', prefix: '' };
   }
-
-  function viewerPrint() {
-    var win = getViewerWin();
-    if (win) { win.focus(); win.print(); }
-  }
+  function viewerPrint() { var win = getViewerWin(); if (win) { win.focus(); win.print(); } }
 
   function buildViewerWordBlob() {
-    var doc = getViewerDoc();
-    if (!doc) throw new Error('Không truy cập được tài liệu.');
+    var doc = getViewerDoc(); if (!doc) throw new Error('Không truy cập được tài liệu.');
     var clone = doc.body.cloneNode(true);
     clone.querySelectorAll('script, .cv-export-bar, .no-print').forEach(function(el) { el.remove(); });
     convertFlexSignToTable(clone, doc);
-
     var pages = clone.querySelectorAll('.page');
     var inner;
     if (pages.length > 1) {
       inner = Array.prototype.map.call(pages, function(p, i) {
         return (i > 0 ? '<br clear="all" style="page-break-before:always">' : '') + p.innerHTML;
       }).join('');
-    } else if (pages.length === 1) {
-      inner = pages[0].innerHTML;
-    } else {
-      inner = clone.innerHTML;
-    }
+    } else if (pages.length === 1) inner = pages[0].innerHTML;
+    else inner = clone.innerHTML;
     inner = inner.replace(/font-size\s*:\s*[^;"']+;?/gi, '');
-
     var sourceStyles = Array.prototype.slice.call(doc.querySelectorAll('style'))
       .filter(function(s) { return s.id !== 'cv-font-page-fix'; })
       .map(function(s) { return s.innerHTML; }).join('\n');
-
-    var fullHtml = buildWordHtml(
-      inner,
-      docViewerState.prefix || 'TaiLieu',
-      sourceStyles +
-      ' .page, .page p, .page td, .page th, .page li { font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.38 !important; } ' +
-      ' .page .title, .page .kunn-title, .page .quoc-hieu, .page h3 { font-size: 12pt !important; font-weight: bold !important; text-align: center !important; } ' +
-      ' .page .sub-title, .page .note, .page .ghi-chu, .page .bm-no, .page .brand-sub { font-size: 10pt !important; font-style: italic !important; }'
-    );
+    var fullHtml = buildWordHtml(inner, docViewerState.prefix || 'TaiLieu', sourceStyles);
     return new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
   }
-
   function viewerExportDocx() {
-    saveBlobSmart(
-      function() { return buildViewerWordBlob(); },
-      (docViewerState.prefix || 'TaiLieu') + '.doc',
-      'application/msword',
-      '.doc'
-    );
+    saveBlobSmart(function() { return buildViewerWordBlob(); }, (docViewerState.prefix || 'TaiLieu') + '.doc', 'application/msword', '.doc');
   }
-
   function viewerExportPDF() {
-    saveBlobSmart(
-      function() {
-        var doc = getViewerDoc();
-        var win = getViewerWin();
-        if (!doc || !win) return Promise.reject(new Error('Không truy cập được khung xem.'));
-        var pageEl = doc.querySelector('.page') || doc.body;
-        var clone = pageEl.cloneNode(true);
-        clone.querySelectorAll('.no-print, .cv-export-bar').forEach(function(e) { e.remove(); });
-        var wrap = document.createElement('div');
-        wrap.style.width = '210mm';
-        wrap.style.boxSizing = 'border-box';
-        wrap.style.padding = '0 15mm 0 25mm';
-        wrap.style.background = '#fff';
-        wrap.appendChild(clone);
-        return renderHtml2PdfOnDoc(doc, win, wrap, { margin: [20, 0, 20, 0] });
-      },
-      (docViewerState.prefix || 'TaiLieu') + '.pdf',
-      'application/pdf',
-      '.pdf'
-    );
+    saveBlobSmart(function() {
+      var doc = getViewerDoc(), win = getViewerWin();
+      if (!doc || !win) return Promise.reject(new Error('Không truy cập được khung xem.'));
+      var pageEl = doc.querySelector('.page') || doc.body;
+      var clone = pageEl.cloneNode(true);
+      clone.querySelectorAll('.no-print, .cv-export-bar').forEach(function(e) { e.remove(); });
+      var wrap = document.createElement('div');
+      wrap.style.width = '210mm'; wrap.style.boxSizing = 'border-box'; wrap.style.padding = '0 15mm 0 25mm'; wrap.style.background = '#fff';
+      wrap.appendChild(clone);
+      return renderHtml2PdfOnDoc(doc, win, wrap, { margin: [20, 0, 20, 0] });
+    }, (docViewerState.prefix || 'TaiLieu') + '.pdf', 'application/pdf', '.pdf');
   }
-
   async function viewerShareZalo() {
     try {
-      var doc = getViewerDoc();
-      var win = getViewerWin();
+      var doc = getViewerDoc(), win = getViewerWin();
       if (!doc || !win) throw new Error('Không truy cập được khung xem.');
       showMsg('Đang chuẩn bị PDF để chia sẻ Zalo...');
       var pageEl = doc.querySelector('.page') || doc.body;
       var clone = pageEl.cloneNode(true);
       clone.querySelectorAll('.no-print, .cv-export-bar').forEach(function(e) { e.remove(); });
       var wrap = document.createElement('div');
-      wrap.style.width = '210mm';
-      wrap.style.boxSizing = 'border-box';
-      wrap.style.padding = '0 15mm 0 25mm';
-      wrap.style.background = '#fff';
+      wrap.style.width = '210mm'; wrap.style.boxSizing = 'border-box'; wrap.style.padding = '0 15mm 0 25mm'; wrap.style.background = '#fff';
       wrap.appendChild(clone);
       var blob = await renderHtml2PdfOnDoc(doc, win, wrap, { margin: [20, 0, 20, 0] });
       await sharePdfBlob(blob, (docViewerState.prefix || 'TaiLieu') + '.pdf');
-    } catch (e) {
-      showMsg('Lỗi tạo PDF chia sẻ: ' + e.message, true);
-    }
+    } catch (e) { showMsg('Lỗi tạo PDF chia sẻ: ' + e.message, true); }
   }
 
-  // ===== HỢP ĐỒNG & TỜ TRÌNH =====
   async function openContractTemplate(template, title, prefix) {
     var r = selectedRecord; if (!r) return;
     try {
@@ -2643,12 +2335,9 @@
       showMsg('Đã tạo bản xem trước ' + title + '.');
     }
   }
-
   function buildFallbackContractHtml(r, title) {
     var ext = {};
-    if (r.extraData) {
-      try { ext = typeof r.extraData === 'string' ? JSON.parse(r.extraData) : r.extraData; } catch (e) {}
-    }
+    if (r.extraData) { try { ext = typeof r.extraData === 'string' ? JSON.parse(r.extraData) : r.extraData; } catch (e) {} }
     var assetHtml = buildAssetSummaryLines(ext);
     return '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
       'body{margin:0;padding:20px;background:#e8e8e8;}' +
@@ -2677,8 +2366,7 @@
         '<div style="flex:1;"><b>BÊN CHO VAY</b><br><i>(Ký, ghi rõ họ tên)</i></div>' +
         '<div style="flex:1;"><b>BÊN VAY / NGƯỜI THỪA KẾ</b><br><i>(Ký, ghi rõ họ tên)</i><br>' +
         (r.chuKy ? '<img src="' + esc(r.chuKy) + '" style="max-width:160px;margin-top:6px;">' : '') + '</div>' +
-      '</div>' +
-      '</div></body></html>';
+      '</div></div></body></html>';
   }
 
   function openHopDong() { openContractTemplate('hopdong', 'HỢP ĐỒNG VAY VỐN', 'HopDong'); }
@@ -2686,10 +2374,7 @@
   function openToTrinh() { openContractTemplate('totrinh', 'TỜ TRÌNH THẨM ĐỊNH CHO VAY', 'ToTrinh'); }
 
   window.addEventListener('DOMContentLoaded', function() {
-    try {
-      initAssetPanes();
-      resetForm();
-    } catch (e) {}
+    try { initAssetPanes(); resetForm(); } catch (e) {}
   });
 </script>
 </body>
