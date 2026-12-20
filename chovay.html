@@ -132,6 +132,33 @@ tr.detail-row td { background:var(--cream)!important; padding:10px 12px; }
 #docViewerActions button { min-height:36px; padding:0 14px; font-size:13px; border-radius:8px; }
 #docViewerFrame { flex:1; width:100%; border:none; background:#e8e8e8; display:block; }
 @media (max-width:640px){ .btn-bar button { flex:1 1 28%; min-width:0; padding:0 8px; } }
+/* ===== GIAO DIỆN ĐIỆN THOẠI: hiện đủ nội dung các ô nhập ===== */
+@media (max-width:720px){
+  /* Ghi đè style inline của các lưới nhập liệu */
+  #box1Customer .grid{ grid-template-columns:1fr 1fr !important; gap:12px 10px; }
+  /* Mặc định mỗi ô chiếm trọn 1 hàng để đọc được hết giá trị */
+  #box1Customer .grid > .form-group{ grid-column:1 / -1 !important; }
+  /* Các ô ngắn xếp 2 ô/hàng: Lãi vay | Lãi QH, Ngày vay | Ngày đến hạn */
+  #box1Customer .grid > .form-group:nth-child(5),
+  #box1Customer .grid > .form-group:nth-child(6),
+  #box1Customer .grid > .form-group:nth-child(7),
+  #box1Customer .grid > .form-group:nth-child(8){ grid-column:auto !important; }
+
+  /* Khung tài sản và giải ngân: 1 cột */
+  .asset-pane .grid,
+  #box4Disbursement .grid{ grid-template-columns:1fr !important; }
+
+  /* Ô nhập to, dễ đọc, không bị cắt chữ, chống iPhone tự phóng to */
+  input, select, textarea{ font-size:16px; padding:11px 12px; text-overflow:clip; }
+  label{ font-size:13px; }
+  .sec-body{ padding:12px; }
+  .sec-banner{ font-size:14px; }
+  .inline-check{ align-items:flex-start; margin-right:0; }
+  .inline-check input[type="checkbox"]{ margin-top:3px; flex:none; }
+
+  /* Hàng nút gọn hơn */
+  .btn-bar button{ flex:1 1 30%; min-width:0; padding:0 6px; }
+}
 @media print {
   @page { size:A4 portrait; margin:20mm 15mm 20mm 25mm; }
   body * { visibility:hidden; }
