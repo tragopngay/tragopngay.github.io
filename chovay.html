@@ -132,33 +132,6 @@ tr.detail-row td { background:var(--cream)!important; padding:10px 12px; }
 #docViewerActions button { min-height:36px; padding:0 14px; font-size:13px; border-radius:8px; }
 #docViewerFrame { flex:1; width:100%; border:none; background:#e8e8e8; display:block; }
 @media (max-width:640px){ .btn-bar button { flex:1 1 28%; min-width:0; padding:0 8px; } }
-/* ===== GIAO DIỆN ĐIỆN THOẠI: hiện đủ nội dung các ô nhập ===== */
-@media (max-width:720px){
-  /* Ghi đè style inline của các lưới nhập liệu */
-  #box1Customer .grid{ grid-template-columns:1fr 1fr !important; gap:12px 10px; }
-  /* Mặc định mỗi ô chiếm trọn 1 hàng để đọc được hết giá trị */
-  #box1Customer .grid > .form-group{ grid-column:1 / -1 !important; }
-  /* Các ô ngắn xếp 2 ô/hàng: Lãi vay | Lãi QH, Ngày vay | Ngày đến hạn */
-  #box1Customer .grid > .form-group:nth-child(5),
-  #box1Customer .grid > .form-group:nth-child(6),
-  #box1Customer .grid > .form-group:nth-child(7),
-  #box1Customer .grid > .form-group:nth-child(8){ grid-column:auto !important; }
-
-  /* Khung tài sản và giải ngân: 1 cột */
-  .asset-pane .grid,
-  #box4Disbursement .grid{ grid-template-columns:1fr !important; }
-
-  /* Ô nhập to, dễ đọc, không bị cắt chữ, chống iPhone tự phóng to */
-  input, select, textarea{ font-size:16px; padding:11px 12px; text-overflow:clip; }
-  label{ font-size:13px; }
-  .sec-body{ padding:12px; }
-  .sec-banner{ font-size:14px; }
-  .inline-check{ align-items:flex-start; margin-right:0; }
-  .inline-check input[type="checkbox"]{ margin-top:3px; flex:none; }
-
-  /* Hàng nút gọn hơn */
-  .btn-bar button{ flex:1 1 30%; min-width:0; padding:0 6px; }
-}
 @media print {
   @page { size:A4 portrait; margin:20mm 15mm 20mm 25mm; }
   body * { visibility:hidden; }
@@ -322,8 +295,9 @@ tr.detail-row td { background:var(--cream)!important; padding:10px 12px; }
               <div style="display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:10px;">
                 <label class="inline-check"><input type="checkbox" id="fGD_TienMat" checked onchange="syncDisbursement()"><span>Giải ngân tiền mặt: ---&gt;&gt; Khách hàng nhận tiền trực tiếp tại Quầy</span></label>
                 <label class="inline-check"><input type="checkbox" id="fGD_ChuyenKhoan" onchange="syncDisbursement()"><span>Giải ngân chuyển khoản</span></label>
+                <label class="inline-check"><input type="checkbox" id="fLapBangKe" checked><span>Có lập bảng kê</span></label>
               </div>
-              <div class="grid hidden" id="boxChuyenKhoan" style="grid-template-columns:1fr 1fr;">
+              <div class="grid" style="grid-template-columns:1fr 1fr;">
                 <div class="form-group"><label>Số TKTT (nếu chuyển khoản)</label><input type="text" id="fSoTKTT" placeholder="Nhập số tài khoản thụ hưởng"></div>
                 <div class="form-group"><label>Ngân hàng thụ hưởng</label><input type="text" id="fNganHang" value="Ngân hàng TMCP Kiên Long"></div>
               </div>
@@ -653,9 +627,6 @@ function syncDisbursement(){
     if (document.activeElement === ck) tm.checked = false; else ck.checked = false;
   }
   if (!tm.checked && !ck.checked) tm.checked = true;
-  // Chuyển khoản -> hiện ô nhập số TK; tiền mặt -> ẩn
-  var box = $('boxChuyenKhoan');
-  if (box) box.classList.toggle('hidden', !ck.checked);
 }
 
 // ===== 3 TAB TÀI SẢN =====
@@ -999,7 +970,7 @@ var FIELDS = [
   'fMucDich','fGiaTriTSBD','fLoaiTaiSan','fBienSoXeQSD','fMaHDTD','fLanhDaoDuyet',
   'fNguoiDongTra_HoTen','fNguoiDongTra_NgaySinh','fNguoiDongTra_CCCD','fNguoiDongTra_NgayCap','fNguoiDongTra_NoiCap',
   'fNguoiDongTra_DiaChi','fNguoiDongTra_DiaChiHT','fNguoiDongTra_QuanHe','fNguoiDongTra_SDT',
-    'fGD_TienMat','fGD_ChuyenKhoan','fSoTKTT','fNganHang','fTrangThai'
+  'fGD_TienMat','fGD_ChuyenKhoan','fSoTKTT','fNganHang','fLapBangKe','fTrangThai'
 ];
 
 function fillForm(r){
@@ -1039,7 +1010,8 @@ function fillForm(r){
   var isCK = g('hinhThucGD','Tiền mặt') === 'Chuyển khoản';
   $('fGD_TienMat').checked = !isCK; $('fGD_ChuyenKhoan').checked = isCK;
   $('fSoTKTT').value = g('soTKTT',''); $('fNganHang').value = g('nganHang','Ngân hàng TMCP Kiên Long') || 'Ngân hàng TMCP Kiên Long';
-  syncDisbursement();
+  $('fLapBangKe').checked = !(ext.lapBangKe === false || ext.lapBangKe === 'false');
+  fillAssetPanes(ext);
   $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
   calcInstallment();
   // giữ đúng ngày đáo hạn đã lưu trên sheet
@@ -1057,8 +1029,7 @@ function resetForm(){
   $('fTrangThai').value = 'Chờ duyệt'; $('fLanhDaoDuyet').value = '02'; $('fLoaiTaiSan').value = 'Xe máy';
   $('fHonNhan').value = 'Đã kết hôn';
   $('fGD_TienMat').checked = true; $('fGD_ChuyenKhoan').checked = false;
-  $('fNganHang').value = 'Ngân hàng TMCP Kiên Long';
-  syncDisbursement();
+  $('fLapBangKe').checked = true; $('fNganHang').value = 'Ngân hàng TMCP Kiên Long';
   fillAssetPanes({});
   $('fNgayVay').value = formatDateObj(new Date());
   if (currentUser) $('fNhanVienTD').value = (currentUser.username ? currentUser.username + ' - ' : '') + (currentUser.fullName || '');
@@ -1066,7 +1037,7 @@ function resetForm(){
 }
 
 function calcInstallment(){
-  var soTien = getSoTien(), kyHan = Number($('fKyHan').value) || 12, lai = Number($('fLaiSuat').value) || 0;
+  var soTien = getSoTien(), kyHan = Number(('fKyHan').value)||12,lai=Number(('fLaiSuat').value) || 0;
   var gop = soTien > 0 ? Math.round(soTien / kyHan + soTien * (lai / 100)) : 0;
   $('lblGopThang').textContent = money(gop);
   $('lblTongTra').textContent = money(gop * kyHan);
@@ -1128,11 +1099,6 @@ async function onBtnLuu(){
   if (!/^\d{9,12}$/.test(soCCCD)) return showMsg('Số CCCD phải gồm 9 đến 12 chữ số.', true);
   if (!hoTen) return showMsg('Vui lòng nhập họ tên khách hàng.', true);
   if (!soTien || soTien <= 0) return showMsg('Số tiền vay không hợp lệ.', true);
-  if (!soTien || soTien <= 0) return showMsg('Số tiền vay không hợp lệ.', true);
-  if ($('fGD_ChuyenKhoan').checked && !$('fSoTKTT').value.trim()) {
-    return showMsg('Giải ngân chuyển khoản: vui lòng nhập số tài khoản thụ hưởng.', true);
-  }
-  var cmndV = $('fCMND').value.trim(), ngayCapV = $('fNgayCap').value.trim();
   var cmndV = $('fCMND').value.trim(), ngayCapV = $('fNgayCap').value.trim();
   if (cmndV && !/^\d{9,12}$/.test(cmndV)) return showMsg('Số CMND cũ phải 9-12 số (hoặc để trống).', true);
   if (ngayCapV && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(ngayCapV)) return showMsg('Ngày cấp thẻ phải dạng dd/mm/yyyy.', true);
@@ -1166,6 +1132,7 @@ async function onBtnLuu(){
     hinhThucGD: $('fGD_ChuyenKhoan').checked ? 'Chuyển khoản' : 'Tiền mặt',
     soTKTT: $('fSoTKTT').value.trim(),
     nganHang: $('fNganHang').value.trim(),
+    lapBangKe: $('fLapBangKe').checked,
     assets: assets
   };
 
@@ -2690,7 +2657,7 @@ function applyCCCDData(text){
   $('fDiaChi').value = diaChi;
   if (!$('fDiaChiHT').value) $('fDiaChiHT').value = diaChi;
   $('fCMND').value = /^\d{9,12}$/.test(cmnd) ? cmnd : '';
-  $('fGioiTinh').value = /^nam$/i.test(gt) ? 'Nam' : (/^(nữ|nu)$/i.test(gt) ? 'Nữ' : '');
+  ('fGioiTinh').value=/nam/i.test(gt) ? 'Nam' : (/^(nữ|nu)$/i.test(gt) ? 'Nữ' : '');
   $('fNgayCap').value = ngayCap;
 
   var pane = getAssetPane(currentAssetTab);
@@ -2709,4 +2676,5 @@ function applyCCCDData(text){
 </script>
 </body>
 </html>
+
 
