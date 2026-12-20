@@ -823,7 +823,6 @@
         clone.id = 'assetPane' + i;
         clone.dataset.asset = String(i);
         clone.classList.add('hidden');
-        // Xóa dữ liệu value trên các ô input clone
         clone.querySelectorAll('input, textarea').forEach(function(inp) {
           if (inp.type !== 'checkbox' && inp.type !== 'radio') inp.value = '';
           inp.disabled = false;
@@ -839,6 +838,18 @@
     setDefaultAssetPane(2);
     setDefaultAssetPane(3);
     switchAssetTab(1);
+
+    // Cập nhật chấm cam trên tab khi người dùng nhập liệu
+    container.addEventListener('input', function(e) {
+      if (e.target && e.target.classList && e.target.classList.contains('ts-field')) {
+        updateAssetTabLabels();
+      }
+    });
+    container.addEventListener('change', function(e) {
+      if (e.target && e.target.classList && e.target.classList.contains('ts-field')) {
+        updateAssetTabLabels();
+      }
+    });
   }
 
   function setDefaultAssetPane(idx) {
@@ -1344,6 +1355,7 @@
         '<b class="hd-name"><span class="hd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>' +
         esc(currentUser.fullName) + '</b> (' + esc(currentUser.username) + ' - ' + esc(roleText) + (isAdmin ? ' - Toàn quyền' : '') + ')';
       $('adminApproveBox').classList.toggle('hidden', !isAdmin);
+      resetForm();
       setMode('NEW');
     } catch (e) {
       ssDel('APP_TOKEN');
@@ -1491,7 +1503,7 @@
     calcInstallment();
   }
 
-  // ===== DANH SÁCH TRƯỜNG FORM (KHÔNG GỒM TÀI SẢN VÌ TÀI SẢN DÙNG .ts-field) =====
+  // ===== DANH SÁCH TRƯỜNG FORM =====
   var FIELDS = [
     'fCCCD', 'fHoTen', 'fNgaySinh', 'fGioiTinh', 'fCMND', 'fNgayCap', 'fNoiCap', 'fSDT', 'fDiaChi', 'fDiaChiHT', 'fHonNhan',
     'fSoTien', 'fKyHan', 'fLaiSuat', 'fLaiQH', 'fNgayVay', 'fNgayDenHan', 'fNhanVienTD', 'fNganhNghe', 'fDiaDiemSXKD',
@@ -1732,10 +1744,8 @@
       nganHang: $('fNganHang').value.trim(),
       lapBangKe: $('fLapBangKe').checked,
 
-      // Lưu mảng 3 tài sản
       assets: assets,
 
-      // Tương thích ngược: ánh xạ tài sản 1 ra các trường ts_*
       ts_ChuTaiSan: ts1.ChuTaiSan || '',
       ts_NgaySinh: ts1.NgaySinh || '',
       ts_CCCD: ts1.CCCD || '',
@@ -1789,6 +1799,7 @@
     if (!record.maHS && !record.isReloan && allRecords.some(function(r) { return normId(r.soCCCD) === normId(soCCCD); })) {
       return showMsg('Số CCCD ' + soCCCD + ' đã tồn tại. Hãy chọn hồ sơ đó trong danh sách rồi bấm Sửa hoặc Vay lại, không tạo mới.', true);
     }
+
     try {
       showMsg('Đang lưu hồ sơ...');
       var data = await callBackend('saveLoan', { token: getToken(), record: record });
