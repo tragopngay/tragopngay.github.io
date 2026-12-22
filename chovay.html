@@ -1041,9 +1041,10 @@ function fillForm(r){
   $('fSoTKTT').value = g('soTKTT',''); $('fNganHang').value = g('nganHang','Ngân hàng TMCP Kiên Long') || 'Ngân hàng TMCP Kiên Long';
   syncDisbursement();
   $('fTrangThai').value = r.trangThai || 'Chờ duyệt';
-  calcInstallment();
+   calcInstallment();
   // giữ đúng ngày đáo hạn đã lưu trên sheet
   if (r.ngayDaoHan) $('fNgayDenHan').value = fmtDate(r.ngayDaoHan);
+  fillAssetPanes(ext);   // <-- THÊM DÒNG NÀY: nạp Tài sản 1, 2, 3
   loadSignatureImage(r.chuKy);
 }
 
@@ -2709,4 +2710,3 @@ function applyCCCDData(text){
 </script>
 </body>
 </html>
-
