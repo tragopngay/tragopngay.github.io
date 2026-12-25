@@ -2111,6 +2111,11 @@ async function buildDocxBlob(win, roots, titleText){
     var cs2 = gcs(node);
     if (cs2.display === 'none') return;
     if (node.tagName === 'BR') { buf.push({ kind: 'br' }); return; }
+    if (node.hasAttribute('data-tab')) {   // số / a. b. c. + tab như Word
+      Array.prototype.forEach.call(node.childNodes, function(c){ collectInline(c, buf, ctx); });
+      buf.push({ kind: 't', o: { text: '\t', font: FONT, size: Math.round(pxv(cs2.fontSize) * 1.5) } });
+      return;
+    }
     if (node.tagName === 'IMG') { var r = imageRun(node, ctx); if (r) buf.push({ kind: 'img', run: r }); return; }
     Array.prototype.forEach.call(node.childNodes, function(c){ collectInline(c, buf, ctx); });
   }
@@ -2849,7 +2854,7 @@ function viewerExportDocx(){
     return buildDocxBlob(win, pages.length ? Array.from(pages) : [doc.body], null);
   }).then(function(blob){
     downloadBlobMain(blob, removeDiac(name) + '.docx');
-    showMsg('Đã tải ' + name + '.docx (bản 4)');
+    showMsg('Đã tải ' + name + '.docx (bản 5)');
   }).catch(function(e){
     console.error(e);
     downloadBlobMain(buildViewerWordBlob(), removeDiac(name) + '.doc');
