@@ -2827,5 +2827,31 @@ function viewerExportDocx(){
   }, (docViewerState.prefix || 'TaiLieu') + '.docx', DOCX_MIME, '.docx');
 }
 </script>
+<style>#statusMsg{position:fixed;left:50%;transform:translateX(-50%);top:76px;z-index:2000;max-width:92vw}</style>
+<script>
+/* Bản 3: lỗi .docx thì báo rõ và tải bản .doc thay thế */
+function viewerExportDocx(){
+  cvApplyZoom(1);
+  var doc = getViewerDoc(), win = getViewerWin();
+  var name = (docViewerState.prefix || 'TaiLieu');
+  showMsg('Đang tạo file Word...');
+  Promise.resolve().then(function(){
+    if (!window.docx) throw new Error('Chưa tải được thư viện .docx');
+    doc.querySelectorAll('.page *').forEach(function(n){
+      var s = win.getComputedStyle(n);
+      if (s.display === 'flex' && s.justifyContent === 'space-between' && n.children.length > 1) n.lastElementChild.style.textAlign = 'right';
+    });
+    var pages = doc.querySelectorAll('.page');
+    return buildDocxBlob(win, pages.length ? Array.from(pages) : [doc.body], null);
+  }).then(function(blob){
+    downloadBlobMain(blob, removeDiac(name) + '.docx');
+    showMsg('Đã tải ' + name + '.docx (bản 3)');
+  }).catch(function(e){
+    console.error(e);
+    downloadBlobMain(buildViewerWordBlob(), removeDiac(name) + '.doc');
+    showMsg('Lỗi tạo .docx: ' + e.message + '. Đã tải bản .doc thay thế.', true);
+  }).finally(function(){ cvApplyZoom(cvZoom); });
+}
+</script>
 </body>
 </html>
