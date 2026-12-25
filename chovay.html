@@ -2142,7 +2142,11 @@ async function buildDocxBlob(win, roots, titleText){
     if (o.marker) kids.push(new D.TextRun({ text: o.marker, font: FONT, size: Math.round(fs * 1.5) }));
     items.forEach(function(d){
       if (d.kind === 't') kids.push(new D.TextRun(d.o));
-      else if (d.kind === 'br') kids.push(new D.TextRun({ break: 1 }));
+      else if (d.kind === 'br') {
+        // Canh đều hai bên: thêm tab trước ngắt dòng để Word không kéo giãn chữ
+        if (cs.textAlign === 'justify') kids.push(new D.TextRun({ text: '\t', font: FONT }));
+        kids.push(new D.TextRun({ break: 1 }));
+      }
       else if (d.kind === 'img') kids.push(d.run);
     });
 
@@ -2845,7 +2849,7 @@ function viewerExportDocx(){
     return buildDocxBlob(win, pages.length ? Array.from(pages) : [doc.body], null);
   }).then(function(blob){
     downloadBlobMain(blob, removeDiac(name) + '.docx');
-    showMsg('Đã tải ' + name + '.docx (bản 3)');
+    showMsg('Đã tải ' + name + '.docx (bản 4)');
   }).catch(function(e){
     console.error(e);
     downloadBlobMain(buildViewerWordBlob(), removeDiac(name) + '.doc');
